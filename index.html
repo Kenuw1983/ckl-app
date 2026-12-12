@@ -2012,7 +2012,15 @@ create policy "Eigen data" on public.app_data
     <div class="field" style="margin-bottom:12px"><label>Reden creditering</label><input id="creditReden" placeholder="bijv. Gedeeltelijke annulering, foutief gefactureerd..." /></div>
     <div class="field" style="margin-bottom:12px">
       <label>Te crediteren bedrag excl. BTW (€)</label>
-      <input type="number" id="creditBedrag" step="0.01" min="0" placeholder="0.00" oninput="calcCreditTotaal()" />
+      <div style="display:flex;gap:8px;align-items:center">
+        <input type="number" id="creditBedrag" step="0.01" min="0" placeholder="0.00" oninput="calcCreditTotaal()" style="flex:1" />
+        <button type="button" class="btn secondary" style="font-size:12px;padding:7px 12px;white-space:nowrap" onclick="creditHeleFactuur()">Hele factuur</button>
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:12px">
+      <label>BTW-tarief</label>
+      <select id="creditBtw" onchange="calcCreditTotaal()"></select>
+      <div id="creditBtwHint" style="font-size:11px;color:var(--text3);margin-top:4px"></div>
     </div>
     <div style="background:var(--bg2);border-radius:var(--r);padding:12px 14px;font-size:13px;margin-bottom:16px" id="creditPreview"></div>
     <div class="modal-actions">
@@ -2184,7 +2192,7 @@ create policy "Eigen data" on public.app_data
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 // ── Diagnose: versielabel + zichtbare JS-fouten ──
-window.CKL_VERSIE='12-12b online · inloggen & cloudmelding';
+window.CKL_VERSIE='12-12c online · creditnota juiste BTW';
 window._cklFouten=[];
 window.addEventListener('error',e=>{window._cklFouten.push((e.message||'')+' @'+(e.lineno||'?'));cklDiagToon();});
 window.addEventListener('unhandledrejection',e=>{window._cklFouten.push('Promise: '+((e.reason&&e.reason.message)||e.reason));cklDiagToon();});
@@ -6615,26 +6623,64 @@ function openCreditModal(id) {
   document.getElementById('creditModal').dataset.fid  = id;
   // Auto-generate credit note number
   const yr = new Date().getFullYear();
-  const maxNr = data.facturen.filter(x=>x.nr.startsWith('CN-'+yr)).map(x=>parseInt(x.nr.split('-')[2])||0);
+  const maxNr = data.facturen.filter(x=>String(x.nr||'').startsWith('CN-'+yr)).map(x=>parseInt(String(x.nr).split('-')[2])||0);
   document.getElementById('creditNr').value    = `CN-${yr}-${String(Math.max(0,...maxNr)+1).padStart(3,'0')}`;
   document.getElementById('creditDatum').value = new Date().toISOString().split('T')[0];
   document.getElementById('creditBedrag').value = '';
   document.getElementById('creditReden').value  = '';
   document.getElementById('creditPreview').innerHTML = '';
+  // Tarief(en) van de originele factuur overnemen
+  const T = creditTarieven(f), sel = document.getElementById('creditBtw'), hint = document.getElementById('creditBtwHint');
+  const opties = [];
+  if (T.length > 1) opties.push(['mix', 'Zelfde verdeling als de factuur (' + T.map(x=>x.pct+'%').join(' + ') + ')']);
+  [21,9,0].forEach(p => opties.push([String(p), p + '%' + (p===0 ? ' (vrijgesteld / verlegd / export)' : '')]));
+  sel.innerHTML = opties.map(o => '<option value="' + o[0] + '">' + o[1] + '</option>').join('');
+  sel.value = T.length > 1 ? 'mix' : String(T.length ? T[0].pct : 21);
+  if (!sel.value) sel.value = '21';
+  hint.textContent = 'Overgenomen van factuur ' + f.nr + (T.length ? ': ' + T.map(x=>x.pct+'% over €'+fmt(x.excl)).join(', ') : '');
   document.getElementById('creditModal').classList.add('open');
 }
 
+// Verdeling per tarief van de originele factuur (excl. BTW)
+function creditTarieven(origF) {
+  const sp = splitFactuurPerTarief(origF) || {};
+  return Object.entries(sp).map(([p,v]) => ({ pct:+p, excl:+v.excl||0 })).filter(x => Math.abs(x.excl) > 0.004).sort((a,b)=>b.pct-a.pct);
+}
+// Bereken de creditregels per tarief voor het ingevulde bedrag
+function creditRegels(origF, excl, keuze) {
+  if (keuze === 'mix') {
+    const T = creditTarieven(origF), tot = T.reduce((s,x)=>s+x.excl,0) || 1;
+    let rest = +excl.toFixed(2);
+    return T.map((x,idx) => {
+      const deel = idx === T.length-1 ? rest : +(excl * x.excl / tot).toFixed(2);
+      rest = +(rest - deel).toFixed(2);
+      return { pct:x.pct, excl:deel };
+    }).filter(r => Math.abs(r.excl) > 0.004);
+  }
+  return [{ pct:+keuze, excl:+excl.toFixed(2) }];
+}
+function creditHeleFactuur() {
+  const origF = data.facturen.find(x=>x.id===document.getElementById('creditModal').dataset.fid);
+  if (!origF) return;
+  document.getElementById('creditBedrag').value = (+origF.subtotaal||0).toFixed(2);
+  calcCreditTotaal();
+}
 function calcCreditTotaal() {
-  const excl = parseFloat(document.getElementById('creditBedrag').value)||0;
-  const pct  = 21;
-  const btw  = +(excl * pct/100).toFixed(2);
+  const origF = data.facturen.find(x=>x.id===document.getElementById('creditModal').dataset.fid);
+  const excl  = parseFloat(document.getElementById('creditBedrag').value)||0;
+  const keuze = document.getElementById('creditBtw').value || '21';
+  if (!origF || excl <= 0) { document.getElementById('creditPreview').innerHTML = ''; return; }
+  const R = creditRegels(origF, excl, keuze);
+  const btw = R.reduce((s,r)=>s + +(r.excl*r.pct/100).toFixed(2), 0);
   const incl = +(excl + btw).toFixed(2);
-  document.getElementById('creditPreview').innerHTML = excl > 0
-    ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:13px">
-        <span style="color:var(--text3)">Excl. BTW:</span><span style="font-weight:600;color:var(--red-t)">−€${fmt(excl)}</span>
-        <span style="color:var(--text3)">BTW (21%):</span><span style="font-weight:600;color:var(--red-t)">−€${fmt(btw)}</span>
-        <span style="color:var(--text3)">Totaal credit:</span><span style="font-weight:700;color:var(--red-t)">−€${fmt(incl)}</span>
-      </div>` : '';
+  const teVeel = excl > (+origF.subtotaal||0) + 0.005;
+  document.getElementById('creditPreview').innerHTML =
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:13px">'
+    + '<span style="color:var(--text3)">Excl. BTW:</span><span style="font-weight:600;color:var(--red-t)">−€' + fmt(excl) + '</span>'
+    + R.map(r => '<span style="color:var(--text3)">BTW (' + r.pct + '%' + (R.length>1 ? ' over €' + fmt(r.excl) : '') + '):</span><span style="font-weight:600;color:var(--red-t)">−€' + fmt(+(r.excl*r.pct/100).toFixed(2)) + '</span>').join('')
+    + '<span style="color:var(--text3)">Totaal credit:</span><span style="font-weight:700;color:var(--red-t)">−€' + fmt(incl) + '</span>'
+    + '</div>'
+    + (teVeel ? '<div style="font-size:12px;color:var(--red-t);margin-top:8px">⚠ Dit is meer dan de originele factuur (€' + fmt(+origF.subtotaal||0) + ' excl. BTW).</div>' : '');
 }
 
 function saveCreditnota() {
@@ -6643,14 +6689,20 @@ function saveCreditnota() {
   if (!origF) return;
   const excl   = parseFloat(document.getElementById('creditBedrag').value)||0;
   if (!excl)   { alert('Voer een creditbedrag in.'); return; }
-  const pct    = 21;
-  const btwBed = +(excl * pct/100).toFixed(2);
-  const totaal = +(excl + btwBed).toFixed(2);
+  const datum  = document.getElementById('creditDatum').value;
+  if (typeof datumDicht==='function' && datumDicht(datum)) return dichtMelding(datum);
+  if (excl > (+origF.subtotaal||0) + 0.005 && !confirm('Het creditbedrag is hoger dan de originele factuur. Toch doorgaan?')) return;
+  const keuze  = document.getElementById('creditBtw').value || '21';
+  const R      = creditRegels(origF, excl, keuze);
+  const reden  = document.getElementById('creditReden').value;
+  const lines  = R.map(r => ({ omschrijving: `Credit voor ${origF.nr}${reden ? ': ' + reden : ''}${R.length>1 ? ' (' + r.pct + '%)' : ''}`, aantal:1, prijs:-r.excl, btwPct:r.pct, totaal:-r.excl }));
+  const btwBed = +R.reduce((s,r)=>s + +(r.excl*r.pct/100).toFixed(2), 0).toFixed(2);
+  const subt   = +R.reduce((s,r)=>s + r.excl, 0).toFixed(2);
   const credit = {
     id:           'f_cn_'+Date.now(),
     nr:           document.getElementById('creditNr').value,
-    datum:        document.getElementById('creditDatum').value,
-    verval:       document.getElementById('creditDatum').value,
+    datum:        datum,
+    verval:       datum,
     status:       'paid',
     isCreditnota: true,
     creditVoor:   origF.id,
@@ -6659,17 +6711,18 @@ function saveCreditnota() {
     klantEmail:   origF.klantEmail,
     klantAdres:   origF.klantAdres,
     klantBtw:     origF.klantBtw,
-    notitie:      `Creditnota voor factuur ${origF.nr}. Reden: ${document.getElementById('creditReden').value}`,
-    lines:        [{ omschrijving: `Credit voor ${origF.nr}: ${document.getElementById('creditReden').value}`, aantal:1, prijs:-excl, totaal:-excl }],
-    subtotaal:    -excl,
-    btwPct:       pct,
+    notitie:      `Creditnota voor factuur ${origF.nr}. Reden: ${reden}`,
+    lines:        lines,
+    subtotaal:    -subt,
+    btwPct:       R.length === 1 ? R[0].pct : R.slice().sort((a,b)=>b.excl-a.excl)[0].pct,
     btwBedrag:    -btwBed,
-    totaal:       -totaal,
+    totaal:       -(+(subt + btwBed).toFixed(2)),
   };
+  if (typeof logRec==='function') logRec(credit, 'aangemaakt', 'creditnota voor ' + origF.nr);
   data.facturen.push(credit);
   save(); renderAll();
   document.getElementById('creditModal').classList.remove('open');
-  alert(`✓ Creditnota ${credit.nr} aangemaakt voor factuur ${origF.nr}`);
+  showToast(`Creditnota ${credit.nr} aangemaakt voor factuur ${origF.nr}`, 'success');
 }
 
 
