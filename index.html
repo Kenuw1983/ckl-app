@@ -1576,31 +1576,55 @@ td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 
   <!-- Supabase cloud opslag -->
   <div class="form-section" id="sbSection">
-    <h3>☁ Cloud opslag — Supabase</h3>
+    <h3>☁ Cloud opslag</h3>
     <p style="font-size:13px;color:var(--text2);margin-bottom:14px;line-height:1.6">
-      Sla je data op in de cloud zodat je hem vanaf meerdere apparaten kunt gebruiken. Elke opslag wordt automatisch gesynchroniseerd.
+      Je gegevens worden automatisch opgeslagen in je eigen Supabase-database. Zo zie je op al je apparaten hetzelfde.
     </p>
 
-    <!-- Status + gebruiker -->
-    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap">
-      <div style="font-size:13px;font-weight:600;color:var(--text)">Status:</div>
-      <div id="sbStatus" style="font-size:12px;font-weight:600;padding:3px 12px;border-radius:20px;background:var(--bg3);color:var(--text3)">○ Niet verbonden</div>
-      <div id="sbUserInfo" style="display:none;font-size:12px;color:var(--text2)"></div>
-      <button id="sbLogoutBtn" onclick="sbSignOut()" style="display:none;font-size:12px;padding:4px 12px;border:1px solid var(--border2);border-radius:var(--r);background:var(--bg2);color:var(--text3);cursor:pointer;font-family:var(--font)">Uitloggen</button>
+    <!-- Status -->
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+      <div id="sbStatus" style="font-size:12px;font-weight:600;padding:3px 12px;border-radius:20px;background:var(--bg3);color:var(--text3)">○ Niet ingelogd</div>
+      <div id="sbUserInfo" style="display:none;font-size:13px;color:var(--text)"></div>
+      <div id="sbSyncInfo" style="font-size:12px;color:var(--text3)"></div>
+      <button id="sbLogoutBtn" onclick="sbSignOut()" style="display:none;margin-left:auto;font-size:12px;padding:5px 12px;border:1px solid var(--border2);border-radius:var(--r);background:var(--bg2);color:var(--text3);cursor:pointer;font-family:var(--font)">Uitloggen</button>
     </div>
-    <button id="sbLaadBtn" onclick="sbLaadNu()" style="display:none;width:100%;padding:11px;margin-bottom:14px;background:var(--green);color:#fff;border:none;border-radius:var(--r);font-size:14px;font-weight:700;cursor:pointer;font-family:var(--font)">↓ Laad data uit cloud</button>
+    <button id="sbLaadBtn" onclick="sbLaadNu()" style="display:none;font-size:12px;padding:6px 14px;margin-bottom:6px;background:var(--bg2);color:var(--text2);border:1px solid var(--border2);border-radius:var(--r);cursor:pointer;font-family:var(--font)">↓ Gegevens opnieuw uit de cloud laden</button>
 
-    <!-- Stap 1: URL + sleutel -->
-    <div style="background:var(--blue-l);border:1px solid rgba(21,88,214,.15);border-radius:var(--r);padding:14px;margin-bottom:14px">
-      <div style="font-size:13px;font-weight:700;color:var(--blue-t);margin-bottom:10px">Stap 1 — Supabase project koppelen</div>
-      <ol style="font-size:12px;color:var(--blue-t);padding-left:18px;line-height:2;margin:0 0 12px">
-        <li>Maak een gratis account op <a href="https://supabase.com" target="_blank" style="color:var(--blue)">supabase.com</a></li>
-        <li>Maak een nieuw project aan</li>
-        <li>Ga naar <strong>Project Settings → API</strong> en kopieer de <strong>Project URL</strong> en <strong>anon public</strong> sleutel</li>
-        <li>Voer de SQL hieronder uit in de <strong>SQL Editor</strong> van je project</li>
-      </ol>
-      <div style="font-size:12px;font-weight:700;color:var(--blue-t);margin-bottom:6px">SQL uitvoeren in Supabase → SQL Editor:</div>
-      <pre id="sbSqlPre" style="background:rgba(21,88,214,.1);border-radius:var(--r);padding:10px 12px;font-size:11px;color:var(--blue-t);overflow-x:auto;white-space:pre;margin-bottom:8px;font-family:monospace;line-height:1.6">create table if not exists public.app_data (
+    <!-- Inloggen -->
+    <form id="sbLoginForm" onsubmit="event.preventDefault();sbDoLogin()" style="padding:14px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r)">
+      <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:10px">Inloggen</div>
+      <div class="form-grid" style="margin-bottom:10px">
+        <div class="field">
+          <label for="sbEmail">E-mailadres</label>
+          <input type="email" id="sbEmail" name="email" placeholder="jij@voorbeeld.nl" autocomplete="username" />
+        </div>
+        <div class="field">
+          <label for="sbPw">Wachtwoord</label>
+          <input type="password" id="sbPw" name="password" placeholder="••••••••" autocomplete="current-password" />
+        </div>
+      </div>
+      <div id="sbLoginErr" style="font-size:12px;color:var(--red-t);margin-bottom:8px;display:none"></div>
+      <div id="sbLoginInfo" style="font-size:12px;color:var(--green-t);margin-bottom:8px;display:none"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <button id="sbLoginBtn" type="submit" class="btn primary" style="font-size:13px;padding:8px 20px">→ Inloggen</button>
+        <button type="button" onclick="sbWachtwoordVergeten()" style="background:none;border:none;color:var(--blue);font-size:12px;cursor:pointer;font-family:var(--font);padding:4px">Wachtwoord vergeten?</button>
+        <span style="margin-left:auto;font-size:12px;color:var(--text3)">Nog geen account? <button type="button" onclick="sbRegistreer()" style="background:none;border:none;color:var(--blue);font-size:12px;cursor:pointer;font-family:var(--font);padding:0">Account aanmaken</button></span>
+      </div>
+    </form>
+
+    <!-- Geavanceerd -->
+    <details style="margin-top:14px">
+      <summary style="font-size:12px;color:var(--text3);cursor:pointer">Geavanceerd (database-instellingen)</summary>
+      <div style="margin-top:12px">
+        <div class="form-grid" style="margin-bottom:10px">
+          <div class="field"><label>Project URL</label><input id="sbUrl" placeholder="https://xxxx.supabase.co" autocomplete="off" /></div>
+          <div class="field"><label>Publieke sleutel (anon / publishable)</label><input id="sbKey" placeholder="sb_publishable_…" autocomplete="off" /></div>
+        </div>
+        <button class="btn secondary" style="font-size:12px;padding:6px 14px" onclick="sbSaveCfg()">Opslaan & verbinden</button>
+        <div style="margin-top:14px;font-size:12px;color:var(--text3)">Alleen nodig bij een overstap naar een nieuwe database: zet alle gegevens van dit apparaat in de cloud.</div>
+        <button id="sbMigreerBtn" class="btn secondary" style="font-size:12px;padding:6px 14px;margin-top:6px" onclick="sbMigreerAlles()">↑ Gegevens van dit apparaat naar de cloud</button>
+        <div style="margin-top:14px;font-size:12px;font-weight:700;color:var(--text3)">SQL voor een nieuwe database</div>
+        <pre id="sbSqlPre" style="background:rgba(21,88,214,.1);border-radius:var(--r);padding:10px 12px;font-size:11px;color:var(--blue-t);overflow-x:auto;white-space:pre;margin-bottom:8px;font-family:monospace;line-height:1.6">create table if not exists public.app_data (
   user_id  uuid references auth.users not null,
   bedrijf  text not null,
   entiteit text not null,
@@ -1612,47 +1636,9 @@ alter table public.app_data enable row level security;
 create policy "Eigen data" on public.app_data
   for all using (auth.uid() = user_id)
   with check (auth.uid() = user_id);</pre>
-      <button onclick="sbKopieerSQL()" style="font-size:11px;padding:4px 10px;border:1px solid rgba(21,88,214,.3);border-radius:5px;background:rgba(21,88,214,.1);color:var(--blue-t);cursor:pointer;font-family:var(--font)">📋 Kopieer SQL</button>
-    </div>
-
-    <div class="form-grid" style="margin-bottom:12px">
-      <div class="field">
-        <label>Project URL</label>
-        <input id="sbUrl" placeholder="https://xxxx.supabase.co" autocomplete="off" />
+        <button onclick="sbKopieerSQL()" style="font-size:11px;padding:4px 10px;border:1px solid var(--border2);border-radius:5px;background:var(--bg2);color:var(--text3);cursor:pointer;font-family:var(--font)">📋 Kopieer SQL</button>
       </div>
-      <div class="field">
-        <label>Anon public sleutel</label>
-        <input id="sbKey" placeholder="eyJhbGci..." autocomplete="off" />
-      </div>
-    </div>
-    <button class="btn primary" style="font-size:12px;padding:7px 16px" onclick="sbSaveCfg()">💾 Opslaan & verbinden</button>
-
-    <!-- Stap 2: inloggen -->
-    <div id="sbLoginForm" style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
-      <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:10px">Stap 2 — Inloggen</div>
-      <div class="form-grid" style="margin-bottom:10px">
-        <div class="field">
-          <label>E-mailadres</label>
-          <input type="email" id="sbEmail" placeholder="jij@voorbeeld.nl" autocomplete="email" />
-        </div>
-        <div class="field">
-          <label>Wachtwoord</label>
-          <input type="password" id="sbPw" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')sbDoLogin()" />
-        </div>
-      </div>
-      <div id="sbLoginErr" style="font-size:12px;color:var(--red-t);margin-bottom:8px;display:none"></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button id="sbLoginBtn" class="btn primary" style="font-size:12px;padding:7px 16px" onclick="sbDoLogin()">→ Inloggen</button>
-        <button class="btn secondary" style="font-size:12px;padding:7px 14px" onclick="sbRegistreer()">Nieuw account aanmaken</button>
-      </div>
-    </div>
-
-    <!-- Stap 3: migreer bestaande data -->
-    <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
-      <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:6px">Stap 3 — Bestaande data uploaden</div>
-      <div style="font-size:12px;color:var(--text3);margin-bottom:10px">Eenmalig: zet je huidige data (facturen, uitgaven, contacten…) van deze browser naar Supabase.</div>
-      <button id="sbMigreerBtn" class="btn secondary" style="font-size:12px;padding:7px 14px" onclick="sbMigreerAlles()">↑ Migreer lokale data naar cloud</button>
-    </div>
+    </details>
   </div>
 
   <!-- Backup & herstel -->
@@ -2198,7 +2184,7 @@ create policy "Eigen data" on public.app_data
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 // ── Diagnose: versielabel + zichtbare JS-fouten ──
-window.CKL_VERSIE='12-12 online · database Kenuw1983';
+window.CKL_VERSIE='12-12b online · inloggen & cloudmelding';
 window._cklFouten=[];
 window.addEventListener('error',e=>{window._cklFouten.push((e.message||'')+' @'+(e.lineno||'?'));cklDiagToon();});
 window.addEventListener('unhandledrejection',e=>{window._cklFouten.push('Promise: '+((e.reason&&e.reason.message)||e.reason));cklDiagToon();});
@@ -7962,6 +7948,7 @@ function applyTheme(mode) {
 
 // ─── 6. BACKUP & HERSTEL ─────────────────────────────────────────────
 function downloadBackup() {
+  try { localStorage.setItem('ckl_laatste_backup', new Date().toISOString()); } catch(e) {}
   // Collect ALL companies' data
   const allData = {};
   Object.entries(COMPANIES).forEach(([key, co]) => {
@@ -8471,6 +8458,17 @@ function updateAutoBackupStatus() {
   el.textContent = last ? `Laatste backup: ${last}` : 'Nog geen backup gemaakt';
 }
 
+function backupHerinnering() {
+  try {
+    const last = localStorage.getItem('ckl_laatste_backup');
+    const dagen = last ? Math.floor((Date.now() - new Date(last).getTime()) / 86400000) : null;
+    if (dagen !== null && dagen < 7) return;
+    if (sessionStorage.getItem('ckl_backup_herinnering')) return;
+    sessionStorage.setItem('ckl_backup_herinnering', '1');
+    setTimeout(() => showToast((dagen === null ? 'Nog geen back-up gemaakt op dit apparaat.' : 'Je laatste back-up is ' + dagen + ' dagen oud.') + ' Maak er een via Instellingen → Download volledige backup.', 'warning', null, 9000), 4000);
+  } catch(e) {}
+}
+setTimeout(backupHerinnering, 0);
 function checkAutoBackup() {
   const freq = data.settings.autoBackup || 'off';
   if (freq === 'off') return;
@@ -11658,12 +11656,30 @@ function _sbZetFallback(co) {
   return true;
 }
 
+// Duidelijke melding als de cloud niet bereikbaar is (bijv. project op pauze)
+function sbCloudMelding(toon, detail) {
+  let b = document.getElementById('sbCloudBanner');
+  if (!toon) { if (b) b.remove(); return; }
+  if (!b) {
+    b = document.createElement('div'); b.id = 'sbCloudBanner';
+    b.style.cssText = 'position:sticky;top:0;z-index:900;background:#fdecea;color:#8a1f11;border-bottom:1px solid rgba(201,74,32,.3);padding:10px 18px;font-size:13px;line-height:1.5;display:flex;gap:12px;align-items:flex-start';
+    document.body.insertBefore(b, document.body.firstChild);
+  }
+  const ref = ((localStorage.getItem('sb_url')||'').match(/https:\/\/([a-z0-9]+)\.supabase\.co/)||[])[1] || '';
+  b.innerHTML = '<div style="flex:1"><strong>☁ De cloud is niet bereikbaar.</strong> Je wijzigingen worden op dit apparaat bewaard en later gesynchroniseerd. '
+    + 'Werkt het na een paar minuten nog niet? Dan staat je gratis Supabase-database waarschijnlijk op pauze (dat gebeurt na ongeveer een week zonder gebruik). '
+    + 'Zet hem weer aan via <a href="https://supabase.com/dashboard/project/' + ref + '" target="_blank" rel="noopener" style="color:#8a1f11;font-weight:700">supabase.com → project → Restore</a>.'
+    + (detail ? '<div style="font-size:11px;opacity:.75;margin-top:2px">' + String(detail).replace(/[<>&]/g,'').slice(0,140) + '</div>' : '')
+    + '</div><button onclick="sbCloudMelding(false)" style="background:none;border:none;color:#8a1f11;font-size:16px;cursor:pointer">✕</button>';
+}
+
 let _sbPending = {};
 let _sbRetryTimer = null;
 let _sbLaatsteWaarschuwing = 0;
 
 function _sbNoteerPending(co, err) {
   _sbPending[co] = true;
+  sbCloudMelding(true, err && (err.message || err.code));
   console.warn('Supabase sync fout (' + co + '):', err);
   const nu = Date.now();
   if (typeof showToast === 'function' && nu - _sbLaatsteWaarschuwing > 60000) {
@@ -11674,6 +11690,7 @@ function _sbNoteerPending(co, err) {
 }
 
 function _sbKlaarMetPending(co) {
+  sbCloudMelding(false);
   if (_sbPending[co]) {
     delete _sbPending[co];
     if (typeof showToast === 'function') showToast('✓ Cloud-sync bijgewerkt', 'success');
@@ -11718,11 +11735,14 @@ async function _sbInit() {
     _sb = window.supabase.createClient(url, key, {
       auth: { persistSession: true, autoRefreshToken: true }
     });
+    _sb.auth.onAuthStateChange((event) => { if (event === 'PASSWORD_RECOVERY') setTimeout(sbToonNieuwWachtwoord, 300); });
+    if (/type=recovery/.test(location.hash)) setTimeout(sbToonNieuwWachtwoord, 1500);
     // Bestaande sessie hergebruiken. supabase-js bewaart en ververst die zelf,
     // dus één keer inloggen per apparaat is genoeg — geen wachtwoord in de code.
     const { data: { session } } = await _sb.auth.getSession();
     if (session?.user) {
       _sbUser = session.user;
+      _sb.from('app_data').select('entiteit').limit(1).then(({ error }) => sbCloudMelding(!!error, error && error.message)).catch(e => sbCloudMelding(true, e && e.message));
     } else {
       _sbVraagLogin();
     }
@@ -11888,15 +11908,18 @@ function _sbUpdateUI() {
   const laadBtn = document.getElementById('sbLaadBtn');
   if (_sbUser) {
     statusEl.style.cssText = 'font-size:12px;font-weight:600;padding:3px 12px;border-radius:20px;background:var(--green-l);color:var(--green-t)';
-    statusEl.textContent = '● Verbonden';
+    statusEl.textContent = '● Ingelogd';
     if (loginForm)  loginForm.style.display  = 'none';
-    if (userInfo)   { userInfo.style.display = 'inline'; userInfo.textContent = '(' + _sbUser.email + ')'; }
+    if (userInfo)   { userInfo.style.display = 'inline'; userInfo.innerHTML = 'als <strong>' + (_sbUser.email||'').replace(/[<>&]/g,'') + '</strong>'; }
+    const si = document.getElementById('sbSyncInfo');
+    if (si) { const t = localStorage.getItem('factura_sync_ts_' + currentCompany); si.textContent = t ? '· laatste sync ' + new Date(t).toLocaleString('nl-NL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : ''; }
     if (logoutBtn)  logoutBtn.style.display  = 'inline-flex';
     if (laadBtn)    laadBtn.style.display    = 'block';
   } else {
     statusEl.style.cssText = 'font-size:12px;font-weight:600;padding:3px 12px;border-radius:20px;background:var(--bg3);color:var(--text3)';
-    statusEl.textContent = '○ Niet verbonden';
+    statusEl.textContent = '○ Niet ingelogd';
     if (loginForm)  loginForm.style.display  = 'block';
+    const si = document.getElementById('sbSyncInfo'); if (si) si.textContent = '';
     if (userInfo)   userInfo.style.display   = 'none';
     if (logoutBtn)  logoutBtn.style.display  = 'none';
   }
@@ -11932,6 +11955,43 @@ async function sbDoLogin() {
   } else {
     showToast('✓ Ingelogd — nog geen clouddata gevonden', 'success');
   }
+}
+
+// Wachtwoord vergeten: herstelmail met link terug naar deze app
+async function sbWachtwoordVergeten() {
+  const email = document.getElementById('sbEmail')?.value.trim();
+  const errEl = document.getElementById('sbLoginErr'), infoEl = document.getElementById('sbLoginInfo');
+  if (errEl) errEl.style.display = 'none'; if (infoEl) infoEl.style.display = 'none';
+  if (!email) { if (errEl) { errEl.textContent = 'Vul eerst je e-mailadres in.'; errEl.style.display = 'block'; } return; }
+  if (!_sb) await _sbInit();
+  if (!_sb) { if (errEl) { errEl.textContent = 'De cloud is niet bereikbaar.'; errEl.style.display = 'block'; } return; }
+  const { error } = await _sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+  if (error) { if (errEl) { errEl.textContent = 'Fout: ' + error.message; errEl.style.display = 'block'; } return; }
+  if (infoEl) { infoEl.textContent = '✓ Als dit adres een account heeft, krijg je een mail met een link om een nieuw wachtwoord in te stellen. Open die link op dit apparaat.'; infoEl.style.display = 'block'; }
+}
+// Na klikken op de herstellink: nieuw wachtwoord kiezen
+function sbToonNieuwWachtwoord() {
+  if (document.getElementById('sbNieuwPwModal')) return;
+  const m = document.createElement('div');
+  m.id = 'sbNieuwPwModal'; m.className = 'modal-overlay open';
+  m.innerHTML = '<div class="modal" style="max-width:420px"><h2>Nieuw wachtwoord instellen</h2>'
+    + '<form onsubmit="event.preventDefault();sbBewaarNieuwWachtwoord()">'
+    + '<div class="field" style="margin-bottom:10px"><label for="sbNieuwPw">Nieuw wachtwoord (minstens 8 tekens)</label><input type="password" id="sbNieuwPw" autocomplete="new-password" minlength="8" required /></div>'
+    + '<div id="sbNieuwPwErr" style="font-size:12px;color:var(--red-t);margin-bottom:8px;display:none"></div>'
+    + '<div class="modal-actions"><button type="button" class="btn secondary" onclick="document.getElementById(\'sbNieuwPwModal\').remove()">Later</button><button type="submit" class="btn primary">Opslaan</button></div>'
+    + '</form></div>';
+  document.body.appendChild(m);
+  setTimeout(() => document.getElementById('sbNieuwPw')?.focus(), 50);
+}
+async function sbBewaarNieuwWachtwoord() {
+  const pw = document.getElementById('sbNieuwPw')?.value || '';
+  const err = document.getElementById('sbNieuwPwErr');
+  if (pw.length < 8) { err.textContent = 'Kies minstens 8 tekens.'; err.style.display = 'block'; return; }
+  const { error } = await _sb.auth.updateUser({ password: pw });
+  if (error) { err.textContent = 'Fout: ' + error.message; err.style.display = 'block'; return; }
+  document.getElementById('sbNieuwPwModal')?.remove();
+  try { history.replaceState(null, '', location.pathname); } catch(e) {}
+  showToast('✓ Nieuw wachtwoord opgeslagen — je bent ingelogd', 'success');
 }
 
 // Nieuw account aanmaken
@@ -12034,101 +12094,7 @@ window.addEventListener('load', () => {
 <!-- ═══════════════════════════════════════════════════════════════════ -->
 <!-- SUPABASE SETUP WIZARD                                              -->
 <!-- ═══════════════════════════════════════════════════════════════════ -->
-<div id="sbWizard" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px">
-  <div style="background:var(--bg);border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.25);max-width:520px;width:100%;max-height:90vh;overflow-y:auto">
-
-    <!-- Header -->
-    <div style="padding:28px 28px 0">
-      <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">
-        <div style="width:40px;height:40px;background:var(--blue-l);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px">☁</div>
-        <div>
-          <div style="font-size:17px;font-weight:800;color:var(--text)">Cloud opslag instellen</div>
-          <div style="font-size:12px;color:var(--text3)">Eenmalige setup — daarna automatisch gesynchroniseerd</div>
-        </div>
-      </div>
-
-      <!-- Stap-indicator -->
-      <div style="display:flex;gap:0;margin:20px 0 0;border-radius:8px;overflow:hidden;border:1px solid var(--border)">
-        <div id="wiz_s1" style="flex:1;padding:8px 4px;text-align:center;font-size:11px;font-weight:700;background:var(--blue);color:#fff">1 · Sleutels</div>
-        <div id="wiz_s2" style="flex:1;padding:8px 4px;text-align:center;font-size:11px;font-weight:600;background:var(--bg2);color:var(--text3);border-left:1px solid var(--border)">2 · Account</div>
-        <div id="wiz_s3" style="flex:1;padding:8px 4px;text-align:center;font-size:11px;font-weight:600;background:var(--bg2);color:var(--text3);border-left:1px solid var(--border)">3 · Setup</div>
-        <div id="wiz_s4" style="flex:1;padding:8px 4px;text-align:center;font-size:11px;font-weight:600;background:var(--bg2);color:var(--text3);border-left:1px solid var(--border)">4 · Klaar</div>
-      </div>
-    </div>
-
-    <!-- Stap 1 — API sleutels -->
-    <div id="wiz_step1" style="padding:24px 28px 28px">
-      <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px">Stap 1 — Haal je API-sleutels op</div>
-      <div style="font-size:12px;color:var(--text2);margin-bottom:16px;line-height:1.6">
-        Ga in het <a href="https://supabase.com/dashboard/project/dicjvwoslywjvwjzlidj/settings/api" target="_blank" style="color:var(--blue);font-weight:600">Supabase dashboard → Settings → API</a> en kopieer:
-      </div>
-
-      <div style="margin-bottom:12px">
-        <label style="font-size:12px;font-weight:600;color:var(--text2);display:block;margin-bottom:5px">Anon public key <span style="color:var(--red-t)">*</span></label>
-        <input id="wiz_anon" type="password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9…"
-          style="width:100%;padding:9px 12px;border:1.5px solid var(--border2);border-radius:var(--r);font-size:13px;background:var(--bg);color:var(--text);font-family:monospace;outline:none"
-          oninput="document.getElementById('wiz_anon').style.borderColor='var(--border2)'" />
-      </div>
-
-      <div style="background:var(--blue-l);border-radius:var(--r);padding:12px 14px;margin-bottom:16px;font-size:12px;color:var(--blue-t);line-height:1.6">
-        💡 Heb je nog geen Supabase-project? Maak er gratis één aan op
-        <a href="https://supabase.com" target="_blank" style="color:var(--blue);font-weight:600">supabase.com</a>.
-        Jouw project-URL is al ingesteld: <strong>dicjvwoslywjvwjzlidj</strong>
-      </div>
-
-      <div id="wiz_err1" style="display:none;font-size:12px;color:var(--red-t);margin-bottom:12px;padding:8px 12px;background:var(--red-l);border-radius:var(--r)"></div>
-
-      <div style="display:flex;gap:10px;justify-content:flex-end">
-        <button onclick="_sbWizardSluit()" style="padding:9px 18px;font-size:13px;font-weight:600;border:1px solid var(--border2);border-radius:var(--r);background:var(--bg2);color:var(--text3);cursor:pointer;font-family:var(--font)">Later</button>
-        <button onclick="_sbWizardStap1()" style="padding:9px 22px;font-size:13px;font-weight:700;border:none;border-radius:var(--r);background:var(--blue);color:#fff;cursor:pointer;font-family:var(--font)">Verder →</button>
-      </div>
-    </div>
-
-    <!-- Stap 2 — Account aanmaken -->
-    <div id="wiz_step2" style="display:none;padding:24px 28px 28px">
-      <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px">Stap 2 — Account aanmaken</div>
-      <div style="font-size:12px;color:var(--text2);margin-bottom:16px;line-height:1.6">Maak een account aan waarmee je inlogt op de app.</div>
-
-      <div style="display:grid;gap:12px;margin-bottom:16px">
-        <div>
-          <label style="font-size:12px;font-weight:600;color:var(--text2);display:block;margin-bottom:5px">E-mailadres <span style="color:var(--red-t)">*</span></label>
-          <input id="wiz_email" type="email" placeholder="jij@voorbeeld.nl" autocomplete="email"
-            style="width:100%;padding:9px 12px;border:1.5px solid var(--border2);border-radius:var(--r);font-size:13px;background:var(--bg);color:var(--text);font-family:var(--font);outline:none" />
-        </div>
-        <div>
-          <label style="font-size:12px;font-weight:600;color:var(--text2);display:block;margin-bottom:5px">Wachtwoord <span style="color:var(--red-t)">*</span></label>
-          <input id="wiz_pw" type="password" placeholder="Minimaal 8 tekens" autocomplete="new-password"
-            style="width:100%;padding:9px 12px;border:1.5px solid var(--border2);border-radius:var(--r);font-size:13px;background:var(--bg);color:var(--text);font-family:var(--font);outline:none"
-            onkeydown="if(event.key==='Enter')_sbWizardStap2()" />
-        </div>
-      </div>
-
-      <div id="wiz_err2" style="display:none;font-size:12px;color:var(--red-t);margin-bottom:12px;padding:8px 12px;background:var(--red-l);border-radius:var(--r)"></div>
-
-      <div style="display:flex;gap:10px;justify-content:flex-end">
-        <button onclick="_sbWizardNaarStap(1)" style="padding:9px 18px;font-size:13px;font-weight:600;border:1px solid var(--border2);border-radius:var(--r);background:var(--bg2);color:var(--text3);cursor:pointer;font-family:var(--font)">← Terug</button>
-        <button id="wiz_btn2" onclick="_sbWizardStap2()" style="padding:9px 22px;font-size:13px;font-weight:700;border:none;border-radius:var(--r);background:var(--blue);color:#fff;cursor:pointer;font-family:var(--font)">Account aanmaken →</button>
-      </div>
-    </div>
-
-    <!-- Stap 3 — Automatische setup -->
-    <div id="wiz_step3" style="display:none;padding:24px 28px 28px">
-      <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:16px">Stap 3 — Automatische setup bezig…</div>
-      <div id="wiz_log" style="background:var(--bg2);border-radius:var(--r);padding:14px;font-size:12px;font-family:monospace;line-height:2;color:var(--text2);min-height:120px;max-height:200px;overflow-y:auto"></div>
-    </div>
-
-    <!-- Stap 4 — Klaar -->
-    <div id="wiz_step4" style="display:none;padding:24px 28px 28px;text-align:center">
-      <div style="font-size:40px;margin-bottom:12px">✅</div>
-      <div style="font-size:17px;font-weight:800;color:var(--text);margin-bottom:8px">Setup voltooid!</div>
-      <div style="font-size:13px;color:var(--text2);margin-bottom:8px;line-height:1.6">Alle data is naar Supabase geüpload.<br>Elke toekomstige wijziging wordt automatisch gesynchroniseerd.</div>
-      <div id="wiz_summary" style="background:var(--green-l);border-radius:var(--r);padding:12px 16px;font-size:12px;color:var(--green-t);font-weight:600;margin-bottom:20px;text-align:left;line-height:2"></div>
-      <button onclick="_sbWizardSluit()" style="padding:11px 32px;font-size:14px;font-weight:700;border:none;border-radius:var(--r);background:var(--blue);color:#fff;cursor:pointer;font-family:var(--font)">App openen →</button>
-    </div>
-
-  </div>
-</div>
-
+<!-- installatiewizard verwijderd: niet meer nodig -->
 <script>
 // ─── SETUP WIZARD ─────────────────────────────────────────────────────
 const _WIZ_URL = 'https://dicjvwoslywjvwjzlidj.supabase.co';
@@ -12394,7 +12360,8 @@ async function _sbPollUpdates() {
       .select('entiteit, bijgewerkt_op')
       .eq('user_id', _sbUser.id)
       .eq('bedrijf', _map.bedrijf);
-    if (error || !alleRows) return;
+    if (error || !alleRows) { sbCloudMelding(true, error && error.message); return; }
+    sbCloudMelding(false);
     const rows = alleRows.filter(r => _pref
       ? r.entiteit.indexOf(_pref) === 0
       : _SB_ENTITEITEN.indexOf(r.entiteit) !== -1);
@@ -12417,7 +12384,7 @@ async function _sbPollUpdates() {
       }
     }
     _sbLastSync = new Date().toISOString();
-  } catch(e) { console.warn('Poll fout:', e); }
+  } catch(e) { console.warn('Poll fout:', e); sbCloudMelding(true, e && e.message); }
 }
 
 function _sbStartPoll() {
