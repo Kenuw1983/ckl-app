@@ -232,7 +232,30 @@ tbody tr:hover{background:var(--bg2)}
 /* ─── TABLE ACTIONS ───────────────────────────────────────────────── */
 .tbl-actions{display:flex;gap:4px;flex-wrap:nowrap;justify-content:flex-end}
 td.nowrap,th.nowrap{white-space:nowrap}
-.fact-tbl thead th,.fact-tbl tbody td{padding-left:10px;padding-right:10px}
+.fact-tbl thead th,.fact-tbl tbody td{padding-left:8px;padding-right:8px}
+@media(min-width:701px) and (max-width:1500px){.fact-tbl .act-btn{padding:4px 8px}}
+.fact-tbl .c-cb{width:30px;padding-right:0}
+.fact-tbl input[type=checkbox]{width:16px;height:16px;cursor:pointer;accent-color:var(--blue)}
+.fact-tbl tr.geselecteerd td{background:var(--blue-l)}
+.bulk-bar{position:sticky;top:64px;z-index:20}
+@media(max-width:700px){
+  .fact-tbl thead{display:none}
+  .fact-tbl,.fact-tbl tbody{display:block;width:100%}
+  .fact-tbl tbody tr{display:grid;grid-template-columns:28px 1fr auto;grid-template-areas:"cb nr tot" "cb klant status" "cb dat act";gap:3px 10px;padding:12px 14px;border-bottom:1px solid var(--border);align-items:center}
+  .fact-tbl.fact-kort tbody tr{grid-template-columns:1fr auto;grid-template-areas:"nr tot" "klant status" "dat act"}
+  .fact-tbl tbody td{padding:0!important;border:none!important;background:none!important;min-width:0!important}
+  .fact-tbl tbody tr.geselecteerd{background:var(--blue-l)}
+  .fact-tbl td.c-cb{grid-area:cb;align-self:start;padding-top:2px!important}
+  .fact-tbl td.c-nr{grid-area:nr;font-size:14px}
+  .fact-tbl td.c-klant{grid-area:klant;color:var(--text2);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fact-tbl td.c-dat{grid-area:dat;color:var(--text3);font-size:12px}
+  .fact-tbl td.c-tot{grid-area:tot;font-size:15px}
+  .fact-tbl td.c-status{grid-area:status;justify-self:end}
+  .fact-tbl td.c-act{grid-area:act;justify-self:end}
+  .fact-tbl td.c-verval,.fact-tbl td.c-excl,.fact-tbl td.c-btw{display:none}
+  .fact-tbl td[colspan]{grid-column:1/-1;text-align:center}
+  .bulk-bar{top:54px;flex-wrap:wrap}
+}
 .fact-tbl thead th:first-child,.fact-tbl tbody td:first-child{padding-left:18px}
 td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .act-btn.more{font-size:15px;line-height:1;padding:3px 9px;letter-spacing:1px}
@@ -1048,7 +1071,7 @@ td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
     </div>
   </div>
   <div class="section-title">Recente facturen</div>
-  <div class="card"><div class="tbl-wrap"><table>
+  <div class="card"><div class="tbl-wrap"><table class="fact-tbl fact-kort">
     <thead data-dd="dash-recent" data-dd-limit="8"><tr><th data-dd-type="text">Nr.</th><th data-dd-type="list">Klant</th><th data-dd-type="date">Datum</th><th data-dd-type="num" style="text-align:right">Bedrag</th><th data-dd-type="num" style="text-align:right">BTW</th><th data-dd-type="num" style="text-align:right">Totaal</th><th data-dd-type="list">Status</th><th></th></tr></thead>
     <tbody id="dashTbl"></tbody>
   </table></div></div>
@@ -1650,7 +1673,7 @@ create policy "Eigen data" on public.app_data
       <div style="font-size:13px;font-weight:700;color:var(--green-t);margin-bottom:6px">🔄 Data overzetten naar nieuwe computer / browser</div>
       <ol style="font-size:12px;color:var(--green-t);padding-left:16px;line-height:2">
         <li>Klik <strong>Download backup</strong> — sla het .json bestand op (bijv. USB of e-mail naar jezelf)</li>
-        <li>Open <strong>facturatie_9.html</strong> op de nieuwe computer in je browser</li>
+        <li>Open <strong>kenuw1983.github.io/ckl-app</strong> op de nieuwe computer en log in — of zet de backup terug</li>
         <li>Ga naar Instellingen → Backup & herstel → kies het .json bestand bij <strong>Herstel van backup</strong></li>
       </ol>
       <div style="font-size:11px;color:var(--green-t);opacity:.8;margin-top:6px">✓ Backup bevat: alle bedrijven (CKL, CKL Schaduw, T&B Beheer) · facturen · contacten · uitgaven · uren · projecten · offertes</div>
@@ -2192,7 +2215,7 @@ create policy "Eigen data" on public.app_data
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 // ── Diagnose: versielabel + zichtbare JS-fouten ──
-window.CKL_VERSIE='12-12c online · creditnota juiste BTW';
+window.CKL_VERSIE='12-12d online · selectie, mobiel, opgeschoond';
 window._cklFouten=[];
 window.addEventListener('error',e=>{window._cklFouten.push((e.message||'')+' @'+(e.lineno||'?'));cklDiagToon();});
 window.addEventListener('unhandledrejection',e=>{window._cklFouten.push('Promise: '+((e.reason&&e.reason.message)||e.reason));cklDiagToon();});
@@ -3335,6 +3358,7 @@ document.addEventListener('click', () => closeCoDrop());
 function switchCompany(co) {
   if (co === currentCompany) return;
   currentCompany = co;
+  if (typeof bulkSelected !== 'undefined' && bulkSelected) { bulkSelected.clear(); document.getElementById('bulkBar')?.remove(); }
   localStorage.setItem('factura_active_co', co);
   data = loadData();
   // Ingelogd? Haal dit bedrijf ook uit de cloud (lokale niet-gesynchroniseerde wijzigingen gaan voor)
@@ -3941,6 +3965,7 @@ function renderFacturen() {
   const tableHtml = `
     <div class="card"><div class="tbl-wrap"><table class="fact-tbl">
       <thead><tr>
+        <th class="c-cb" style="width:30px"><input type="checkbox" id="factSelAll" title="Alles selecteren" onclick="factSelectAll(this)" /></th>
         <th>Nr.</th><th>Klant</th><th>Datum</th><th>Vervaldatum</th>
         <th style="text-align:right">Excl. BTW</th>
         <th style="text-align:right">BTW</th>
@@ -3949,11 +3974,28 @@ function renderFacturen() {
       </tr></thead>
       <tbody>${filtered.length
         ? filtered.map(f => factRow(f, false)).join('')
-        : '<tr><td colspan="9" style="text-align:center;color:var(--text3);padding:28px;font-style:italic">Geen facturen gevonden voor deze filters.</td></tr>'
+        : '<tr><td colspan="10" style="text-align:center;color:var(--text3);padding:28px;font-style:italic">Geen facturen gevonden voor deze filters.</td></tr>'
       }</tbody>
     </table></div></div>`;
 
   content.innerHTML = kpiHtml + filterNotice + tableHtml;
+  // Selectie bewaren over herladen van de lijst heen
+  if (bulkSelected && bulkSelected.size) {
+    const bestaand = new Set((data.facturen||[]).map(f=>f.id));
+    [...bulkSelected].forEach(id => { if (!bestaand.has(id)) bulkSelected.delete(id); });
+    if (typeof updateBulkBar === 'function') updateBulkBar();
+  }
+  factSelAllStatus();
+}
+function factSelectAll(cb) {
+  document.querySelectorAll('#factuurContent .fact-cb').forEach(x => { x.checked = cb.checked; if (cb.checked) bulkSelected.add(x.dataset.id); else bulkSelected.delete(x.dataset.id); });
+  updateBulkBar();
+}
+function factSelAllStatus() {
+  const alle = [...document.querySelectorAll('#factuurContent .fact-cb')], sa = document.getElementById('factSelAll');
+  if (!sa) return;
+  const aan = alle.filter(x => x.checked).length;
+  sa.checked = alle.length > 0 && aan === alle.length; sa.indeterminate = aan > 0 && aan < alle.length;
 }
 
 function fmtDatumNL(d){
@@ -4004,18 +4046,21 @@ function markVerzonden(id){
 
 function factRow(f, short) {
   const statusLabel = {draft:'Concept',sent:'Verzonden',paid:'Betaald',overdue:'Verlopen'};
-  const extra = short ? '' : `<td class="nowrap">${fmtDatumNL(f.verval)}</td>`;
+  const extra = short ? '' : `<td class="nowrap c-verval">${fmtDatumNL(f.verval)}</td>`;
   const act = factActies(f);
-  return `<tr>
-    <td class="nowrap" style="font-weight:600">${f.nr}${f.isCreditnota?' <span style="font-size:10px;color:var(--text3);font-weight:600">credit</span>':''}</td>
-    <td style="min-width:130px">${f.klantBedrijf||f.klantContact||'—'}</td>
-    <td class="nowrap">${fmtDatumNL(f.datum)}</td>
+  const gekozen = !short && bulkSelected && bulkSelected.has(f.id);
+  const cb = short ? '' : `<td class="c-cb"><input type="checkbox" class="fact-cb" data-id="${f.id}" ${gekozen?'checked':''} onclick="toggleBulkSelect('${f.id}', this); factSelAllStatus()" aria-label="Selecteer factuur ${f.nr}" /></td>`;
+  return `<tr class="${gekozen?'geselecteerd':''}">
+    ${cb}
+    <td class="nowrap c-nr" style="font-weight:600">${f.nr}${f.isCreditnota?' <span style="font-size:10px;color:var(--text3);font-weight:600">credit</span>':''}</td>
+    <td class="c-klant" style="min-width:120px">${f.klantBedrijf||f.klantContact||'—'}</td>
+    <td class="nowrap c-dat">${fmtDatumNL(f.datum)}</td>
     ${extra}
-    <td class="num">€${fmt(f.subtotaal)}</td>
-    <td class="num">€${fmt(f.btwBedrag)}</td>
-    <td class="num" style="font-weight:600">€${fmt(f.totaal)}</td>
-    <td><span class="badge ${f.status}">${statusLabel[f.status]||f.status}</span></td>
-    <td><div class="tbl-actions">
+    <td class="num c-excl">€${fmt(f.subtotaal)}</td>
+    <td class="num c-btw">€${fmt(f.btwBedrag)}</td>
+    <td class="num c-tot" style="font-weight:600">€${fmt(f.totaal)}</td>
+    <td class="c-status"><span class="badge ${f.status}">${statusLabel[f.status]||f.status}</span></td>
+    <td class="c-act"><div class="tbl-actions">
       ${act.hoofd.map(a=>`<button class="act-btn" onclick="${a[1]}">${a[0]}</button>`).join('')}
       <button class="act-btn more" onclick="factMenu(event,'${f.id}')" title="Meer acties" aria-label="Meer acties">⋯</button>
     </div></td>
@@ -4595,100 +4640,19 @@ function fmt(n) { return (n||0).toLocaleString('nl-NL',{minimumFractionDigits:2,
 function renderAll() { renderDashboard(); renderFacturen(); renderContacten(); renderUitgaven(); renderResultaat(); }
 
 // ─── ROMPSLOMP IMPORT ─────────────────────────────────────────────────
-const ROMPSLOMP_DATA = {}; // verwijderd in de online versie (klantgegevens)
-
-let selectedImportYear = '2026';
-
-const ROMPSLOMP_TB_CONTACTEN = []; // verwijderd in de online versie
-
-const ROMPSLOMP_TB_DATA = {}; // verwijderd in de online versie
-
-function selectImport(year) {
-  selectedImportYear = year;
-  ['2026','2025','2024','contacten','tb_contacten','tb_2024','tb_2026'].forEach(y => {
-    const el = document.getElementById('imp'+y+'btn');
-    if (el) el.style.border = y===year ? '2px solid var(--blue)' : '0.5px solid var(--border2)';
-  });
-  const labels = {'contacten':'Contacten CKL','tb_contacten':'Contacten T&B','tb_2024':'T&B 2024','tb_2026':'T&B 2026'};
-  document.getElementById('importBtn').textContent = '✓ Importeer ' + (labels[year]||year);
-  document.getElementById('importResult').style.display = 'none';
-}
-
+// Importkeuze (de eenmalige Rompslomp-data zit niet meer in de app)
 function showImportModal() {
-  selectedImportYear = '2026';
-  ['2026','2025','2024','contacten','tb_contacten','tb_2024','tb_2026'].forEach(y => {
-    const el = document.getElementById('imp'+y+'btn');
-    if (el) el.style.border = y==='2026' ? '2px solid var(--blue)' : '0.5px solid var(--border2)';
-  });
-  document.getElementById('importResult').style.display = 'none';
-  document.getElementById('importBtn').disabled = false;
-  document.getElementById('importBtn').textContent = '✓ Importeer 2026';
-  document.getElementById('importModal').classList.add('open');
+  const m = document.getElementById('importModal'); if (!m) return;
+  m.querySelector('.modal').innerHTML = '<h2>Importeren</h2>'
+    + '<p style="font-size:13px;color:var(--text2);margin-bottom:14px;line-height:1.6">Kies waar je facturen of contacten vandaan komen. Bestaande gegevens blijven bewaard.</p>'
+    + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">'
+    + [['moneybird','🐦 Moneybird','CSV-export'],['exact','📊 Exact Online','CSV-export'],['rompslomp','📋 Rompslomp','XLSX-export'],['generic','📄 Ander CSV-bestand','eigen kolommen']].map(o =>
+        '<button class="btn secondary" style="text-align:left;padding:12px 14px;display:block" onclick="closeImportModal();openSystemImport(\'' + o[0] + '\')"><div style="font-weight:700">' + o[1] + '</div><div style="font-size:11px;color:var(--text3);margin-top:2px">' + o[2] + '</div></button>').join('')
+    + '</div><div style="font-size:12px;color:var(--text3);margin-bottom:12px">Bankafschriften importeer je via de knop 🏦 Bank.</div>'
+    + '<div class="modal-actions"><button class="btn secondary" onclick="closeImportModal()">Sluiten</button></div>';
+  m.classList.add('open');
 }
-function closeImportModal() { document.getElementById('importModal').classList.remove('open'); }
-
-const ROMPSLOMP_CONTACTEN = []; // verwijderd in de online versie
-
-function doImport() {
-  const btn = document.getElementById('importBtn');
-  const res = document.getElementById('importResult');
-  let newFact = 0, skipFact = 0, newCont = 0, skipCont = 0;
-
-  // T&B facturen import
-  if (selectedImportYear.startsWith('tb_') && selectedImportYear !== 'tb_contacten') {
-    if (currentCompany !== 'TB') switchCompany('TB');
-    const importData = ROMPSLOMP_TB_DATA[selectedImportYear];
-    for (const c of importData.contacten) {
-      const exists = data.contacten.find(x => (x.email && x.email === c.email) || x.bedrijf === c.bedrijf);
-      if (!exists) { data.contacten.push({...c}); newCont++; }
-    }
-    for (const f of importData.facturen) {
-      const exists = data.facturen.find(x => x.nr === f.nr);
-      if (!exists) { data.facturen.push(f); newFact++; } else skipFact++;
-    }
-    save(); renderAll(); populateContactSelect();
-    res.style.cssText = 'display:block;background:var(--green-l);color:var(--green-t);border:0.5px solid #9FE1CB;padding:10px 14px;border-radius:var(--r);font-size:13px;margin-bottom:12px';
-    res.innerHTML = `✓ T&B Beheer import geslaagd — ${newFact} facturen en ${newCont} contact(en) toegevoegd.${skipFact ? ` ${skipFact} duplicaten overgeslagen.` : ''}`;
-    btn.disabled = true; btn.textContent = '✓ Geïmporteerd';
-    setTimeout(() => { closeImportModal(); showPage('dashboard', document.querySelector('.nav-btn')); }, 1800);
-    return;
-  }
-
-  // Contacten import (CKL of T&B)
-  if (selectedImportYear === 'contacten' || selectedImportYear === 'tb_contacten') {
-    const list = selectedImportYear === 'tb_contacten' ? ROMPSLOMP_TB_CONTACTEN : ROMPSLOMP_CONTACTEN;
-    if (selectedImportYear === 'tb_contacten' && currentCompany !== 'TB') switchCompany('TB');
-    if (selectedImportYear === 'contacten' && currentCompany !== 'CKL') switchCompany('CKL');
-    for (const c of list) {
-      const exists = data.contacten.find(x => (x.email && x.email === c.email) || x.bedrijf === c.bedrijf);
-      if (!exists) { data.contacten.push(c); newCont++; } else skipCont++;
-    }
-    save(); renderAll(); populateContactSelect();
-    res.style.cssText = 'display:block;background:var(--green-l);color:var(--green-t);border:0.5px solid #9FE1CB;padding:10px 14px;border-radius:var(--r);font-size:13px;margin-bottom:12px';
-    res.innerHTML = `✓ ${newCont} nieuwe contacten toegevoegd aan ${COMPANIES[currentCompany].label}.${skipCont ? ` ${skipCont} al aanwezig overgeslagen.` : ''}`;
-    btn.disabled = true; btn.textContent = '✓ Geïmporteerd';
-    setTimeout(() => { closeImportModal(); showPage('contacten', document.querySelectorAll('.nav-btn')[2]); }, 1800);
-    return;
-  }
-
-  // CKL facturen import
-  if (currentCompany !== 'CKL') switchCompany('CKL');
-  const importData = ROMPSLOMP_DATA[selectedImportYear];
-  if (!importData) { alert('Geen data gevonden voor: ' + selectedImportYear); return; }
-  for (const c of importData.contacten) {
-    const exists = data.contacten.find(x => (x.email && x.email === c.email) || x.bedrijf === c.bedrijf);
-    if (!exists) { data.contacten.push({...c, id:'c_'+Date.now()+'_'+Math.random()}); newCont++; }
-  }
-  for (const f of importData.facturen) {
-    const exists = data.facturen.find(x => x.nr === f.nr);
-    if (!exists) { data.facturen.push(f); newFact++; } else skipFact++;
-  }
-  save(); renderAll(); populateContactSelect();
-  res.style.cssText = 'display:block;background:var(--green-l);color:var(--green-t);border:0.5px solid #9FE1CB;padding:10px 14px;border-radius:var(--r);font-size:13px;margin-bottom:12px';
-  res.innerHTML = `✓ Import ${selectedImportYear} geslaagd — ${newFact} facturen en ${newCont} contact(en) toegevoegd.${skipFact ? ` ${skipFact} duplicaten overgeslagen.` : ''}`;
-  btn.disabled = true; btn.textContent = '✓ Geïmporteerd';
-  setTimeout(() => { closeImportModal(); showPage('dashboard', document.querySelector('.nav-btn')); }, 1800);
-}
+function closeImportModal() { document.getElementById('importModal')?.classList.remove('open'); }
 
 // ─── UITGAVEN ─────────────────────────────────────────────────────────
 let editUitgaveId = null;
@@ -9555,10 +9519,11 @@ function openKlantAnalyse(bedrijfsnaam) {
 }
 
 // ─── BULK SELECT ──────────────────────────────────────────────────────
-let bulkSelected = new Set();
+var bulkSelected = window.bulkSelected || new Set();
 
 function toggleBulkSelect(id, cb) {
   if (cb.checked) bulkSelected.add(id); else bulkSelected.delete(id);
+  const tr = cb.closest && cb.closest('tr'); if (tr) tr.classList.toggle('geselecteerd', cb.checked);
   updateBulkBar();
 }
 
@@ -9571,13 +9536,14 @@ function updateBulkBar() {
     const fc = document.getElementById('factuurContent');
     if (fc) fc.insertBefore(bar, fc.firstChild);
   }
-  bar.innerHTML = `<span>${bulkSelected.size} facturen geselecteerd</span>
+  bar.innerHTML = `<span>${bulkSelected.size} factu${bulkSelected.size===1?'ur':'ren'} geselecteerd</span>
     <button onclick="bulkMarkPaid()">✓ Markeer als betaald</button>
     <button onclick="bulkDelete()" class="sec" style="background:var(--red-l);color:var(--red-t);border:1px solid rgba(201,74,32,.2)">Verwijder</button>
     <button onclick="clearBulk()" class="sec">Deselecteer alle</button>`;
 }
 
 function clearBulk() { bulkSelected.clear(); updateBulkBar(); renderFacturen(); }
+function bulkPdf() { [...bulkSelected].forEach((id,i) => setTimeout(() => printFactuurById(id), i*700)); }
 
 function bulkMarkPaid() {
   if (!bulkSelected.size) return;
@@ -12148,232 +12114,6 @@ window.addEventListener('load', () => {
 <!-- SUPABASE SETUP WIZARD                                              -->
 <!-- ═══════════════════════════════════════════════════════════════════ -->
 <!-- installatiewizard verwijderd: niet meer nodig -->
-<script>
-// ─── SETUP WIZARD ─────────────────────────────────────────────────────
-const _WIZ_URL = 'https://dicjvwoslywjvwjzlidj.supabase.co';
-
-const _WIZ_SCHEMA_SQL = `
-create table if not exists public.app_data (
-  user_id uuid references auth.users not null,
-  bedrijf text not null,
-  entiteit text not null,
-  data jsonb not null default 'null',
-  bijgewerkt_op timestamptz not null default now(),
-  primary key (user_id, bedrijf, entiteit)
-);
-alter table public.app_data enable row level security;
-do $$ begin
-  if not exists (select 1 from pg_policies where policyname='Eigen data' and tablename='app_data') then
-    create policy "Eigen data" on public.app_data
-      for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
-  end if;
-end $$;
-`.trim();
-
-// All 39 facturen + 2 contacten embedded directly
-const _WIZ_DATA = {"facturen": [], "contacten": [], "settings": {}}; // verwijderd in de online versie
-
-function _sbToonWizard() {
-  const w = document.getElementById('sbWizard');
-  if (w) { w.style.display = 'flex'; }
-}
-
-function _sbWizardSluit() {
-  const w = document.getElementById('sbWizard');
-  if (w) w.style.display = 'none';
-}
-
-function _sbWizardNaarStap(n) {
-  for (let i = 1; i <= 4; i++) {
-    const step = document.getElementById('wiz_step' + i);
-    const tab  = document.getElementById('wiz_s'   + i);
-    if (step) step.style.display = i === n ? 'block' : 'none';
-    if (tab) {
-      tab.style.background = i === n ? 'var(--blue)' : (i < n ? 'var(--green-l)' : 'var(--bg2)');
-      tab.style.color      = i === n ? '#fff'        : (i < n ? 'var(--green-t)' : 'var(--text3)');
-    }
-  }
-}
-
-function _sbWizardLog(msg, type) {
-  const log = document.getElementById('wiz_log');
-  if (!log) return;
-  const icon = type === 'ok' ? '✓' : type === 'err' ? '✗' : '⋯';
-  const color = type === 'ok' ? 'var(--green-t)' : type === 'err' ? 'var(--red-t)' : 'var(--text2)';
-  log.innerHTML += `<div style="color:${color}">${icon} ${msg}</div>`;
-  log.scrollTop = log.scrollHeight;
-}
-
-async function _sbWizardStap1() {
-  const anon = document.getElementById('wiz_anon').value.trim();
-  const err  = document.getElementById('wiz_err1');
-  if (!anon || anon.length < 20) {
-    err.textContent = 'Vul een geldige anon key in.';
-    err.style.display = 'block';
-    document.getElementById('wiz_anon').style.borderColor = 'var(--red-t)';
-    return;
-  }
-  err.style.display = 'none';
-  // Save anon key
-  localStorage.setItem('sb_url',  _WIZ_URL);
-  localStorage.setItem('sb_anon', anon);
-  _sbWizardNaarStap(2);
-}
-
-async function _sbWizardStap2() {
-  const email = document.getElementById('wiz_email').value.trim();
-  const pw    = document.getElementById('wiz_pw').value;
-  const err   = document.getElementById('wiz_err2');
-  const btn   = document.getElementById('wiz_btn2');
-
-  if (!email || !pw || pw.length < 8) {
-    err.textContent = 'Vul een geldig e-mailadres en wachtwoord in (min. 8 tekens).';
-    err.style.display = 'block'; return;
-  }
-  err.style.display = 'none';
-  btn.disabled = true; btn.textContent = '⏳ Bezig…';
-
-  // Initialize client
-  const anon = localStorage.getItem('sb_anon');
-  const sb   = window.supabase.createClient(_WIZ_URL, anon);
-
-  // Try sign in first (account may exist)
-  let userId = null;
-  const { data: signInData, error: signInErr } = await sb.auth.signInWithPassword({ email, password: pw });
-  if (!signInErr && signInData?.user) {
-    userId = signInData.user.id;
-  } else {
-    // Try sign up
-    const { data: signUpData, error: signUpErr } = await sb.auth.signUp({ email, password: pw });
-    if (signUpErr) {
-      err.textContent = 'Fout: ' + (signUpErr.message || 'Account aanmaken mislukt');
-      err.style.display = 'block';
-      btn.disabled = false; btn.textContent = 'Account aanmaken →';
-      return;
-    }
-    userId = signUpData?.user?.id;
-    // If email confirmation required, try signing in again
-    if (!userId) {
-      const { data: d2 } = await sb.auth.signInWithPassword({ email, password: pw });
-      userId = d2?.user?.id;
-    }
-  }
-
-  if (!userId) {
-    // May need email confirmation
-    err.textContent = 'Account aangemaakt — controleer je e-mail om te bevestigen en probeer opnieuw.';
-    err.style.display = 'block';
-    btn.disabled = false; btn.textContent = 'Account aanmaken →';
-    return;
-  }
-
-  btn.textContent = '✓ Account gereed';
-  _sbWizardNaarStap(3);
-  await _sbWizardStap3(sb, userId);
-}
-
-async function _sbWizardStap3(sb, userId) {
-  _sbWizardLog('Verbinding controleren…', 'wait');
-
-  // Step 1: Create schema by attempting an upsert (will fail gracefully if table missing)
-  // First try inserting a test row to see if table exists
-  const { error: testErr } = await sb
-    .from('app_data')
-    .select('entiteit')
-    .eq('user_id', userId)
-    .limit(1);
-
-  if (testErr && testErr.code === '42P01') {
-    // Table doesn't exist
-    _sbWizardLog('Tabel bestaat nog niet — maak schema aan via SQL Editor', 'err');
-    _sbWizardLog('Kopieer de SQL uit Instellingen → Cloud opslag en run deze in Supabase SQL Editor', 'wait');
-    _sbWizardLog('Kom dan terug en klik "Schema aangemaakt →"', 'wait');
-    const log = document.getElementById('wiz_log');
-    if (log) log.innerHTML += `<button onclick="_sbWizardHervat()" style="margin-top:8px;padding:6px 16px;font-size:12px;font-weight:700;border:none;border-radius:6px;background:var(--blue);color:#fff;cursor:pointer">Schema aangemaakt →</button>`;
-    // Store for later
-    window._sbWizardSb = sb; window._sbWizardUid = userId;
-    return;
-  }
-
-  _sbWizardLog('Verbinding OK', 'ok');
-  await _sbWizardUpload(sb, userId);
-}
-
-async function _sbWizardHervat() {
-  const sb = window._sbWizardSb;
-  const uid = window._sbWizardUid;
-  if (!sb || !uid) return;
-  const log = document.getElementById('wiz_log');
-  const btn = log?.querySelector('button');
-  if (btn) btn.remove();
-  _sbWizardLog('Schema controleren…', 'wait');
-  const { error } = await sb.from('app_data').select('entiteit').eq('user_id', uid).limit(1);
-  if (error) {
-    _sbWizardLog('Schema nog niet gevonden: ' + error.message, 'err');
-    return;
-  }
-  _sbWizardLog('Schema OK', 'ok');
-  await _sbWizardUpload(sb, uid);
-}
-
-async function _sbWizardUpload(sb, userId) {
-  if (!(_WIZ_DATA.facturen||[]).length) { _sbWizardLog('Verbinding OK. Er wordt niets overschreven: log in via Instellingen → Supabase om je gegevens te laden.', 'ok'); return; }
-  const entiteiten = [
-    { key: 'facturen',  data: _WIZ_DATA.facturen },
-    { key: 'contacten', data: _WIZ_DATA.contacten },
-    { key: 'settings',  data: _WIZ_DATA.settings },
-    { key: 'uitgaven',  data: [] },
-    { key: 'uren',      data: [] },
-    { key: 'projecten', data: [] },
-    { key: 'offertes',  data: [] },
-  ];
-
-  let ok = 0;
-  for (const e of entiteiten) {
-    const label = Array.isArray(e.data)
-      ? `${e.key} (${e.data.length})`
-      : `${e.key}`;
-    _sbWizardLog(`Uploaden: ${label}…`, 'wait');
-    const { error } = await sb.from('app_data').upsert({
-      user_id:       userId,
-      bedrijf:       'CKL',
-      entiteit:      e.key,
-      data:          e.data,
-      bijgewerkt_op: new Date().toISOString()
-    }, { onConflict: 'user_id,bedrijf,entiteit' });
-
-    if (error) {
-      _sbWizardLog(`Fout bij ${e.key}: ${error.message}`, 'err');
-    } else {
-      _sbWizardLog(`${label} ✓`, 'ok');
-      ok++;
-    }
-  }
-
-  if (ok === entiteiten.length) {
-    // Finalize
-    _sb = sb;
-    _sbUser = (await sb.auth.getUser()).data?.user;
-    // Save to localStorage too
-    const d = { facturen: _WIZ_DATA.facturen, contacten: _WIZ_DATA.contacten,
-                 settings: _WIZ_DATA.settings, uitgaven: [], uren: [], projecten: [], offertes: [] };
-    localStorage.setItem(COMPANIES['CKL'].storageKey, JSON.stringify(d));
-    data = d;
-
-    const total = _WIZ_DATA.facturen.length;
-    const paid  = _WIZ_DATA.facturen.filter(f => f.status === 'paid').length;
-    const open  = _WIZ_DATA.facturen.filter(f => f.status === 'sent').length;
-    document.getElementById('wiz_summary').innerHTML =
-      `✓ ${total} facturen geladen (${paid} betaald, ${open} open)<br>` +
-      `✓ ${_WIZ_DATA.contacten.length} contacten geladen<br>` +
-      `✓ Automatische sync actief`;
-
-    _sbWizardNaarStap(4);
-    _sbUpdateUI();
-    setTimeout(() => renderAll(), 300);
-  }
-}
-</script>
 
 <script>
 // ── Data laden vanuit Supabase ────────────────────────────────────────
