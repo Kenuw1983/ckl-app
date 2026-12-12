@@ -1326,6 +1326,7 @@ td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
       <select id="jaarverslagJaar" onchange="onJaarverslagJaarChange()" style="background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);padding:7px 12px;font-size:13px;font-weight:600;color:var(--text);outline:none;font-family:var(--font)"></select>
       <button class="btn secondary" id="jvSluitBtn" style="padding:7px 14px;font-size:13px" onclick="jaarSluitToggle()">🔓 Jaar afsluiten</button>
+      <button class="btn secondary" style="padding:7px 14px;font-size:13px" onclick="downloadJaararchief(document.getElementById('jaarverslagJaar')?.value)" title="Alle facturen, overzichten en een back-up van dit jaar in één ZIP-bestand — bewaar 7 jaar">📦 Jaararchief</button>
       <button class="btn secondary" style="padding:7px 14px;font-size:13px" onclick="printActiveJaarTab()">🖨 Afdrukken / PDF</button>
     </div>
   </div>
@@ -1631,7 +1632,7 @@ td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
         <button id="sbLoginBtn" type="submit" class="btn primary" style="font-size:13px;padding:8px 20px">→ Inloggen</button>
         <button type="button" onclick="sbWachtwoordVergeten()" style="background:none;border:none;color:var(--blue);font-size:12px;cursor:pointer;font-family:var(--font);padding:4px">Wachtwoord vergeten?</button>
-        <span style="margin-left:auto;font-size:12px;color:var(--text3)">Nog geen account? <button type="button" onclick="sbRegistreer()" style="background:none;border:none;color:var(--blue);font-size:12px;cursor:pointer;font-family:var(--font);padding:0">Account aanmaken</button></span>
+
       </div>
     </form>
 
@@ -1685,6 +1686,13 @@ create policy "Eigen data" on public.app_data
         <div style="font-size:12px;color:var(--text3);margin-bottom:10px;line-height:1.5">Exporteert <strong>alle bedrijven</strong> in één JSON bestand. Bewaar dit als reservekopie.</div>
         <button class="btn primary" style="font-size:12px;padding:7px 14px" onclick="downloadBackup()">↓ Download volledige backup</button>
         <div style="font-size:11px;color:var(--text3);margin-top:8px" id="lastBackupInfo"></div>
+        <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+          <div style="font-size:12px;color:var(--text2);margin-bottom:6px"><strong>Jaararchief</strong> — alle facturen, overzichten en een back-up van één jaar in een ZIP. Bewaar het 7 jaar (fiscale bewaarplicht).</div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <select id="archiefJaar" style="padding:6px 10px;border:1px solid var(--border2);border-radius:var(--r);background:var(--bg2);font-family:var(--font)"></select>
+            <button class="btn secondary" style="font-size:12px;padding:7px 14px" onclick="downloadJaararchief(document.getElementById('archiefJaar').value)">📦 Jaararchief downloaden</button>
+          </div>
+        </div>
       </div>
       <div style="background:var(--bg2);border-radius:var(--r);padding:14px">
         <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px">📤 Herstel van backup</div>
@@ -2215,7 +2223,7 @@ create policy "Eigen data" on public.app_data
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 // ── Diagnose: versielabel + zichtbare JS-fouten ──
-window.CKL_VERSIE='12-12d online · selectie, mobiel, opgeschoond';
+window.CKL_VERSIE='12-12e online · jaararchief';
 window._cklFouten=[];
 window.addEventListener('error',e=>{window._cklFouten.push((e.message||'')+' @'+(e.lineno||'?'));cklDiagToon();});
 window.addEventListener('unhandledrejection',e=>{window._cklFouten.push('Promise: '+((e.reason&&e.reason.message)||e.reason));cklDiagToon();});
@@ -3000,6 +3008,7 @@ function jaarSluitToggle(){
     if(j>=new Date().getFullYear()) punten.unshift('• Het jaar '+j+' is nog niet voorbij');
     if(!confirm('Boekjaar '+j+' afsluiten?\n\nFacturen, uitgaven, bedrijfsmiddelen, ritten en bankboekingen in '+j+' kunnen daarna niet meer worden gewijzigd of verwijderd. Bewaarplicht: 7 jaar.'+(punten.length?'\n\nLet op:\n'+punten.join('\n'):'\n\nControles: alles in orde.'))) return;
     data.settings.jaarAfgesloten[j]={ts:new Date().toISOString()}; auditLogJaar('afgesloten',j);
+    setTimeout(()=>{ if(typeof showToast==='function') showToast('Tip: download nu het jaararchief van '+j+' (knop 📦 Jaararchief) en bewaar het 7 jaar.','success',null,9000); }, 900);
   }
   save(); jvSluitUpdate();
   if(typeof showToast==='function') showToast('Boekjaar '+j+(jaarAfgesloten(j)?' afgesloten 🔒':' heropend'),'success');
@@ -8475,6 +8484,69 @@ function updateAutoBackupStatus() {
   el.textContent = last ? `Laatste backup: ${last}` : 'Nog geen backup gemaakt';
 }
 
+// ── Jaararchief: één ZIP per boekjaar (Excel-overzicht, facturen als HTML, jaarverslag, BTW, volledige back-up) ──
+function laadJSZip() {
+  if (window.JSZip) return Promise.resolve(window.JSZip);
+  return new Promise((res, rej) => {
+    const sc = document.createElement('script');
+    sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+    sc.onload = () => res(window.JSZip); sc.onerror = () => rej(new Error('ZIP-bibliotheek kon niet laden (geen internet?)'));
+    document.head.appendChild(sc);
+  });
+}
+function veiligeNaam(t) { return (String(t||'').replace(/[^\w.\- ]+/g, '_').trim() || 'zonder-naam').slice(0, 80); }
+function vulArchiefJaren() {
+  const sel = document.getElementById('archiefJaar'); if (!sel) return;
+  const jaren = new Set();
+  Object.values(COMPANIES).forEach(c => { try { const d = JSON.parse(localStorage.getItem(c.storageKey)||'null'); (d?.facturen||[]).concat(d?.uitgaven||[]).forEach(x => { const y = String(x.datum||'').slice(0,4); if (/^\d{4}$/.test(y)) jaren.add(y); }); } catch(e) {} });
+  const lijst = [...jaren].sort().reverse(); const vorig = String(new Date().getFullYear() - 1);
+  sel.innerHTML = lijst.map(y => '<option' + (y === vorig ? ' selected' : '') + '>' + y + '</option>').join('');
+}
+async function downloadJaararchief(jaar) {
+  jaar = parseInt(jaar) || (new Date().getFullYear() - 1);
+  if (typeof showToast === 'function') showToast('Jaararchief ' + jaar + ' wordt gemaakt…', 'success', null, 3000);
+  let JSZip;
+  try { JSZip = await laadJSZip(); } catch(e) { alert(e.message); return; }
+  const zip = new JSZip();
+  const css = [...document.querySelectorAll('style')].map(x => x.textContent).join('\n');
+  const pagina = (titel, body) => '<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>' + titel + '</title><style>' + css + '</style>'
+    + '<style>body{background:#fff;padding:24px;max-width:900px;margin:0 auto}#invoicePreview{display:block!important;position:static!important;visibility:visible!important}</style></head><body>' + body + '</body></html>';
+  const origData = data, origCo = currentCompany, samenvatting = [], volledig = {};
+  try {
+    for (const [co, cfg] of Object.entries(COMPANIES)) {
+      const d = JSON.parse(localStorage.getItem(cfg.storageKey) || 'null'); if (!d) continue;
+      volledig[co] = d;
+      const F = (d.facturen||[]).filter(f => String(f.datum||'').startsWith(jaar + '-'));
+      const U = (d.uitgaven||[]).filter(u => String(u.datum||'').startsWith(jaar + '-'));
+      if (!F.length && !U.length) continue;
+      const map = veiligeNaam(cfg.label || co);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(F.map(f => ({ Nummer:f.nr, Datum:f.datum, Vervaldatum:f.verval||'', Klant:f.klantBedrijf||f.klantContact||'', 'Excl. BTW':+(+f.subtotaal||0).toFixed(2), BTW:+(+f.btwBedrag||0).toFixed(2), Totaal:+(+f.totaal||0).toFixed(2), Status:f.status||'', Betaald:f.betaaldDatum||'', Creditnota:f.isCreditnota?'ja':'' }))), 'Facturen');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(U.map(u => ({ Datum:u.datum, Leverancier:u.leverancier||'', Omschrijving:u.omschrijving||'', Categorie:u.categorie||'', 'Excl. BTW':+(+u.excl||0).toFixed(2), BTW:+(+u.btwBedrag||0).toFixed(2), Totaal:+(+u.totaal||0).toFixed(2), Status:u.status||'' }))), 'Uitgaven');
+      zip.file(map + '/Overzicht_' + jaar + '.xlsx', XLSX.write(wb, { bookType:'xlsx', type:'array' }));
+      data = d; currentCompany = co;
+      F.forEach(f => zip.file(map + '/facturen/' + veiligeNaam(f.nr) + '.html', pagina((f.isCreditnota ? 'Creditnota ' : 'Factuur ') + f.nr, '<div id="invoicePreview"><div id="invContent">' + buildInvHTML(f) + '</div></div>')));
+      try { zip.file(map + '/Jaarverslag_' + jaar + '.html', pagina('Jaarverslag ' + jaar, buildJaarverslagHTML(jaar))); } catch(e) { console.warn('Jaarverslag', e); }
+      try { zip.file(map + '/BTW_' + jaar + '.html', pagina('BTW ' + jaar, buildJvBtwHTML(jaar))); } catch(e) { console.warn('BTW', e); }
+      samenvatting.push((cfg.label || co) + ': ' + F.length + ' facturen, ' + U.length + ' uitgaven');
+    }
+  } finally { data = origData; currentCompany = origCo; }
+  if (!samenvatting.length) { alert('Geen facturen of uitgaven gevonden in ' + jaar + '.'); return; }
+  volledig._meta = { exportedAt: new Date().toISOString(), version: 9, companies: Object.keys(volledig) };
+  zip.file('Volledige_backup.json', JSON.stringify(volledig, null, 2));
+  zip.file('LEESMIJ.txt', 'Jaararchief ' + jaar + ' — gemaakt op ' + new Date().toLocaleString('nl-NL') + '\r\n\r\n'
+    + samenvatting.join('\r\n') + '\r\n\r\n'
+    + 'Inhoud per bedrijf:\r\n- Overzicht_' + jaar + '.xlsx: alle facturen en uitgaven van dit jaar\r\n- facturen/: elke factuur als webpagina (openen in de browser, afdrukken als PDF)\r\n- Jaarverslag en BTW-overzicht\r\n\r\n'
+    + 'Volledige_backup.json: alle gegevens van alle jaren; terug te zetten via Instellingen > Herstel van backup.\r\n\r\n'
+    + 'Bewaar dit archief minimaal 7 jaar (fiscale bewaarplicht), bij voorkeur op twee plekken en versleuteld.\r\n');
+  const blob = await zip.generateAsync({ type:'blob', compression:'DEFLATE' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'CKL_jaararchief_' + jaar + '.zip';
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  try { localStorage.setItem('ckl_laatste_backup', new Date().toISOString()); } catch(e) {}
+  if (typeof showToast === 'function') showToast('Jaararchief ' + jaar + ' gedownload — ' + samenvatting.join(' · '), 'success', null, 8000);
+  return { jaar, samenvatting, bestanden: Object.keys(zip.files).length };
+}
+
 function backupHerinnering() {
   try {
     const last = localStorage.getItem('ckl_laatste_backup');
@@ -12088,6 +12160,7 @@ async function sbMigreerAlles() {
 const _origLoadSettings = window.loadSettings || null;
 window.loadSettings = function() {
   if (_origLoadSettings) _origLoadSettings();
+  if (typeof vulArchiefJaren === 'function') vulArchiefJaren();
   if (typeof _sbUpdateUI === 'function') _sbUpdateUI();
 };
 
