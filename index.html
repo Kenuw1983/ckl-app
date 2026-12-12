@@ -2198,7 +2198,7 @@ create policy "Eigen data" on public.app_data
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 // ── Diagnose: versielabel + zichtbare JS-fouten ──
-window.CKL_VERSIE='12-12 online (GitHub Pages)';
+window.CKL_VERSIE='12-12 online · database Kenuw1983';
 window._cklFouten=[];
 window.addEventListener('error',e=>{window._cklFouten.push((e.message||'')+' @'+(e.lineno||'?'));cklDiagToon();});
 window.addEventListener('unhandledrejection',e=>{window._cklFouten.push('Promise: '+((e.reason&&e.reason.message)||e.reason));cklDiagToon();});
@@ -11710,8 +11710,8 @@ function _sbVraagLogin() {
 
 // Initialiseer Supabase client op basis van opgeslagen configuratie
 async function _sbInit() {
-  const url = 'https://naxhdgkuxqqwwkwwxcbv.supabase.co';
-  const key = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5heGhkZ2t1eHFxd3drd3d4Y2J2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE1MTE4MjcsImV4cCI6MjA5NzA4NzgyN30.BYiVIYUZPEeEUZN5h5DdqvtoKh7qPociiOCIPRMQMi8';
+  const url = 'https://dicjvwoslywjvwjzlidj.supabase.co';
+  const key = 'sb_publishable_tLvt9vWrkaN045xuFTIBKQ_DlQ0wrVC';
   localStorage.setItem('sb_url', url);
   localStorage.setItem('sb_anon', key);
   try {
@@ -12013,8 +12013,8 @@ window.loadSettings = function() {
 };
 
 // ── Supabase configuratie vooraf instellen ────────────────────────────
-const _SB_URL_DEFAULT  = 'https://naxhdgkuxqqwwkwwxcbv.supabase.co';
-const _SB_ANON_DEFAULT = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5heGhkZ2t1eHFxd3drd3d4Y2J2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE1MTE4MjcsImV4cCI6MjA5NzA4NzgyN30.BYiVIYUZPEeEUZN5h5DdqvtoKh7qPociiOCIPRMQMi8';
+const _SB_URL_DEFAULT  = 'https://dicjvwoslywjvwjzlidj.supabase.co';
+const _SB_ANON_DEFAULT = 'sb_publishable_tLvt9vWrkaN045xuFTIBKQ_DlQ0wrVC';
 if (!localStorage.getItem('sb_url'))  localStorage.setItem('sb_url',  _SB_URL_DEFAULT);
 if (!localStorage.getItem('sb_anon')) localStorage.setItem('sb_anon', _SB_ANON_DEFAULT);
 
@@ -12060,7 +12060,7 @@ window.addEventListener('load', () => {
     <div id="wiz_step1" style="padding:24px 28px 28px">
       <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px">Stap 1 — Haal je API-sleutels op</div>
       <div style="font-size:12px;color:var(--text2);margin-bottom:16px;line-height:1.6">
-        Ga in het <a href="https://supabase.com/dashboard/project/naxhdgkuxqqwwkwwxcbv/settings/api" target="_blank" style="color:var(--blue);font-weight:600">Supabase dashboard → Settings → API</a> en kopieer:
+        Ga in het <a href="https://supabase.com/dashboard/project/dicjvwoslywjvwjzlidj/settings/api" target="_blank" style="color:var(--blue);font-weight:600">Supabase dashboard → Settings → API</a> en kopieer:
       </div>
 
       <div style="margin-bottom:12px">
@@ -12073,7 +12073,7 @@ window.addEventListener('load', () => {
       <div style="background:var(--blue-l);border-radius:var(--r);padding:12px 14px;margin-bottom:16px;font-size:12px;color:var(--blue-t);line-height:1.6">
         💡 Heb je nog geen Supabase-project? Maak er gratis één aan op
         <a href="https://supabase.com" target="_blank" style="color:var(--blue);font-weight:600">supabase.com</a>.
-        Jouw project-URL is al ingesteld: <strong>naxhdgkuxqqwwkwwxcbv</strong>
+        Jouw project-URL is al ingesteld: <strong>dicjvwoslywjvwjzlidj</strong>
       </div>
 
       <div id="wiz_err1" style="display:none;font-size:12px;color:var(--red-t);margin-bottom:12px;padding:8px 12px;background:var(--red-l);border-radius:var(--r)"></div>
@@ -12131,7 +12131,7 @@ window.addEventListener('load', () => {
 
 <script>
 // ─── SETUP WIZARD ─────────────────────────────────────────────────────
-const _WIZ_URL = 'https://naxhdgkuxqqwwkwwxcbv.supabase.co';
+const _WIZ_URL = 'https://dicjvwoslywjvwjzlidj.supabase.co';
 
 const _WIZ_SCHEMA_SQL = `
 create table if not exists public.app_data (
