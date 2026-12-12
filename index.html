@@ -3343,6 +3343,18 @@ function switchCompany(co) {
   currentCompany = co;
   localStorage.setItem('factura_active_co', co);
   data = loadData();
+  // Ingelogd? Haal dit bedrijf ook uit de cloud (lokale niet-gesynchroniseerde wijzigingen gaan voor)
+  try {
+    if (typeof _sb!=='undefined' && _sb && typeof _sbUser!=='undefined' && _sbUser && typeof _sbLaadBedrijf==='function') {
+      _sbLaadBedrijf(co).then(cd => {
+        if (!cd || co !== currentCompany) return;
+        data = cd;
+        localStorage.setItem(COMPANIES[co].storageKey, JSON.stringify(cd));
+        if (typeof renderAll==='function') renderAll();
+        if (typeof populateContactSelect==='function') populateContactSelect();
+      }).catch(()=>{});
+    }
+  } catch(e) {}
   const brand = document.querySelector('#navBrand');
   if (brand) brand.textContent = COMPANIES[co].label;
   updateCoDropUI();
