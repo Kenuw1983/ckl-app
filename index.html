@@ -2414,7 +2414,7 @@ create policy "Eigen data" on public.app_data
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 // ── Diagnose: versielabel + zichtbare JS-fouten ──
-window.CKL_VERSIE='13-12c online · live voorbeeld, zoeken, menu, snelknop';
+window.CKL_VERSIE='13-12d online · licht/donker-knop werkt';
 window._cklFouten=[];
 window.addEventListener('error',e=>{window._cklFouten.push((e.message||'')+' @'+(e.lineno||'?'));cklDiagToon();});
 window.addEventListener('unhandledrejection',e=>{window._cklFouten.push('Promise: '+((e.reason&&e.reason.message)||e.reason));cklDiagToon();});
@@ -4862,7 +4862,7 @@ function loadSettings() {
   // Belastingregels
   renderTaxRulesTable();
   // Theme buttons
-  const theme = s.theme || 'auto';
+  const theme = bewaardThema();
   ['auto','light','dark'].forEach(m => {
     const btn = document.getElementById('theme'+m.charAt(0).toUpperCase()+m.slice(1));
     if (btn) btn.classList.toggle('active', m===theme);
@@ -8217,28 +8217,49 @@ function convertOfferteToFactuur(id) {
 }
 
 // ─── 5. THEMA / DONKERE MODUS ────────────────────────────────────────
-function setTheme(mode) {
-  data.settings.theme = mode;
-  save();
-  applyTheme(mode);
-  ['Auto','Light','Dark'].forEach(m => {
-    const btn = document.getElementById('theme'+m);
-    if (btn) { btn.classList.toggle('active', m.toLowerCase()===mode); }
-  });
+// Thema is een voorkeur per apparaat (telefoon donker, laptop licht kan dus allebei)
+function bewaardThema() {
+  try { const t = localStorage.getItem('ckl_thema'); if (t) return t; } catch(e) {}
+  return (data && data.settings && data.settings.theme) || 'auto';
 }
-
+function setTheme(mode) {
+  if (!['auto','light','dark'].includes(mode)) mode = 'auto';
+  try { localStorage.setItem('ckl_thema', mode); } catch(e) {}
+  applyTheme(mode);
+  try { renderAll(); } catch(e) {}   // grafieken opnieuw tekenen in de nieuwe kleuren
+  showToast(mode === 'dark' ? 'Donkere weergave aan' : mode === 'light' ? 'Lichte weergave aan' : 'Weergave volgt nu je apparaat', 'success', null, 2500);
+}
+// De donkere stijlen staan in @media (prefers-color-scheme: dark)-blokken. Bij een vaste keuze
+// passen we die mediavoorwaarde aan: "dark" → altijd waar, "light" → nooit waar, "auto" → origineel.
 function applyTheme(mode) {
   const root = document.documentElement;
-  if (mode === 'dark') {
-    root.style.setProperty('color-scheme','dark');
-    document.body.setAttribute('data-theme','dark');
-  } else if (mode === 'light') {
-    root.style.setProperty('color-scheme','light');
-    document.body.setAttribute('data-theme','light');
-  } else {
-    root.style.removeProperty('color-scheme');
-    document.body.removeAttribute('data-theme');
+  const DONKER = /\(\s*prefers-color-scheme\s*:\s*dark\s*\)/gi;
+  const LICHT  = /\(\s*prefers-color-scheme\s*:\s*light\s*\)/gi;
+  const WAAR = '(min-width: 0px)', ONWAAR = '(max-width: 0px)';
+  const pas = rules => {
+    for (const r of Array.from(rules || [])) {
+      if (r.media && r.cssRules) {
+        if (r.__orig === undefined) r.__orig = r.media.mediaText;
+        if (/prefers-color-scheme/i.test(r.__orig)) {
+          let t = r.__orig;
+          if (mode === 'dark')       t = t.replace(DONKER, WAAR).replace(LICHT, ONWAAR);
+          else if (mode === 'light') t = t.replace(DONKER, ONWAAR).replace(LICHT, WAAR);
+          if (r.media.mediaText !== t) r.media.mediaText = t;
+        }
+      }
+      if (r.cssRules) pas(r.cssRules);
+    }
+  };
+  for (const sh of Array.from(document.styleSheets)) {
+    let rules; try { rules = sh.cssRules; } catch(e) { continue; } // externe stylesheets (lettertypen) overslaan
+    pas(rules);
   }
+  if (mode === 'dark' || mode === 'light') { root.style.setProperty('color-scheme', mode); document.body.setAttribute('data-theme', mode); }
+  else { root.style.removeProperty('color-scheme'); document.body.removeAttribute('data-theme'); }
+  ['Auto','Light','Dark'].forEach(m => {
+    const btn = document.getElementById('theme' + m);
+    if (btn) btn.classList.toggle('active', m.toLowerCase() === (mode || 'auto'));
+  });
 }
 
 // ─── 6. BACKUP & HERSTEL ─────────────────────────────────────────────
@@ -12377,7 +12398,7 @@ try { pasOnderdelenToe(); zoekKbdLabel(); } catch(e) { console.warn(e); }
 updateCoDropUI();
 
 // Apply saved theme
-applyTheme(data.settings.theme || 'auto');
+applyTheme(bewaardThema());
 
 // Auto-vul standaard bedrijfsgegevens als settings nog leeg zijn
 if (CO_DEFAULTS[currentCompany] && !data.settings.kvk) {
