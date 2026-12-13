@@ -231,6 +231,49 @@ tbody tr:hover{background:var(--bg2)}
 
 /* ─── TABLE ACTIONS ───────────────────────────────────────────────── */
 .tbl-actions{display:flex;gap:4px;flex-wrap:nowrap;justify-content:flex-end}
+@media(max-width:700px){#previewContent{min-width:760px}}
+.c-aantal-lbl{display:none}
+@media(max-width:700px){
+  /* Uitgaven als kaartjes */
+  .uit-tbl thead{display:none}
+  .uit-tbl,.uit-tbl tbody{display:block;width:100%}
+  .uit-tbl tbody tr{display:grid;grid-template-columns:1fr auto;grid-template-areas:"oms tot" "lev status" "dat act";gap:3px 12px;padding:12px 14px;border-bottom:1px solid var(--border);align-items:center}
+  .uit-tbl tbody td{padding:0!important;border:none!important;min-width:0}
+  .uit-tbl td.u-oms{grid-area:oms;font-size:14px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .uit-tbl td.u-tot{grid-area:tot;font-size:15px}
+  .uit-tbl td.u-lev{grid-area:lev;color:var(--text2);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .uit-tbl td.u-status{grid-area:status;justify-self:end}
+  .uit-tbl td.u-dat{grid-area:dat;color:var(--text3);font-size:12px}
+  .uit-tbl td.u-act{grid-area:act;justify-self:end}
+  .uit-tbl td.u-cat,.uit-tbl td.u-excl,.uit-tbl td.u-btw,.uit-tbl td.u-vb{display:none}
+  .uit-tbl tr.u-meer,.uit-tbl td[colspan]{display:block}
+  .uit-tbl tr.u-meer td{text-align:center}
+  /* Contacten als kaartjes */
+  .ct-tbl thead{display:none}
+  .ct-tbl,.ct-tbl tbody{display:block;width:100%}
+  .ct-tbl tbody tr{display:grid;grid-template-columns:1fr auto;grid-template-areas:"bedr aantal" "pers pers" "mail mail" "act act";gap:4px 12px;padding:14px;border-bottom:1px solid var(--border)}
+  .ct-tbl tbody td{padding:0!important;border:none!important}
+  .ct-tbl td.c-bedr{grid-area:bedr;font-size:15px}
+  .ct-tbl td.c-aantal{grid-area:aantal;color:var(--text3);font-size:12px}
+  .ct-tbl .c-aantal-lbl{display:inline}
+  .ct-tbl td.c-pers{grid-area:pers;color:var(--text2);font-size:13px}
+  .ct-tbl td.c-mail{grid-area:mail;font-size:13px;word-break:break-all}
+  .ct-tbl td.c-btwnr{display:none}
+  .ct-tbl td.c-act{grid-area:act;margin-top:6px}
+  .ct-tbl td.c-act .tbl-actions{justify-content:flex-start;flex-wrap:wrap}
+  .ct-tbl td[colspan]{display:block;text-align:center}
+  /* Grotere knoppen voor je duim */
+  .act-btn{min-height:38px;padding:8px 13px!important;font-size:13px}
+  .act-btn.more{min-width:42px;font-size:17px}
+  .fact-tbl input[type=checkbox]{width:20px;height:20px}
+  .btn{min-height:40px}
+  .fact-menu button{padding:12px 14px;font-size:14px}
+  /* Geen automatisch inzoomen op iPhone bij tikken in een veld */
+  input,select,textarea{font-size:16px!important}
+  /* Brede tabellen schuiven binnen hun eigen vak, niet de hele pagina */
+  .page table:not(.fact-tbl):not(.uit-tbl):not(.ct-tbl){display:block;overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+  .page{overflow-x:hidden}
+}
 td.nowrap,th.nowrap{white-space:nowrap}
 .fact-tbl thead th,.fact-tbl tbody td{padding-left:8px;padding-right:8px}
 @media(min-width:701px) and (max-width:1500px){.fact-tbl .act-btn{padding:4px 8px}}
@@ -1167,7 +1210,7 @@ td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
     <div class="section-title" style="margin:0">Contacten</div>
     <button class="nav-new" onclick="openContactModal()">+ Nieuw contact</button>
   </div>
-  <div class="card"><div class="tbl-wrap"><table>
+  <div class="card"><div class="tbl-wrap"><table class="ct-tbl">
     <thead><tr><th>Bedrijf</th><th>Contactpersoon</th><th>E-mail</th><th>BTW-nr.</th><th>Facturen</th><th></th></tr></thead>
     <tbody id="contactTbl"></tbody>
   </table></div></div>
@@ -1190,7 +1233,7 @@ td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 
   <!-- Table -->
   <div id="uitFilterBar" style="display:none"></div>
-  <div class="card"><div class="tbl-wrap"><table>
+  <div class="card"><div class="tbl-wrap"><table class="uit-tbl">
     <thead id="uitgavenHead"><tr><th>Datum</th><th>Omschrijving</th><th>Leverancier</th><th>Categorie</th><th style="text-align:right">Excl. BTW</th><th style="text-align:right">BTW</th><th style="text-align:right">Totaal</th><th>Status</th><th></th></tr></thead>
     <tbody id="uitgavenTbl"></tbody>
   </table></div></div>
@@ -2223,7 +2266,7 @@ create policy "Eigen data" on public.app_data
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 // ── Diagnose: versielabel + zichtbare JS-fouten ──
-window.CKL_VERSIE='12-12e online · jaararchief';
+window.CKL_VERSIE='13-12 online · mobiel verbeterd';
 window._cklFouten=[];
 window.addEventListener('error',e=>{window._cklFouten.push((e.message||'')+' @'+(e.lineno||'?'));cklDiagToon();});
 window.addEventListener('unhandledrejection',e=>{window._cklFouten.push('Promise: '+((e.reason&&e.reason.message)||e.reason));cklDiagToon();});
@@ -4127,13 +4170,14 @@ function renderContacten() {
   }
   tbl.innerHTML = data.contacten.map(c => {
     const factCount = data.facturen.filter(f=>f.klantEmail===c.email||f.klantBedrijf===c.bedrijf).length;
+    const e = v => String(v??'').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
     return `<tr>
-      <td style="font-weight:600">${c.bedrijf}</td>
-      <td>${c.contact||'—'}</td>
-      <td><a href="mailto:${c.email}" style="color:var(--blue)">${c.email||'—'}</a></td>
-      <td>${c.btw||'—'}</td>
-      <td>${factCount}</td>
-      <td><div class="tbl-actions">
+      <td class="c-bedr" style="font-weight:600">${e(c.bedrijf)}</td>
+      <td class="c-pers">${e(c.contact)||'—'}</td>
+      <td class="c-mail">${c.email ? `<a href="mailto:${e(c.email)}" style="color:var(--blue)">${e(c.email)}</a>` : '—'}${c.tel ? ` <a class="c-tel" href="tel:${e(String(c.tel).replace(/\s/g,''))}" style="color:var(--blue);margin-left:8px">📞 ${e(c.tel)}</a>` : ''}</td>
+      <td class="c-btwnr">${e(c.btw)||'—'}</td>
+      <td class="c-aantal">${factCount}<span class="c-aantal-lbl"> facturen</span></td>
+      <td class="c-act"><div class="tbl-actions">
         <button class="act-btn" onclick="openKlantAnalyse('${c.bedrijf.replace(/'/g,"\\'")}')" title="Klantanalyse">📊 Analyse</button>
         <button class="act-btn" onclick="editContact('${c.id}')">Bewerken</button>
         <button class="act-btn danger" onclick="deleteContact('${c.id}')">Verwijder</button>
@@ -4378,7 +4422,21 @@ function openPreviewModal(html, title, factuurObj) {
   document.getElementById('previewTitle').textContent = title || 'Factuurvoorbeeld';
   document.getElementById('previewModal').classList.add('open');
   document.getElementById('previewModal').scrollTop = 0;
+  previewPassend();
 }
+// Op een smal scherm de factuur in zijn geheel tonen (verkleind, zoals een PDF)
+function previewPassend() {
+  const pc = document.getElementById('previewContent'); if (!pc) return;
+  pc.style.zoom = '';
+  requestAnimationFrame(() => {
+    const ouder = pc.parentElement; if (!ouder) return;
+    const cs = getComputedStyle(ouder);
+    const beschikbaar = ouder.clientWidth - parseFloat(cs.paddingLeft||0) - parseFloat(cs.paddingRight||0);
+    const nodig = pc.scrollWidth;
+    if (beschikbaar > 0 && nodig > beschikbaar + 2) pc.style.zoom = Math.max(0.35, beschikbaar / nodig).toFixed(3);
+  });
+}
+window.addEventListener('resize', () => { if (document.getElementById('previewModal')?.classList.contains('open')) previewPassend(); });
 function closePreview() {
   document.getElementById('previewModal').classList.remove('open');
 }
@@ -5063,8 +5121,11 @@ function renderUitgaven() {
     banner.remove();
   }
 
-  const sorted = uitGefilterd(u);
-  renderUitFilterBar(sorted, u.length);
+  const sortedAlle = uitGefilterd(u);
+  renderUitFilterBar(sortedAlle, u.length);
+  window._uitToon = window._uitToon || 100;
+  const sorted = sortedAlle.slice(0, window._uitToon);
+  const meer = sortedAlle.length - sorted.length;
   const catColors = {'Leveranciersfactuur':'badge sent','Huur':'badge paid','Abonnement':'badge draft','Andere':'badge draft'};
 
   document.getElementById('uitgavenTbl').innerHTML = sorted.length
@@ -5077,21 +5138,23 @@ function renderUitgaven() {
           ? `<span style="font-size:10px;font-weight:700;padding:1px 7px;border-radius:10px;background:var(--red-l);color:var(--red-t);border:1px solid rgba(196,64,32,.2);margin-left:4px">Dubbel?</span>`
           : '';
         return `<tr style="${rowStyle}">
-          <td>${u.datum}</td>
-          <td style="font-weight:600">${u.omschrijving}${dupBadge}</td>
-          <td>${u.leverancier||'—'}</td>
-          <td><span class="badge ${catColors[u.categorie]||'badge draft'}" style="font-size:10px">${u.categorie||'—'}</span>${uitgBelastingSoort(u)?`<div style="font-size:10.5px;color:var(--text3);margin-top:2px">${uitgBelastingSoort(u)}</div>`:''}</td>
-          <td style="text-align:right">€${fmt(u.excl)}</td>
-          <td style="text-align:right${vbAan(u)?'':';color:var(--text3);text-decoration:line-through'}">€${fmt(u.btwBedrag)}</td>
-          <td style="text-align:center"><button type="button" class="vb-tgl${vbAan(u)?' on':''}" onclick="toggleVoorbelasting('${u.id}')" title="${vbAan(u)?'Voorbelasting aftrekbaar — klik om uit te zetten':'Niet aftrekbaar — klik om aan te zetten'}">${vbAan(u)?'✓':'—'}</button></td>
-          <td style="text-align:right;font-weight:600">€${fmt(u.totaal)}</td>
-          <td><span class="badge ${u.status==='betaald'?'paid':'overdue'}">${u.status==='betaald'?'Betaald':'Onbetaald'}</span></td>
-          <td><div class="tbl-actions">
+          <td class="u-dat nowrap">${fmtDatumNL(u.datum)}</td>
+          <td class="u-oms" style="font-weight:600">${uitEsc(u.omschrijving)}${dupBadge}</td>
+          <td class="u-lev">${uitEsc(u.leverancier)||'—'}</td>
+          <td class="u-cat"><span class="badge ${catColors[u.categorie]||'badge draft'}" style="font-size:10px">${u.categorie||'—'}</span>${uitgBelastingSoort(u)?`<div style="font-size:10.5px;color:var(--text3);margin-top:2px">${uitgBelastingSoort(u)}</div>`:''}</td>
+          <td class="u-excl num">€${fmt(u.excl)}</td>
+          <td class="u-btw num" style="${vbAan(u)?'':'color:var(--text3);text-decoration:line-through'}">€${fmt(u.btwBedrag)}</td>
+          <td class="u-vb" style="text-align:center"><button type="button" class="vb-tgl${vbAan(u)?' on':''}" onclick="toggleVoorbelasting('${u.id}')" title="${vbAan(u)?'Voorbelasting aftrekbaar — klik om uit te zetten':'Niet aftrekbaar — klik om aan te zetten'}">${vbAan(u)?'✓':'—'}</button></td>
+          <td class="u-tot num" style="font-weight:600">€${fmt(u.totaal)}</td>
+          <td class="u-status"><span class="badge ${u.status==='betaald'?'paid':'overdue'}">${u.status==='betaald'?'Betaald':'Onbetaald'}</span></td>
+          <td class="u-act"><div class="tbl-actions">
             <button class="act-btn" onclick="editUitgave('${u.id}')">Bewerken</button>
             <button class="act-btn danger" onclick="deleteUitgave('${u.id}')">Verwijder</button>
           </div></td>
         </tr>`;
-      }).join('')
+      }).join('') + (meer > 0
+        ? `<tr class="u-meer"><td colspan="10" style="text-align:center;padding:16px"><button class="btn secondary" style="font-size:13px;padding:9px 18px" onclick="window._uitToon+=100;renderUitgaven()">Toon meer (${sorted.length} van ${sortedAlle.length})</button> <button class="btn secondary" style="font-size:13px;padding:9px 18px;margin-left:6px" onclick="window._uitToon=1e9;renderUitgaven()">Toon alles</button></td></tr>`
+        : '')
     : (u.length
         ? '<tr><td colspan="10" style="text-align:center;color:var(--text3);padding:24px">Geen uitgaven voor deze filters. <a href="#" onclick="uitFilterWisAlles();return false" style="color:var(--blue)">Filters wissen</a></td></tr>'
         : '<tr><td colspan="10" style="text-align:center;color:var(--text3);padding:24px">Nog geen uitgaven. Klik op "+ Nieuwe uitgave".</td></tr>');
@@ -5136,6 +5199,7 @@ function uitPasst(u,skipCol){
 }
 
 function uitGefilterd(lijst){
+  const sleutel = JSON.stringify([uitFilter, uitSort]); if (window._uitSleutel !== sleutel) { window._uitSleutel = sleutel; window._uitToon = 100; }
   const c=UIT_COLS[uitSort.col]||UIT_COLS.datum, d=uitSort.dir==='asc'?1:-1;
   return lijst.filter(u=>uitPasst(u)).sort((a,b)=>{
     const x=c.sort(a),y=c.sort(b);
@@ -11476,7 +11540,7 @@ function renderUitgavenReminderBanner(info) {
   }
 
   banner.innerHTML = `
-    <div style="flex:1;min-width:0">
+    <div style="flex:1 1 260px;min-width:0">
       <div style="font-size:14px;font-weight:700;color:var(--amber-t);margin-bottom:5px">${titel}</div>
       <div style="font-size:13px;color:var(--amber-t);opacity:.9;line-height:1.6">${tekst}</div>
     </div>
