@@ -32,6 +32,7 @@
   --red:#c44020;--red-l:#fdeee8;--red-t:#792410;
   --amber:#a06500;--amber-l:#fdf2de;--amber-t:#654000;
   --purple:#6c40e8;--purple-l:#f0eaff;--purple-t:#3e1f9a;
+  --acc:#1558d6;--acc-m:#3b72f0;--acc-l:#ebf0fd;--acc-l2:#dce8fb;--acc-t:#0d3799;--acc-rgb:21,88,214;--nav-bg:rgba(240,246,255,.92);
   --r:9px;--rl:13px;--rxl:18px;
   --font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
   --tr:.15s cubic-bezier(.4,0,.2,1);
@@ -49,21 +50,32 @@
   --red-l:#36100a;--red-t:#ef9978;
   --amber-l:#281600;--amber-t:#f5b848;
   --purple-l:#1e0f45;--purple-t:#a985ff;
+  --acc-l:#091b47;--acc-l2:#0e2560;--acc-t:#7aabf5;--acc-m:#5588f0;--nav-bg:rgba(17,24,32,.92);
 }}
+/* Bedrijfskleur: elk bedrijf een eigen accent + achtergrondtint */
+body[data-co="TB"]{--acc:#0f766e;--acc-m:#14958a;--acc-l:#e0f4f1;--acc-l2:#c8ebe5;--acc-t:#0b4f4a;--acc-rgb:15,118,110;--bg2:#effaf7;--bg3:#e0f3ee;--bg4:#cdeae2;--nav-bg:rgba(239,250,247,.92)}
+body[data-co="SCHADUW"]{--acc:#6c40e8;--acc-m:#8460f0;--acc-l:#f0eaff;--acc-l2:#e2d6ff;--acc-t:#3e1f9a;--acc-rgb:108,64,232;--bg2:#f6f2ff;--bg3:#ece5fd;--bg4:#ded3fb;--nav-bg:rgba(246,242,255,.92)}
+@media(prefers-color-scheme:dark){
+  body[data-co="TB"]{--bg:#0f1a19;--bg2:#152624;--bg3:#1a2e2b;--bg4:#203a36;--acc:#14958a;--acc-m:#2bb3a6;--acc-l:#062b27;--acc-l2:#0a3a35;--acc-t:#6fd6c9;--acc-rgb:20,149,138;--nav-bg:rgba(15,26,25,.92)}
+  body[data-co="SCHADUW"]{--bg:#15131f;--bg2:#1e1a30;--bg3:#241f3b;--bg4:#2c2548;--acc:#7c55f0;--acc-m:#9576f5;--acc-l:#1e0f45;--acc-l2:#2a1760;--acc-t:#b49aff;--acc-rgb:124,85,240;--nav-bg:rgba(21,19,31,.92)}
+}
+body[data-co="TB"] #nav-icon-bg stop:first-child{stop-color:#2bb3a6}body[data-co="TB"] #nav-icon-bg stop:last-child{stop-color:#0b5f58}
+body[data-co="SCHADUW"] #nav-icon-bg stop:first-child{stop-color:#9576f5}body[data-co="SCHADUW"] #nav-icon-bg stop:last-child{stop-color:#4a26b8}
+
 
 html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;scroll-behavior:smooth}
 body{font-family:var(--font);background:var(--bg3);color:var(--text);font-size:14px;line-height:1.6;min-height:100vh}
 
 /* ─── NAV ─────────────────────────────────────────────────────────── */
 nav{
-  background:rgba(240,246,255,.92);
+  background:var(--nav-bg);
   backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
   border-bottom:1px solid var(--border);
   display:flex;align-items:center;
   padding:0 28px;height:56px;gap:2px;
   position:sticky;top:0;z-index:200;
 }
-@media(prefers-color-scheme:dark){nav{background:rgba(17,24,32,.92)}}
+nav{box-shadow:inset 0 3px 0 var(--acc);transition:background .25s}
 
 .nav-brand{
   font-size:17px;font-weight:900;
@@ -79,7 +91,7 @@ nav{
 
 .nav-dropdown{position:relative;display:inline-flex}
 .nav-drop-trigger{display:flex;align-items:center}
-.nav-drop-trigger.active{background:var(--blue-l);color:var(--blue);font-weight:600}
+.nav-drop-trigger.active{background:var(--acc-l);color:var(--acc);font-weight:600}
 .nav-drop-menu{
   display:none;position:absolute;top:calc(100% + 8px);left:0;
   background:var(--bg);border:1px solid var(--border2);
@@ -96,7 +108,7 @@ nav{
   text-align:left;transition:background var(--tr),color var(--tr);
 }
 .nav-drop-item:hover{background:var(--bg2);color:var(--text)}
-.nav-drop-item.active{background:var(--blue-l);color:var(--blue);font-weight:600}
+.nav-drop-item.active{background:var(--acc-l);color:var(--acc);font-weight:600}
 .nav-drop-label{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;padding:6px 10px 3px}
 .nav-drop-sep{height:1px;background:var(--border);margin:4px 0}
 
@@ -110,7 +122,7 @@ nav{
   font-family:var(--font);
 }
 .nav-btn:hover{background:var(--bg2);color:var(--text)}
-.nav-btn.active{background:var(--blue-l);color:var(--blue);font-weight:600}
+.nav-btn.active{background:var(--acc-l);color:var(--acc);font-weight:600}
 .nav-space{flex:1}
 .nav-imp{
   background:var(--bg2);border:1px solid var(--border2);
@@ -120,14 +132,14 @@ nav{
 }
 .nav-imp:hover{background:var(--bg3);color:var(--text)}
 .nav-new{
-  background:var(--blue);color:#fff;border:none;
+  background:var(--acc);color:#fff;border:none;
   border-radius:var(--r);padding:7px 17px;
   font-size:13px;font-weight:600;cursor:pointer;
   transition:background var(--tr),transform var(--tr),box-shadow var(--tr);
   font-family:var(--font);margin-left:6px;
-  box-shadow:0 1px 3px rgba(21,88,214,.3),0 4px 12px rgba(21,88,214,.2);
+  box-shadow:0 1px 3px rgba(var(--acc-rgb),.3),0 4px 12px rgba(var(--acc-rgb),.2);
 }
-.nav-new:hover{background:var(--blue-m);box-shadow:0 2px 8px rgba(21,88,214,.4),0 6px 18px rgba(21,88,214,.25)}
+.nav-new:hover{background:var(--acc-m);box-shadow:0 2px 8px rgba(var(--acc-rgb),.4),0 6px 18px rgba(var(--acc-rgb),.25)}
 .nav-new:active{transform:scale(.97)}
 
 /* ─── PAGES ──────────────────────────────────────────────────────── */
@@ -278,8 +290,8 @@ td.nowrap,th.nowrap{white-space:nowrap}
 .fact-tbl thead th,.fact-tbl tbody td{padding-left:8px;padding-right:8px}
 @media(min-width:701px) and (max-width:1500px){.fact-tbl .act-btn{padding:4px 8px}}
 .fact-tbl .c-cb{width:30px;padding-right:0}
-.fact-tbl input[type=checkbox]{width:16px;height:16px;cursor:pointer;accent-color:var(--blue)}
-.fact-tbl tr.geselecteerd td{background:var(--blue-l)}
+.fact-tbl input[type=checkbox]{width:16px;height:16px;cursor:pointer;accent-color:var(--acc)}
+.fact-tbl tr.geselecteerd td{background:var(--acc-l)}
 .bulk-bar{position:sticky;top:64px;z-index:20}
 @media(max-width:700px){
   .fact-tbl thead{display:none}
@@ -287,7 +299,7 @@ td.nowrap,th.nowrap{white-space:nowrap}
   .fact-tbl tbody tr{display:grid;grid-template-columns:28px 1fr auto;grid-template-areas:"cb nr tot" "cb klant status" "cb dat act";gap:3px 10px;padding:12px 14px;border-bottom:1px solid var(--border);align-items:center}
   .fact-tbl.fact-kort tbody tr{grid-template-columns:1fr auto;grid-template-areas:"nr tot" "klant status" "dat act"}
   .fact-tbl tbody td{padding:0!important;border:none!important;background:none!important;min-width:0!important}
-  .fact-tbl tbody tr.geselecteerd{background:var(--blue-l)}
+  .fact-tbl tbody tr.geselecteerd{background:var(--acc-l)}
   .fact-tbl td.c-cb{grid-area:cb;align-self:start;padding-top:2px!important}
   .fact-tbl td.c-nr{grid-area:nr;font-size:14px}
   .fact-tbl td.c-klant{grid-area:klant;color:var(--text2);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -304,7 +316,7 @@ td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .act-btn.more{font-size:15px;line-height:1;padding:3px 9px;letter-spacing:1px}
 .fact-menu{position:fixed;z-index:9999;min-width:200px;background:var(--bg2);border:1px solid var(--border2);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.14);padding:5px;display:flex;flex-direction:column}
 .fact-menu button{background:none;border:none;text-align:left;padding:8px 12px;border-radius:6px;font-size:13px;font-weight:500;color:var(--text);cursor:pointer;font-family:var(--font)}
-.fact-menu button:hover{background:var(--blue-l);color:var(--blue-t)}
+.fact-menu button:hover{background:var(--acc-l);color:var(--acc-t)}
 .fact-menu button.danger{color:var(--red-t);border-top:1px solid var(--border);border-radius:0 0 6px 6px;margin-top:3px}
 .fact-menu button.danger:hover{background:var(--red-l)}
 .act-btn{
@@ -316,7 +328,7 @@ td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
   transition:all var(--tr);white-space:nowrap;
   font-family:var(--font);
 }
-.act-btn:hover{background:var(--blue-l);color:var(--blue);border-color:var(--blue-l2)}
+.act-btn:hover{background:var(--acc-l);color:var(--acc);border-color:var(--acc-l2)}
 .act-btn.danger:hover{background:var(--red-l);color:var(--red-t);border-color:var(--red-l)}
 
 /* ─── TAB BUTTONS ─────────────────────────────────────────────────── */
@@ -327,7 +339,7 @@ td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
   transition:all var(--tr);
 }
 .rap-tab:hover{background:var(--bg3);color:var(--text)}
-.rap-tab.active{background:var(--blue-l);color:var(--blue);border-color:var(--blue-l2);font-weight:700}
+.rap-tab.active{background:var(--acc-l);color:var(--acc);border-color:var(--acc-l2);font-weight:700}
 
 /* ─── FORMS ───────────────────────────────────────────────────────── */
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
@@ -347,8 +359,8 @@ td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 }
 .field input:hover,.field select:hover,.field textarea:hover{border-color:var(--text3)}
 .field input:focus,.field select:focus,.field textarea:focus{
-  border-color:var(--blue);
-  box-shadow:0 0 0 3px rgba(21,88,214,.1);
+  border-color:var(--acc);
+  box-shadow:0 0 0 3px rgba(var(--acc-rgb),.1);
   background:var(--bg);
 }
 .field textarea{resize:vertical;min-height:72px;line-height:1.55}
@@ -371,12 +383,12 @@ td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .lines-header{display:grid;grid-template-columns:2fr 80px 100px 70px 100px 36px;gap:8px;padding:6px 2px;font-size:10.5px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.55px}
 .line-row{display:grid;grid-template-columns:2fr 80px 100px 70px 100px 36px;gap:8px;align-items:center;margin-bottom:7px}
 .line-row input{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);padding:9px 10px;font-size:13px;color:var(--text);font-family:var(--font);outline:none;width:100%;transition:border-color var(--tr),box-shadow var(--tr)}
-.line-row input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(21,88,214,.08);background:var(--bg)}
+.line-row input:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(var(--acc-rgb),.08);background:var(--bg)}
 .line-total{font-size:13px;font-weight:700;color:var(--text);padding:8px 4px;text-align:right;font-variant-numeric:tabular-nums}
 .del-line{background:none;border:none;color:var(--text3);cursor:pointer;font-size:19px;padding:4px;border-radius:5px;line-height:1;transition:color var(--tr),background var(--tr)}
 .del-line:hover{color:var(--red);background:var(--red-l)}
 .add-line-btn{background:var(--bg2);border:1.5px dashed var(--border2);border-radius:var(--r);padding:10px;width:100%;font-size:13px;font-weight:500;color:var(--text3);cursor:pointer;margin-top:6px;transition:all var(--tr);font-family:var(--font)}
-.add-line-btn:hover{background:var(--blue-l);color:var(--blue);border-color:var(--blue)}
+.add-line-btn:hover{background:var(--acc-l);color:var(--acc);border-color:var(--acc)}
 
 .totals-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);padding:16px 18px;margin-top:14px}
 .tot-row{display:flex;justify-content:space-between;font-size:13px;color:var(--text2);margin-bottom:6px}
@@ -396,10 +408,10 @@ td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 }
 .btn:active{transform:scale(.97)}
 .btn.primary{
-  background:var(--blue);color:#fff;
-  box-shadow:0 1px 3px rgba(21,88,214,.3),0 4px 12px rgba(21,88,214,.15);
+  background:var(--acc);color:#fff;
+  box-shadow:0 1px 3px rgba(var(--acc-rgb),.3),0 4px 12px rgba(var(--acc-rgb),.15);
 }
-.btn.primary:hover{background:var(--blue-m);box-shadow:0 2px 8px rgba(21,88,214,.4)}
+.btn.primary:hover{background:var(--acc-m);box-shadow:0 2px 8px rgba(var(--acc-rgb),.4)}
 .btn.secondary{background:var(--bg2);border:1px solid var(--border2);color:var(--text2)}
 .btn.secondary:hover{background:var(--bg3);color:var(--text);border-color:var(--border)}
 .btn.success{background:var(--green);color:#fff;box-shadow:0 1px 3px rgba(13,143,94,.3)}
@@ -502,13 +514,70 @@ td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .toast.success{border-left:3px solid var(--green);padding-left:15px}
 .toast.warning{border-left:3px solid var(--amber);padding-left:15px}
 .toast.error{border-left:3px solid var(--red);padding-left:15px}
-.toast .undo-btn{background:var(--blue-l);border:none;border-radius:6px;padding:3px 10px;font-size:12px;font-weight:700;color:var(--blue-t);cursor:pointer;font-family:var(--font)}
-.toast .undo-btn:hover{background:var(--blue);color:#fff}
+.toast .undo-btn{white-space:nowrap;flex-shrink:0;background:var(--acc-l);border:none;border-radius:6px;padding:3px 10px;font-size:12px;font-weight:700;color:var(--acc-t);cursor:pointer;font-family:var(--font)}
+.toast .undo-btn:hover{background:var(--acc);color:#fff}
 @keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 
+
+/* ─── TE DOEN ─────────────────────────────────────────────────────── */
+#todoWrap{margin-bottom:22px}
+.todo-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--rxl);box-shadow:var(--shadow);overflow:hidden}
+.todo-kop{display:flex;align-items:center;gap:8px;padding:14px 18px 10px}
+.todo-kop-t{font-size:14px;font-weight:800;letter-spacing:-.2px;color:var(--text)}
+.todo-aantal{background:var(--acc-l);color:var(--acc-t);font-size:11px;font-weight:800;border-radius:20px;padding:1px 8px}
+.todo-urgent{background:var(--red-l);color:var(--red-t);font-size:11px;font-weight:700;border-radius:20px;padding:1px 8px}
+.todo-item{display:flex;align-items:center;gap:12px;padding:11px 18px;border-top:1px solid var(--border);position:relative}
+.todo-item::before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0}
+.todo-item.p1::before{background:var(--red)}
+.todo-item.p2::before{background:var(--amber)}
+.todo-item.p3::before{background:var(--acc)}
+.todo-ico{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;background:var(--bg2)}
+.todo-item.p1 .todo-ico{background:var(--red-l)}
+.todo-item.p2 .todo-ico{background:var(--amber-l)}
+.todo-tekst{flex:1;min-width:0}
+.todo-titel{font-size:13.5px;font-weight:650;color:var(--text);line-height:1.35}
+.todo-item.p1 .todo-titel{color:var(--red-t)}
+.todo-sub{font-size:12px;color:var(--text3);margin-top:2px;line-height:1.4}
+.todo-knoppen{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex-shrink:0}
+.todo-knoppen .act-btn.todo-hoofd{background:var(--acc);color:#fff;border-color:var(--acc)}
+.todo-knoppen .act-btn.todo-hoofd:hover{background:var(--acc-m);color:#fff}
+.todo-meer{display:block;width:100%;background:none;border:none;border-top:1px solid var(--border);padding:10px;font-size:12.5px;font-weight:600;color:var(--acc);cursor:pointer;font-family:var(--font)}
+.todo-meer:hover{background:var(--bg2)}
+.todo-leeg{background:var(--green-l);color:var(--green-t);border-radius:var(--rl);padding:10px 16px;font-size:13px;font-weight:600}
+@media(max-width:700px){
+  .todo-item{flex-wrap:wrap;padding:12px 14px;gap:10px}
+  .todo-tekst{flex:1 1 calc(100% - 46px)}
+  .todo-knoppen{width:100%;justify-content:flex-start;padding-left:42px}
+  .todo-kop{padding:12px 14px 8px}
+}
+/* ─── EIGEN DIALOOGVENSTER ────────────────────────────────────────── */
+.app-dlg-ov{position:fixed;inset:0;background:rgba(0,0,0,.42);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);z-index:10001;display:flex;align-items:center;justify-content:center;padding:16px;animation:overlayIn .15s ease}
+.app-dlg{background:var(--bg);border:1px solid var(--border);border-radius:var(--rxl);box-shadow:var(--shadow-lg);width:100%;max-width:450px;padding:22px 22px 18px;animation:modalIn .18s cubic-bezier(.34,1.2,.64,1);max-height:88vh;overflow-y:auto}
+.app-dlg .dlg-kop{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.app-dlg .dlg-ico{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px;font-weight:800}
+.app-dlg h3{font-size:16px;font-weight:800;letter-spacing:-.25px;color:var(--text);line-height:1.3}
+.app-dlg .dlg-body{font-size:13.5px;color:var(--text2);line-height:1.55;padding-left:46px}
+.app-dlg .dlg-body:empty{display:none}
+.app-dlg .dlg-body p{margin:0 0 8px}
+.app-dlg .dlg-warn{background:var(--amber-l);color:var(--amber-t);border-radius:var(--r);padding:9px 12px;margin:6px 0 8px;font-size:12.5px;line-height:1.5}
+.app-dlg .dlg-invoer{width:100%;font-family:var(--font);font-size:13px;padding:9px 11px;border:1px solid var(--border2);border-radius:var(--r);background:var(--bg2);color:var(--text)}
+.app-dlg .dlg-knoppen{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap}
+.btn.danger-solid{background:var(--red);color:#fff;box-shadow:0 1px 3px rgba(196,64,32,.3)}
+.btn.danger-solid:hover{filter:brightness(1.08)}
+.toast{white-space:normal!important;line-height:1.45}
+@media(max-width:600px){
+  .app-dlg-ov{align-items:flex-end;padding:0}
+  .app-dlg{max-width:none;border-radius:var(--rxl) var(--rxl) 0 0;padding:22px 18px max(18px,env(safe-area-inset-bottom))}
+  .app-dlg .dlg-body{padding-left:0}
+  .app-dlg .dlg-knoppen{flex-direction:column-reverse}
+  .app-dlg .dlg-knoppen .btn{width:100%;justify-content:center}
+  #toastContainer{top:calc(60px + env(safe-area-inset-top));bottom:auto!important;width:calc(100% - 24px)}
+  .toast{max-width:100%!important;width:100%}
+}
+
 /* ─── BULK SELECT ─────────────────────────────────────────────────── */
-.bulk-bar{background:var(--blue-l);border:1px solid var(--blue-l2);border-radius:var(--rl);padding:10px 18px;margin-bottom:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--blue-t);font-weight:600}
-.bulk-bar button{background:var(--blue);color:#fff;border:none;border-radius:var(--r);padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font);transition:all var(--tr)}
+.bulk-bar{background:var(--acc-l);border:1px solid var(--acc-l2);border-radius:var(--rl);padding:10px 18px;margin-bottom:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--acc-t);font-weight:600}
+.bulk-bar button{background:var(--acc);color:#fff;border:none;border-radius:var(--r);padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font);transition:all var(--tr)}
 .bulk-bar button.sec{background:var(--bg);color:var(--text2);border:1px solid var(--border2)}
 .bulk-bar button:hover{opacity:.87}
 
@@ -562,7 +631,7 @@ td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
   transition:all var(--tr);margin-bottom:-1px;
 }
 .jvtab:hover{color:var(--text);background:var(--bg2)}
-.jvtab.active{color:var(--blue);border-bottom-color:var(--blue);font-weight:700;background:transparent}
+.jvtab.active{color:var(--acc);border-bottom-color:var(--acc);font-weight:700;background:transparent}
 
 /* ─── PRINT ───────────────────────────────────────────────────────── */
 @media print{
@@ -680,7 +749,7 @@ td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
   /* + knop in nav */
   #mobileNewBtn{
     display:flex;align-items:center;justify-content:center;
-    height:34px;padding:0 14px;background:var(--blue);color:#fff;
+    height:34px;padding:0 14px;background:var(--acc);color:#fff;
     border:none;border-radius:var(--r);font-size:13px;font-weight:700;
     cursor:pointer;font-family:var(--font);margin-left:auto;margin-right:8px;
   }
@@ -722,12 +791,12 @@ td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
     text-align:left;margin:1px 8px;width:calc(100% - 16px);
   }
   .mob-item:hover,.mob-item:active{background:var(--bg2)}
-  .mob-item.active{background:var(--blue-l);color:var(--blue);font-weight:600}
+  .mob-item.active{background:var(--acc-l);color:var(--acc);font-weight:600}
   .mob-sep{height:1px;background:var(--border);margin:6px 14px}
   .mob-new-btn{
     display:flex;align-items:center;justify-content:center;gap:6px;
     width:calc(100% - 28px);margin:14px 14px 0;
-    padding:12px;background:var(--blue);color:#fff;
+    padding:12px;background:var(--acc);color:#fff;
     border:none;border-radius:var(--r);font-size:14px;font-weight:700;
     cursor:pointer;font-family:var(--font);
   }
@@ -810,7 +879,7 @@ td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
     padding:4px 2px;font-size:9.5px;font-weight:600;
     color:var(--text3);font-family:var(--font);transition:color var(--tr);
   }
-  .mob-nav-item.active{color:var(--blue)}
+  .mob-nav-item.active{color:var(--acc)}
   .mob-nav-item svg,.mob-nav-item .mob-icon{font-size:20px;line-height:1}
 }
 
@@ -829,26 +898,26 @@ td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 /* Uitgaven: kolom-dropdowns */
 .uth-btn{background:none;border:none;padding:2px 4px;margin:-2px -4px;border-radius:6px;font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
 .uth-btn:hover{background:var(--bg3);color:var(--text)}
-.uth-btn.on{color:var(--blue)}
+.uth-btn.on{color:var(--acc)}
 .uth-ic{font-size:9px;opacity:.7}
 .uth-btn.on .uth-ic{opacity:1}
 .uth-pop{position:fixed;z-index:9999;width:260px;max-height:calc(100vh - 16px);overflow-y:auto;box-sizing:border-box;background:var(--bg);border:1px solid var(--border2);border-radius:var(--rl);box-shadow:0 8px 28px rgba(0,0,0,.16);padding:10px;font-size:13px;color:var(--text);text-transform:none;letter-spacing:normal;font-weight:400}
 .uth-sort{display:flex;flex-direction:column;gap:2px;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--border)}
 .uth-sort button{background:none;border:none;text-align:left;padding:6px 8px;border-radius:6px;font:inherit;color:var(--text);cursor:pointer}
 .uth-sort button:hover{background:var(--bg2)}
-.uth-sort button.on{background:var(--blue-l);color:var(--blue-t);font-weight:600}
+.uth-sort button.on{background:var(--acc-l);color:var(--acc-t);font-weight:600}
 .uth-zoek{width:100%;box-sizing:border-box;padding:7px 9px;border:1px solid var(--border2);border-radius:var(--r);background:var(--bg2);color:var(--text);font:inherit;outline:none;margin-bottom:6px}
 .uth-lijst{max-height:220px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--r);padding:3px}
 .uth-opt{display:flex;align-items:center;gap:7px;padding:5px 6px;border-radius:5px;cursor:pointer}
 .uth-opt:hover{background:var(--bg2)}
 .uth-opt span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .uth-opt em{font-style:normal;font-size:11px;color:var(--text3)}
-.uth-opt input{accent-color:var(--blue);margin:0}
+.uth-opt input{accent-color:var(--acc);margin:0}
 .uth-all{margin-bottom:3px;font-weight:600}
 .uth-acties{display:flex;justify-content:flex-end;gap:6px;margin-top:10px}
 .uth-acties .btn{font-size:12px;padding:6px 14px}
-.uth-chip{display:inline-flex;align-items:center;gap:4px;background:var(--bg);border:1px solid var(--blue-l2);border-radius:12px;padding:2px 4px 2px 9px;font-size:11.5px}
-.uth-chip button{background:none;border:none;cursor:pointer;color:var(--blue-t);font-size:14px;line-height:1;padding:0 3px}
+.uth-chip{display:inline-flex;align-items:center;gap:4px;background:var(--bg);border:1px solid var(--acc-l2);border-radius:12px;padding:2px 4px 2px 9px;font-size:11.5px}
+.uth-chip button{background:none;border:none;cursor:pointer;color:var(--acc-t);font-size:14px;line-height:1;padding:0 3px}
 
 /* IB-aangifte */
 .ib-grid{display:grid;grid-template-columns:minmax(280px,380px) 1fr;gap:20px;align-items:start}
@@ -865,7 +934,7 @@ td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ib-hint{font-size:11px;color:var(--text3);margin-top:3px}
 .ib-sub{font-size:12px;color:var(--text2);margin:10px 0 4px}
 .ib-check{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-top:9px;cursor:pointer;color:var(--text)}
-.ib-check input{margin-top:2px;accent-color:var(--blue)}
+.ib-check input{margin-top:2px;accent-color:var(--acc)}
 .ib-check em{font-style:normal;color:var(--text3);font-size:11.5px}
 .ib-warn{background:var(--amber-l);color:var(--amber-t);border-radius:var(--rl);padding:10px 14px;font-size:12.5px}
 .ib-result{background:var(--bg);border:1px solid var(--border);border-radius:var(--rl);padding:20px 22px;min-width:0}
@@ -1023,6 +1092,9 @@ td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
     </div>
     <button class="mob-new-btn" onclick="newFactuur();closeMobileMenu()">+ Nieuwe factuur</button>
     <div style="height:12px"></div>
+    <div class="mob-section">Bedrijf</div>
+    <div id="mobCoList"></div>
+    <div class="mob-sep"></div>
     <div class="mob-section">Navigatie</div>
     <button class="mob-item" onclick="mobGo('dashboard')">🏠 Dashboard</button>
     <div class="mob-sep"></div>
@@ -1076,6 +1148,7 @@ td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 
 <!-- DASHBOARD -->
 <div class="page active" id="page-dashboard">
+  <div id="todoWrap"></div>
   <div class="kpi-grid" id="kpiGrid"></div>
   <div id="btwKwartaalWrap"></div>
   <div class="section-title">Omzet per maand</div>
@@ -2266,7 +2339,7 @@ create policy "Eigen data" on public.app_data
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 // ── Diagnose: versielabel + zichtbare JS-fouten ──
-window.CKL_VERSIE='13-12 online · mobiel verbeterd';
+window.CKL_VERSIE='13-12b online · bedrijfskleur, meldingen, te doen';
 window._cklFouten=[];
 window.addEventListener('error',e=>{window._cklFouten.push((e.message||'')+' @'+(e.lineno||'?'));cklDiagToon();});
 window.addEventListener('unhandledrejection',e=>{window._cklFouten.push('Promise: '+((e.reason&&e.reason.message)||e.reason));cklDiagToon();});
@@ -2716,12 +2789,12 @@ function ibRenderResultaat(){
 function ibPrint(){
   const R=ibBereken(ibJaarSel);
   const css=[...document.querySelectorAll('style')].map(s=>s.textContent).filter(t=>t.includes('.ib-blok')).join('\n');
-  const w=window.open('','_blank'); if(!w){ alert('Pop-up geblokkeerd. Sta pop-ups toe om af te drukken.'); return; }
+  const w=window.open('','_blank'); if(!w){ appMelding('Pop-up geblokkeerd. Sta pop-ups toe om af te drukken.'); return; }
   w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>IB-aangifte '+R.jaar+'</title><style>:root{--text:#1a1a18;--text2:#444;--text3:#888;--border:#e5e5e0;--bg:#fff;--bg2:#f7f7f5;--green-l:#e3f5ee;--green-t:#0a6b46;--red-l:#fdecea;--red-t:#a33;--blue-t:#0d3799;--amber-l:#fdf3e0;--amber-t:#8a5a00;--r:8px;--rl:10px}body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#1a1a18;margin:28px auto;max-width:760px;padding:0 16px}'+css+'@media print{body{margin:0}.ib-blok{break-inside:avoid}}</style></head><body>'+ibAangifteHTML(R)+'</body></html>');
   w.document.close(); setTimeout(()=>{ w.focus(); w.print(); },300);
 }
 function ibExportXlsx(){
-  if (typeof XLSX==='undefined'){ alert('Excel-export is niet beschikbaar (geen internetverbinding?).'); return; }
+  if (typeof XLSX==='undefined'){ appMelding('Excel-export is niet beschikbaar (geen internetverbinding?).'); return; }
   const R=ibBereken(ibJaarSel), rows=[];
   const tmp=document.createElement('div'); tmp.innerHTML=ibAangifteHTML(R);
   tmp.querySelectorAll('.ib-blok').forEach(b=>{
@@ -2836,7 +2909,7 @@ function activaVanUitgave(uid){
 }
 function activaOpslaan(){
   const oms=(f2V('acOms')||'').trim(), dat=f2V('acDat'), bed=ibNum(f2V('acBed'));
-  if(!oms||!dat||!bed){ alert('Vul omschrijving, datum en bedrag in.'); return; }
+  if(!oms||!dat||!bed){ appMelding('Vul omschrijving, datum en bedrag in.'); return; }
   const L=activaLijst(), id=f2V('acId');
   const rec={ id:id||f2Id('ac'), omschrijving:oms, datum:dat, aanschaf:bed, restwaarde:ibNum(f2V('acRest')), jaren:Math.max(5,parseInt(f2V('acJr'))||5), kia:document.getElementById('acKia').checked, uitgaveId:f2V('acUit')||null, verkoopDatum:f2V('acVk')||null, verkoopOpbrengst:f2V('acVkB')===''?null:ibNum(f2V('acVkB')) };
   if(id){ const i=L.findIndex(x=>x.id===id); const oud=L[i]; L[i]={...oud,...rec}; logRec(L[i],'gewijzigd','handmatig',auditDiff(oud,L[i],['omschrijving','datum','aanschaf','restwaarde','jaren','kia','verkoopDatum','verkoopOpbrengst'])); }
@@ -2845,11 +2918,17 @@ function activaOpslaan(){
   save(); document.getElementById('activaModal').classList.remove('open'); renderActiva();
 }
 function activaVerwijder(id){
-  if(!confirm('Bedrijfsmiddel verwijderen? Een gekoppelde uitgave telt dan weer als kosten.')) return;
-  const L=activaLijst(), a=L.find(x=>x.id===id); if(!a) return;
+  const L=activaLijst(), idx=L.findIndex(x=>x.id===id), a=L[idx]; if(!a) return;
   const u=(data.uitgaven||[]).find(x=>x.geactiveerd===id); if(u){ delete u.geactiveerd; logRec(u,'gewijzigd','bedrijfsmiddel verwijderd',{geactiveerd:[id,null]}); }
   logVerwijderd(data,'bedrijfsmiddel',{...a,totaal:a.aanschaf},'handmatig');
   data.settings.activa=L.filter(x=>x.id!==id); save(); renderActiva();
+  undoToast('Bedrijfsmiddel "'+String(a.omschrijving||a.oms||'').slice(0,30)+'" verwijderd'+(u?' · de gekoppelde uitgave telt weer als kosten':''), () => {
+    const LL=activaLijst(); if(LL.some(x=>x.id===a.id)) return;
+    LL.splice(Math.min(idx,LL.length),0,a);
+    if(u){ const uu=(data.uitgaven||[]).find(x=>x.id===u.id); if(uu && !uu.geactiveerd){ uu.geactiveerd=id; logRec(uu,'gewijzigd','bedrijfsmiddel hersteld',{geactiveerd:[null,id]}); } }
+    logHersteld(data,'bedrijfsmiddel',{...a,totaal:a.aanschaf},'ongedaan maken');
+    save(); renderActiva();
+  });
 }
 
 // ── 2. KILOMETERREGISTRATIE ───────────────────────────────────────────
@@ -2891,15 +2970,22 @@ function ritBewerk(id, voor){
 function ritKopie(id){ const r=rittenLijst().find(x=>x.id===id); if(r) ritBewerk(null,{...r,id:null,datum:new Date().toISOString().slice(0,10)}); }
 function ritOpslaan(){
   const dat=f2V('rtDat'), km=ibNum(f2V('rtKm'));
-  if(!dat||!km){ alert('Vul datum en afstand in.'); return; }
+  if(!dat||!km){ appMelding('Vul datum en afstand in.'); return; }
   const L=rittenLijst(), id=f2V('rtId');
   const rec={id:id||f2Id('rt'),datum:dat,km,van:(f2V('rtVan')||'').trim(),naar:(f2V('rtNaar')||'').trim(),doel:(f2V('rtDoel')||'').trim(),retour:document.getElementById('rtRet').checked};
   if(id){ const i=L.findIndex(x=>x.id===id); L[i]={...L[i],...rec}; } else L.push(rec);
   save(); document.getElementById('ritModal').classList.remove('open'); rittenJaar=parseInt(dat.slice(0,4))||rittenJaar; renderRitten();
 }
-function ritVerwijder(id){ if(!confirm('Rit verwijderen?')) return; data.settings.ritten=rittenLijst().filter(x=>x.id!==id); save(); renderRitten(); }
+function ritVerwijder(id){
+  const L0=rittenLijst(), idx=L0.findIndex(x=>x.id===id), r=L0[idx]; if(!r) return;
+  data.settings.ritten=L0.filter(x=>x.id!==id); save(); renderRitten();
+  undoToast('Rit verwijderd', () => {
+    const L=rittenLijst(); if(L.some(x=>x.id===r.id)) return;
+    L.splice(Math.min(idx,L.length),0,r); save(); renderRitten();
+  });
+}
 function rittenXlsx(){
-  if(typeof XLSX==='undefined'){ alert('Excel-export is niet beschikbaar (geen internetverbinding?).'); return; }
+  if(typeof XLSX==='undefined'){ appMelding('Excel-export is niet beschikbaar (geen internetverbinding?).'); return; }
   const j=rittenJaar, rows=rittenLijst().filter(r=>(r.datum||'').slice(0,4)===String(j)).sort((a,b)=>a.datum.localeCompare(b.datum)).map(r=>({Datum:r.datum,Van:r.van,Naar:r.naar,Doel:r.doel,Retour:r.retour?'ja':'nee',Km:ritKm(r),Vergoeding:+(ritKm(r)*kmTarief(j)).toFixed(2)}));
   const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Ritten '+j); XLSX.writeFile(wb,'Rittenadministratie-'+j+'.xlsx');
 }
@@ -3029,16 +3115,16 @@ renderJvAfschrijving = function(year){
 // ── A. JAAR AFSLUITEN ─────────────────────────────────────────────────
 function jaarAfgesloten(j){ return !!(((data||{}).settings||{}).jaarAfgesloten||{})[j]; }
 function datumDicht(d){ const y=parseInt(String(d||'').slice(0,4)); return !!y && jaarAfgesloten(y); }
-function dichtMelding(d){ alert('Boekjaar '+String(d).slice(0,4)+' is afgesloten.\n\nWijzigingen in dit jaar zijn geblokkeerd. Heropen het jaar via Jaarverslag → 🔒 als je echt iets moet aanpassen.'); return false; }
+function dichtMelding(d){ appMelding('Boekjaar '+String(d).slice(0,4)+' is afgesloten.\n\nWijzigingen in dit jaar zijn geblokkeerd. Heropen het jaar via Jaarverslag → 🔒 als je echt iets moet aanpassen.'); return false; }
 function auditLogJaar(actie, jaar){
   data.settings.auditLog = Array.isArray(data.settings.auditLog)?data.settings.auditLog:[];
   data.settings.auditLog.push({ts:new Date().toISOString(),actie,soort:'boekjaar',id:'jaar_'+jaar,bron:'handmatig',datum:jaar+'-12-31',omschr:'Boekjaar '+jaar,bedrag:null});
 }
-function jaarSluitToggle(){
+async function jaarSluitToggle(){
   const j=parseInt(document.getElementById('jaarverslagJaar')?.value)||new Date().getFullYear()-1;
   data.settings.jaarAfgesloten = data.settings.jaarAfgesloten || {};
   if (jaarAfgesloten(j)){
-    if(!confirm('Boekjaar '+j+' heropenen?\n\nDaarna kunnen boekingen in '+j+' weer worden gewijzigd. Dit wordt vastgelegd in de wijzigingslog.')) return;
+    if(!(await appBevestig('Boekjaar '+j+' heropenen?\nDaarna kunnen boekingen in '+j+' weer worden gewijzigd. Dit wordt vastgelegd in de wijzigingslog.', {ok:'Heropenen', soort:'waarschuwing'}))) return;
     delete data.settings.jaarAfgesloten[j]; auditLogJaar('heropend',j);
   } else {
     const nr=factuurNummerCheck(j), bank=bankOpenVoorJaar(j);
@@ -3049,7 +3135,7 @@ function jaarSluitToggle(){
     if(bank.n) punten.push('• '+bank.n+' banktransactie'+(bank.n===1?'':'s')+' nog niet verwerkt');
     if(btwOpen.length) punten.push('• BTW-aangifte niet gemarkeerd als ingediend: Q'+btwOpen.join(', Q'));
     if(j>=new Date().getFullYear()) punten.unshift('• Het jaar '+j+' is nog niet voorbij');
-    if(!confirm('Boekjaar '+j+' afsluiten?\n\nFacturen, uitgaven, bedrijfsmiddelen, ritten en bankboekingen in '+j+' kunnen daarna niet meer worden gewijzigd of verwijderd. Bewaarplicht: 7 jaar.'+(punten.length?'\n\nLet op:\n'+punten.join('\n'):'\n\nControles: alles in orde.'))) return;
+    if(!(await appBevestig('Boekjaar '+j+' afsluiten?\nFacturen, uitgaven, bedrijfsmiddelen, ritten en bankboekingen in '+j+' kunnen daarna niet meer worden gewijzigd of verwijderd. Bewaarplicht: 7 jaar.'+(punten.length?'\n\n⚠ Let op:\n'+punten.join('\n'):'\n\nControles: alles in orde.'), {ok:'Afsluiten', soort:'info'}))) return;
     data.settings.jaarAfgesloten[j]={ts:new Date().toISOString()}; auditLogJaar('afgesloten',j);
     setTimeout(()=>{ if(typeof showToast==='function') showToast('Tip: download nu het jaararchief van '+j+' (knop 📦 Jaararchief) en bewaar het 7 jaar.','success',null,9000); }, 900);
   }
@@ -3113,10 +3199,10 @@ function factuurNrBanner(jaar){
 }
 (function(){
   const o=window.saveFactuur;
-  window.saveFactuur=function(status){
+  window.saveFactuur=async function(status){
     const nr=(document.getElementById('fNr')?.value||'').trim();
     if(nr && !window._isOfferte && (data.facturen||[]).some(f=>f.id!==editId && !f.isOfferte && String(f.nr).trim()===nr)){
-      if(!confirm('Factuurnummer '+nr+' bestaat al. Toch opslaan? Dubbele nummers zijn niet toegestaan voor de Belastingdienst.')) return;
+      if(!(await appBevestig('Factuurnummer '+nr+' bestaat al\nToch opslaan? Dubbele nummers zijn niet toegestaan voor de Belastingdienst.', {ok:'Toch opslaan', soort:'waarschuwing'}))) return;
     }
     return o.apply(this,arguments);
   };
@@ -3312,8 +3398,14 @@ const COMPANIES = {
   TB:      { label: 'T&B Beheer', storageKey: 'factura_data_tb' }
 };
 // Kleuren per bedrijf (stip + actieve markering in de bedrijfskiezer)
-const CO_COLORS   = { CKL:'var(--blue)',   SCHADUW:'var(--purple)',   TB:'var(--green)' };
-const CO_COLORS_L = { CKL:'var(--blue-l)', SCHADUW:'var(--purple-l)', TB:'var(--green-l)' };
+const CO_COLORS   = { CKL:'#1558d6', SCHADUW:'#6c40e8', TB:'#0f766e' };
+const CO_COLORS_L = { CKL:'rgba(21,88,214,.12)', SCHADUW:'rgba(108,64,232,.12)', TB:'rgba(15,118,110,.12)' };
+function pasBedrijfsKleurToe(co){
+  try {
+    document.body.dataset.co = co;
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', CO_COLORS[co] || '#1558d6');
+  } catch(e) {}
+}
 // Standaard bedrijfsgegevens per bedrijf
 const CO_DEFAULTS = {
   CKL: {
@@ -3369,6 +3461,8 @@ let revenueChart = null;
 
 function save() {
   localStorage.setItem(COMPANIES[currentCompany].storageKey, JSON.stringify(data));
+  clearTimeout(window._todoT);
+  window._todoT = setTimeout(() => { try { if (document.getElementById('page-dashboard')?.classList.contains('active')) renderTodo(); } catch(e) {} }, 60);
   try { localStorage.setItem('factura_lokaal_ts_'+currentCompany, new Date().toISOString()); } catch(e){}
   // Achtergrond-sync naar Supabase (niet-blokkerend)
   if (typeof _sbUser !== 'undefined' && _sbUser) {
@@ -3410,6 +3504,7 @@ document.addEventListener('click', () => closeCoDrop());
 function switchCompany(co) {
   if (co === currentCompany) return;
   currentCompany = co;
+  document.querySelectorAll('#toastContainer .toast').forEach(t => { if (t.querySelector('.undo-btn')) t.remove(); });
   if (typeof bulkSelected !== 'undefined' && bulkSelected) { bulkSelected.clear(); document.getElementById('bulkBar')?.remove(); }
   localStorage.setItem('factura_active_co', co);
   data = loadData();
@@ -3428,6 +3523,7 @@ function switchCompany(co) {
   const brand = document.querySelector('#navBrand');
   if (brand) brand.textContent = COMPANIES[co].label;
   updateCoDropUI();
+  pasBedrijfsKleurToe(co);
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
   document.querySelectorAll('.nav-btn')[0].classList.add('active');
   showPage('dashboard', null);
@@ -3481,7 +3577,7 @@ function showPage(name, btn) {
 
 // ─── DASHBOARD ────────────────────────────────────────────────────────
 function renderDashboard() {
-  checkUitgavenReminder();
+  window._todoBezig = true; try { checkUitgavenReminder(); } finally { window._todoBezig = false; }
   const facts = data.facturen;
   const now = new Date();
   const thisMonth = facts.filter(f => new Date(f.datum).getMonth() === now.getMonth() && new Date(f.datum).getFullYear() === now.getFullYear());
@@ -3528,6 +3624,8 @@ function renderDashboard() {
       <div class="ksub">≈ €${fmt(ibMaand)}/mnd reserveren</div>
     </div>
   `;
+
+  renderTodo();
 
   const recent = [...facts].sort((a,b)=>new Date(b.datum)-new Date(a.datum));
   document.getElementById('dashTbl').innerHTML = recent.length
@@ -4136,7 +4234,7 @@ function saveBetaling() {
   const ref   = document.getElementById('betaalRef').value.trim();
   const f     = data.facturen.find(x=>x.id===id);
   if (!f) return;
-  if (!datum) { alert('Vul de betaaldatum in.'); return; }
+  if (!datum) { appMelding('Vul de betaaldatum in.'); return; }
   const oud = { ...f };
   f.status       = 'paid';
   f.betaaldDatum = datum;
@@ -4146,16 +4244,21 @@ function saveBetaling() {
   document.getElementById('betaalModal').classList.remove('open');
 }
 
-function deleteFactuur(id) {
+async function deleteFactuur(id) {
   const f = data.facturen.find(x=>x.id===id);
-  if (!f || !confirm(`Factuur ${f.nr} verwijderen?` + factuurVerwijderWaarschuwing([f]))) return;
+  if (!f) return;
+  // Concepten direct verwijderen (met Ongedaan maken); verzonden/betaalde facturen eerst bevestigen
+  const waarsch = factuurVerwijderWaarschuwing([f]);
+  if (waarsch && !(await appBevestig(`Factuur ${f.nr} verwijderen?` + waarsch, {ok:'Toch verwijderen', soort:'gevaar'}))) return;
+  if (!data.facturen.some(x=>x.id===id)) return;
+  const idx = data.facturen.indexOf(f);
   logVerwijderd(data, 'factuur', f, 'handmatig');
   recurTermijnAfgehandeld(f);
   data.facturen = data.facturen.filter(x=>x.id!==id);
   save(); renderAll();
-  showToast(`Factuur ${f.nr} verwijderd`, 'warning', () => {
+  undoToast(`Factuur ${f.nr} verwijderd`, () => {
     if (data.facturen.some(x=>x.id===f.id)) return;
-    data.facturen.push(f);
+    data.facturen.splice(Math.min(idx, data.facturen.length), 0, f);
     logHersteld(data, 'factuur', f, 'ongedaan maken');
     save(); renderAll();
   });
@@ -4202,17 +4305,19 @@ function closeContactModal() { document.getElementById('contactModal').classList
 function editContact(id) { openContactModal(id); }
 function deleteContact(id) {
   const c = data.contacten.find(x=>x.id===id);
-  if (!c || !confirm(`Contact "${c.bedrijf}" verwijderen?`)) return;
+  if (!c) return;
+  const idx = data.contacten.indexOf(c);
   data.contacten = data.contacten.filter(x=>x.id!==id);
   save(); renderContacten();
-  showToast(`Contact "${c.bedrijf}" verwijderd`, 'warning', () => {
-    data.contacten.push(c);
+  undoToast(`Contact "${c.bedrijf}" verwijderd`, () => {
+    if (data.contacten.some(x=>x.id===c.id)) return;
+    data.contacten.splice(Math.min(idx, data.contacten.length), 0, c);
     save(); renderContacten();
   });
 }
 function saveContact() {
   const bedrijf = document.getElementById('cBedrijf').value.trim();
-  if (!bedrijf) { alert('Vul een bedrijfsnaam in.'); return; }
+  if (!bedrijf) { appMelding('Vul een bedrijfsnaam in.'); return; }
   const c = {
     id: contactEditId || 'c_'+Date.now(),
     bedrijf, contact:document.getElementById('cContact').value.trim(),
@@ -4398,7 +4503,7 @@ function saveFactuur(status) {
     internNotitie:document.getElementById('fInternNotitie')?.value.trim()||'',
     lines, subtotaal, btwPct, btwBedrag, totaal,
   };
-  if (!f.nr) { alert('Vul een factuurnummer in.'); return; }
+  if (!f.nr) { appMelding('Vul een factuurnummer in.'); return; }
   if (editId) {
     const idx = data.facturen.findIndex(x=>x.id===editId);
     const oud = data.facturen[idx] || {};
@@ -4699,7 +4804,7 @@ function saveSettings() {
     notitie:  document.getElementById('sNotitie').value.trim(),
   };
   save();
-  alert('✓ Instellingen opgeslagen');
+  appMelding('✓ Instellingen opgeslagen');
 }
 
 // ─── UTILS ────────────────────────────────────────────────────────────
@@ -4910,22 +5015,27 @@ function dupVerwijderEen(groepIdx) {
   save(); renderUitgaven(); openDupScan();
 }
 
-function dupScanVerwijderAlle() {
+async function dupScanVerwijderAlle() {
   const resultaten = window._dupScanResultaten || [];
   const zeker = resultaten.filter(r => r.niveau === 'zeker');
   if (!zeker.length) return;
-  if (!confirm(`${zeker.length} zekere duplicaat${zeker.length===1?'':'s'} verwijderen? De nieuwste boeking van elk stel wordt verwijderd.`)) return;
+  if (!(await appBevestig(`${zeker.length} zekere duplicaat${zeker.length===1?'':'s'} verwijderen?\nDe nieuwste boeking van elk stel wordt verwijderd.`, {ok:'Verwijderen', soort:'gevaar'}))) return;
 
   const teVerwijderen = new Set();
   zeker.forEach(r => {
     const sorted = [...r.groep].sort((a, b) => a.id < b.id ? 1 : -1);
     if (!datumDicht(sorted[0].datum)) teVerwijderen.add(sorted[0].id); // nieuwste verwijderen (niet in afgesloten jaar)
   });
-  (data.uitgaven||[]).filter(u => teVerwijderen.has(u.id)).forEach(u => logVerwijderd(data, 'uitgave', u, 'duplicatenscan'));
+  const weg = (data.uitgaven||[]).map((u,idx)=>({u,idx})).filter(x => teVerwijderen.has(x.u.id));
+  weg.forEach(x => logVerwijderd(data, 'uitgave', x.u, 'duplicatenscan'));
   data.uitgaven = (data.uitgaven||[]).filter(u => !teVerwijderen.has(u.id));
   save(); renderUitgaven();
   document.getElementById('dupScanModal').classList.remove('open');
-  showToast(`✓ ${teVerwijderen.size} duplicaat${teVerwijderen.size===1?'':'s'} verwijderd`, 'success');
+  undoToast(`${teVerwijderen.size} duplicaat${teVerwijderen.size===1?'':'s'} verwijderd`, () => {
+    data.uitgaven = data.uitgaven || [];
+    weg.forEach(x => { if (!data.uitgaven.some(u=>u.id===x.u.id)) { data.uitgaven.splice(Math.min(x.idx, data.uitgaven.length), 0, x.u); logHersteld(data, 'uitgave', x.u, 'ongedaan maken (duplicatenscan)'); } });
+    save(); renderUitgaven();
+  });
 }
 
 // ─── AUDIT TRAIL / WIJZIGINGSLOG ─────────────────────────────────────
@@ -5549,8 +5659,8 @@ function saveUitgave() {
   const omschr = document.getElementById('uOmschrijving').value.trim();
   const datum  = document.getElementById('uDatum').value;
   const excl   = parseFloat(document.getElementById('uExcl').value)||0;
-  if (!omschr) { alert('Vul een omschrijving in.'); return; }
-  if (!datum)  { alert('Vul een datum in.'); return; }
+  if (!omschr) { appMelding('Vul een omschrijving in.'); return; }
+  if (!datum)  { appMelding('Vul een datum in.'); return; }
   const pct    = parseInt(document.getElementById('uBtwPct').value)||0;
   const btwBedrag = +(excl * pct / 100).toFixed(2);
   const totaal    = +(excl + btwBedrag).toFixed(2);
@@ -5585,10 +5695,18 @@ function saveUitgave() {
 }
 
 function deleteUitgave(id) {
-  if (!confirm('Uitgave verwijderen?')) return;
-  logVerwijderd(data, 'uitgave', data.uitgaven.find(x=>x.id===id), 'handmatig');
+  const idx = data.uitgaven.findIndex(x=>x.id===id), u = data.uitgaven[idx];
+  if (!u) return;
+  logVerwijderd(data, 'uitgave', u, 'handmatig');
   data.uitgaven = data.uitgaven.filter(x=>x.id!==id);
   save(); renderUitgaven();
+  undoToast('Uitgave "'+String(u.omschrijving||'').replace(/\s+/g,' ').trim().slice(0,40)+'" verwijderd', () => {
+    data.uitgaven = data.uitgaven || [];
+    if (data.uitgaven.some(x=>x.id===u.id)) return;
+    data.uitgaven.splice(Math.min(idx, data.uitgaven.length), 0, u);
+    logHersteld(data, 'uitgave', u, 'ongedaan maken');
+    save(); renderUitgaven();
+  });
 }
 
 // ─── BTW OVERZICHT ────────────────────────────────────────────────────
@@ -6156,7 +6274,7 @@ function factuurRegelsVoorExport(f) {
 }
 
 function exportInkomstenBtwXlsx(jaar, maanden, stelsel) {
-  if (typeof XLSX === 'undefined') { alert('SheetJS laadt nog, probeer opnieuw.'); return; }
+  if (typeof XLSX === 'undefined') { appMelding('SheetJS laadt nog, probeer opnieuw.'); return; }
   stelsel = stelsel || 'kas';
 
   const inPeriode = d => {
@@ -6173,7 +6291,7 @@ function exportInkomstenBtwXlsx(jaar, maanden, stelsel) {
     .sort((a,b)=>new Date(a.datum)-new Date(b.datum));
   const uitg  = (data.uitgaven||[]).filter(u=>u.status==='betaald' && inPeriode(u.datum))
     .sort((a,b)=>new Date(a.datum)-new Date(b.datum));
-  if (!facts.length && !uitg.length) { alert('Geen facturen of uitgaven in deze periode.'); return; }
+  if (!facts.length && !uitg.length) { appMelding('Geen facturen of uitgaven in deze periode.'); return; }
 
   const splits = facts.map(f => ({ f, s: splitFactuurPerTarief(f) }));
   const tarieven = [...new Set(splits.flatMap(x => Object.keys(x.s).map(Number)))].sort((a,b)=>b-a);
@@ -6350,7 +6468,7 @@ function updateExportMonths() { onExportJaarChange(); }
 
 // ─── XLSX EXPORT ──────────────────────────────────────────────────────
 function exportFacturenXlsx(exportJaar, exportMaanden) {
-  if (typeof XLSX === 'undefined') { alert('SheetJS laadt nog, probeer opnieuw.'); return; }
+  if (typeof XLSX === 'undefined') { appMelding('SheetJS laadt nog, probeer opnieuw.'); return; }
 
   const maandNamen = ['','jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
   const jaar    = exportJaar    !== undefined ? exportJaar    : (factuurYear !== 'all' ? factuurYear : '');
@@ -6424,7 +6542,7 @@ function exportFacturenXlsx(exportJaar, exportMaanden) {
 }
 
 function exportOmzetXlsx(exportJaar, exportMaanden) {
-  if (typeof XLSX === 'undefined') { alert('SheetJS laadt nog, probeer opnieuw.'); return; }
+  if (typeof XLSX === 'undefined') { appMelding('SheetJS laadt nog, probeer opnieuw.'); return; }
 
   const jaar    = exportJaar    || '';
   const maanden = exportMaanden || null;
@@ -6581,7 +6699,7 @@ function saveRecurring() {
   };
   save();
   document.getElementById('recurModal').classList.remove('open');
-  alert(`✓ Terugkerende factuur ingesteld: ${f.recurring.freq} vanaf ${f.recurring.start}`);
+  appMelding(`✓ Terugkerende factuur ingesteld: ${f.recurring.freq} vanaf ${f.recurring.start}`);
 }
 
 // Verwijderde termijn van een terugkerende factuur niet opnieuw aanmaken
@@ -6590,11 +6708,11 @@ function recurTermijnAfgehandeld(f){
   const parent = (data.facturen||[]).find(x=>x.id===f.recurParent);
   if (parent && parent.recurring && f.datum && (!parent.recurring.laatst || f.datum > parent.recurring.laatst)) parent.recurring.laatst = f.datum;
 }
-function stopRecurring() {
+async function stopRecurring() {
   const id = document.getElementById('recurModal').dataset.fid;
   const f  = data.facturen.find(x=>x.id===id);
   if (!f || !f.recurring) return;
-  if (!confirm('Herhaling van factuur '+f.nr+' stoppen? Er worden dan geen nieuwe facturen meer automatisch aangemaakt.')) return;
+  if (!(await appBevestig('Herhaling van factuur '+f.nr+' stoppen?\nEr worden dan geen nieuwe facturen meer automatisch aangemaakt.', {ok:'Herhaling stoppen', soort:'waarschuwing'}))) return;
   f.recurring.active = false;
   logRec(f, 'gewijzigd', 'herhaling gestopt');
   save();
@@ -6720,15 +6838,15 @@ function calcCreditTotaal() {
     + (teVeel ? '<div style="font-size:12px;color:var(--red-t);margin-top:8px">⚠ Dit is meer dan de originele factuur (€' + fmt(+origF.subtotaal||0) + ' excl. BTW).</div>' : '');
 }
 
-function saveCreditnota() {
+async function saveCreditnota() {
   const id     = document.getElementById('creditModal').dataset.fid;
   const origF  = data.facturen.find(x=>x.id===id);
   if (!origF) return;
   const excl   = parseFloat(document.getElementById('creditBedrag').value)||0;
-  if (!excl)   { alert('Voer een creditbedrag in.'); return; }
+  if (!excl)   { appMelding('Voer een creditbedrag in.'); return; }
   const datum  = document.getElementById('creditDatum').value;
   if (typeof datumDicht==='function' && datumDicht(datum)) return dichtMelding(datum);
-  if (excl > (+origF.subtotaal||0) + 0.005 && !confirm('Het creditbedrag is hoger dan de originele factuur. Toch doorgaan?')) return;
+  if (excl > (+origF.subtotaal||0) + 0.005 && !(await appBevestig('Creditbedrag hoger dan de factuur\nHet creditbedrag is hoger dan het bedrag van de originele factuur. Toch doorgaan?', {ok:'Toch doorgaan', soort:'waarschuwing'}))) return;
   const keuze  = document.getElementById('creditBtw').value || '21';
   const R      = creditRegels(origF, excl, keuze);
   const reden  = document.getElementById('creditReden').value;
@@ -7777,7 +7895,7 @@ function renderDebiteur(el, year) {
 function uploadLogo() {
   const file = document.getElementById('logoFile').files[0];
   if (!file) return;
-  if (file.size > 250000) { alert('Logo mag maximaal 200KB zijn.'); return; }
+  if (file.size > 250000) { appMelding('Logo mag maximaal 200KB zijn.'); return; }
   const reader = new FileReader();
   reader.onload = e => {
     data.settings.logo = e.target.result;
@@ -7844,7 +7962,7 @@ function saveEmailTemplate() {
     body:    document.getElementById('emailBody').value,
   };
   save();
-  alert('✓ E-mailsjabloon opgeslagen');
+  appMelding('✓ E-mailsjabloon opgeslagen');
 }
 
 function getEmailTemplate(type, f) {
@@ -7902,9 +8020,15 @@ function openSjabloonModal(idx) {
 function editSjabloon(i) { openSjabloonModal(i); }
 
 function deleteSjabloon(i) {
-  if (!confirm('Sjabloon verwijderen?')) return;
+  const sj = (data.settings.sjablonen||[])[i]; if (!sj) return;
   data.settings.sjablonen = (data.settings.sjablonen||[]).filter((_,idx)=>idx!==i);
   save(); renderSjabloonList();
+  undoToast('Sjabloon "'+String(sj.naam||'').slice(0,40)+'" verwijderd', () => {
+    const L = data.settings.sjablonen = data.settings.sjablonen || [];
+    if (L.includes(sj)) return;
+    L.splice(Math.min(i, L.length), 0, sj);
+    save(); renderSjabloonList();
+  });
 }
 
 function addSjLine(line) {
@@ -7931,7 +8055,7 @@ function calcSjTotal(id) {
 
 function saveSjabloon() {
   const naam = document.getElementById('sjNaam').value.trim();
-  if (!naam) { alert('Vul een sjabloonnaam in.'); return; }
+  if (!naam) { appMelding('Vul een sjabloonnaam in.'); return; }
   const lines = [];
   document.querySelectorAll('#sjLines .line-row').forEach(row => {
     const inputs = row.querySelectorAll('input');
@@ -8008,7 +8132,7 @@ function convertOfferteToFactuur(id) {
   const maxNr = data.facturen.filter(x=>!x.isOfferte&&x.nr.startsWith(yr+'-')).map(x=>parseInt(x.nr.split('-')[1])||0);
   f.nr = yr+'-'+String(Math.max(0,...maxNr)+1).padStart(3,'0');
   save(); renderAll();
-  alert(`✓ Offerte omgezet naar factuur ${f.nr}`);
+  appMelding(`✓ Offerte omgezet naar factuur ${f.nr}`);
 }
 
 // ─── 5. THEMA / DONKERE MODUS ────────────────────────────────────────
@@ -8057,10 +8181,10 @@ function downloadBackup() {
   showToast('Backup gedownload — bewaar dit bestand veilig!', 'success', null, 5000);
 }
 
-function restoreBackup() {
+async function restoreBackup() {
   const file = document.getElementById('restoreFile').files[0];
   if (!file) return;
-  if (!confirm('⚠️ Dit overschrijft ALLE data van alle bedrijven. Weet je het zeker?')) { document.getElementById('restoreFile').value=''; return; }
+  if (!(await appBevestig('Backup terugzetten?\n⚠ Dit overschrijft ALLE data van alle bedrijven met de inhoud van "'+file.name+'".', {ok:'Overschrijven', soort:'gevaar'}))) { document.getElementById('restoreFile').value=''; return; }
   const reader = new FileReader();
   reader.onload = e => {
     try {
@@ -8093,9 +8217,9 @@ function restoreBackup() {
         save(); renderAll();
         showToast('✓ Backup hersteld (enkel bedrijf)', 'success', null, 5000);
       } else {
-        alert('Ongeldig backup bestand — controleer of je het juiste bestand hebt geselecteerd.');
+        appMelding('Ongeldig backup bestand — controleer of je het juiste bestand hebt geselecteerd.');
       }
-    } catch(err) { alert('Fout bij inlezen: ' + err.message); }
+    } catch(err) { appMelding('Fout bij inlezen: ' + err.message); }
     document.getElementById('restoreFile').value = '';
   };
   reader.readAsText(file);
@@ -8175,8 +8299,8 @@ async function testEmailConfig() {
   const ti = document.getElementById('sEmailTemplateId')?.value.trim() || data.settings.emailTemplateId;
   const fn = document.getElementById('sEmailFromName')?.value.trim()  || data.settings.emailFromName || data.settings.bedrijf;
   const to = data.settings.email;
-  if (!pk || !si || !ti) { alert('Vul eerst Public Key, Service ID en Template ID in.'); return; }
-  if (!to)               { alert('Vul je eigen e-mailadres in bij Bedrijfsgegevens om de testmail te ontvangen.'); return; }
+  if (!pk || !si || !ti) { appMelding('Vul eerst Public Key, Service ID en Template ID in.'); return; }
+  if (!to)               { appMelding('Vul je eigen e-mailadres in bij Bedrijfsgegevens om de testmail te ontvangen.'); return; }
   try {
     emailjs.init({ publicKey: pk }); emailjsInited = true;
     await emailjs.send(si, ti, {
@@ -8190,7 +8314,7 @@ async function testEmailConfig() {
     showToast(`✓ Testmail verzonden naar ${to}`, 'success');
   } catch(err) {
     const msg = err?.text || err?.message || JSON.stringify(err);
-    alert(`✗ Testmail mislukt:\n${msg}\n\nControleer Public Key, Service ID en Template ID op emailjs.com.`);
+    appMelding(`✗ Testmail mislukt:\n${msg}\n\nControleer Public Key, Service ID en Template ID op emailjs.com.`);
   }
 }
 
@@ -8570,7 +8694,7 @@ async function downloadJaararchief(jaar) {
   jaar = parseInt(jaar) || (new Date().getFullYear() - 1);
   if (typeof showToast === 'function') showToast('Jaararchief ' + jaar + ' wordt gemaakt…', 'success', null, 3000);
   let JSZip;
-  try { JSZip = await laadJSZip(); } catch(e) { alert(e.message); return; }
+  try { JSZip = await laadJSZip(); } catch(e) { appMelding(e.message); return; }
   const zip = new JSZip();
   const css = [...document.querySelectorAll('style')].map(x => x.textContent).join('\n');
   const pagina = (titel, body) => '<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>' + titel + '</title><style>' + css + '</style>'
@@ -8595,7 +8719,7 @@ async function downloadJaararchief(jaar) {
       samenvatting.push((cfg.label || co) + ': ' + F.length + ' facturen, ' + U.length + ' uitgaven');
     }
   } finally { data = origData; currentCompany = origCo; }
-  if (!samenvatting.length) { alert('Geen facturen of uitgaven gevonden in ' + jaar + '.'); return; }
+  if (!samenvatting.length) { appMelding('Geen facturen of uitgaven gevonden in ' + jaar + '.'); return; }
   volledig._meta = { exportedAt: new Date().toISOString(), version: 9, companies: Object.keys(volledig) };
   zip.file('Volledige_backup.json', JSON.stringify(volledig, null, 2));
   zip.file('LEESMIJ.txt', 'Jaararchief ' + jaar + ' — gemaakt op ' + new Date().toLocaleString('nl-NL') + '\r\n\r\n'
@@ -8612,6 +8736,7 @@ async function downloadJaararchief(jaar) {
 }
 
 function backupHerinnering() {
+  return; // vervangen door het punt "Back-up maken" in de Te doen-lijst op het dashboard
   try {
     const last = localStorage.getItem('ckl_laatste_backup');
     const dagen = last ? Math.floor((Date.now() - new Date(last).getTime()) / 86400000) : null;
@@ -8946,7 +9071,7 @@ function calcUurBedrag() {
 function saveUur() {
   const omschr = document.getElementById('uurOmschr').value.trim();
   const aantal = parseFloat(document.getElementById('uurAantal').value)||0;
-  if (!omschr||!aantal) { alert('Vul omschrijving en uren in.'); return; }
+  if (!omschr||!aantal) { appMelding('Vul omschrijving en uren in.'); return; }
   const tarief = parseFloat(document.getElementById('uurTarief').value)||0;
   const u = {
     id:            editUurId || 'u_'+Date.now(),
@@ -8967,9 +9092,15 @@ function saveUur() {
 }
 
 function deleteUur(id) {
-  if (!confirm('Registratie verwijderen?')) return;
-  data.uren = (data.uren||[]).filter(x=>x.id!==id);
+  const L0 = data.uren||[], idx = L0.findIndex(x=>x.id===id), r = L0[idx]; if (!r) return;
+  data.uren = L0.filter(x=>x.id!==id);
   save(); renderUren();
+  undoToast('Urenregistratie verwijderd', () => {
+    const L = data.uren = data.uren || [];
+    if (L.some(x=>x.id===r.id)) return;
+    L.splice(Math.min(idx, L.length), 0, r);
+    save(); renderUren();
+  });
 }
 
 function uurNaarFactuur(id) {
@@ -8991,7 +9122,7 @@ function uurNaarFactuur(id) {
 }
 
 function exportUrenXlsx() {
-  if (typeof XLSX === 'undefined') { alert('SheetJS laadt nog.'); return; }
+  if (typeof XLSX === 'undefined') { appMelding('SheetJS laadt nog.'); return; }
   const rows = (data.uren||[]).sort((a,b)=>new Date(a.datum)-new Date(b.datum)).map(u=>({
     'Datum':u.datum,'Klant':u.klant||'','Project':u.project||'','Omschrijving':u.omschrijving,
     'Uren':u.aantal,'Uurtarief (€)':u.tarief||0,'Bedrag (€)':u.bedrag||0,'Status':u.status
@@ -9085,7 +9216,7 @@ function openProjectModal(id) {
 
 function saveProject() {
   const naam = document.getElementById('projNaam').value.trim();
-  if (!naam) { alert('Vul een projectnaam in.'); return; }
+  if (!naam) { appMelding('Vul een projectnaam in.'); return; }
   const p = {
     id:            editProjId || 'p_'+Date.now(),
     naam,
@@ -9103,9 +9234,15 @@ function saveProject() {
 }
 
 function deleteProject(id) {
-  if (!confirm('Project verwijderen?')) return;
-  data.projecten = (data.projecten||[]).filter(x=>x.id!==id);
+  const L0 = data.projecten||[], idx = L0.findIndex(x=>x.id===id), pr = L0[idx]; if (!pr) return;
+  data.projecten = L0.filter(x=>x.id!==id);
   save(); renderProjecten();
+  undoToast('Project "'+String(pr.naam||'').slice(0,40)+'" verwijderd', () => {
+    const L = data.projecten = data.projecten || [];
+    if (L.some(x=>x.id===pr.id)) return;
+    L.splice(Math.min(idx, L.length), 0, pr);
+    save(); renderProjecten();
+  });
 }
 
 // ─── BELASTING ────────────────────────────────────────────────────────
@@ -9349,7 +9486,7 @@ function renderBelasting() {
 }
 
 function exportBelastingXlsx() {
-  if (typeof XLSX === 'undefined') { alert('SheetJS laadt nog.'); return; }
+  if (typeof XLSX === 'undefined') { appMelding('SheetJS laadt nog.'); return; }
   const year = parseInt(document.getElementById('belastingJaar')?.value) || new Date().getFullYear();
   const paidF = data.facturen.filter(f=>f.status==='paid'&&new Date(f.datum).getFullYear()===year);
   const paidU = (data.uitgaven||[]).filter(u=>u.status==='betaald'&&new Date(u.datum).getFullYear()===year);
@@ -9377,11 +9514,254 @@ function exportBelastingXlsx() {
 }
 
 
+// ─── EIGEN MELDINGEN & BEVESTIGINGEN (vervangt alert/confirm van de browser) ──
+function _dlgEsc(v){ return String(v ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+function _dlgTekstNaarHtml(t){
+  return String(t || '').split(/\n{2,}/).map(blok => {
+    const b = blok.trim(); if (!b) return '';
+    const h = _dlgEsc(b).replace(/\n/g, '<br>');
+    return /^⚠/.test(b) ? '<div class="dlg-warn">' + h + '</div>' : '<p>' + h + '</p>';
+  }).join('');
+}
+// o = { titel, tekst | html, ok, annuleer (false = alleen OK), soort: info|gevaar|waarschuwing|fout|succes, opOk(dialoog) }
+function appDialoog(o){
+  o = o || {};
+  return new Promise(resolve => {
+    const vorige = document.activeElement;
+    const soort = o.soort || 'info';
+    const ico = { info:['ℹ','var(--acc-l)','var(--acc-t)'], gevaar:['🗑','var(--red-l)','var(--red-t)'], waarschuwing:['!','var(--amber-l)','var(--amber-t)'],
+                  fout:['✕','var(--red-l)','var(--red-t)'], succes:['✓','var(--green-l)','var(--green-t)'] }[soort] || ['ℹ','var(--acc-l)','var(--acc-t)'];
+    const alleenOk = o.annuleer === false;
+    const ov = document.createElement('div');
+    ov.className = 'app-dlg-ov';
+    ov.innerHTML = '<div class="app-dlg" role="alertdialog" aria-modal="true" aria-labelledby="appDlgTitel">'
+      + '<div class="dlg-kop"><span class="dlg-ico" style="background:' + ico[1] + ';color:' + ico[2] + '">' + ico[0] + '</span>'
+      + '<h3 id="appDlgTitel">' + _dlgEsc(o.titel || '') + '</h3></div>'
+      + '<div class="dlg-body">' + (o.html != null ? o.html : _dlgTekstNaarHtml(o.tekst)) + '</div>'
+      + '<div class="dlg-knoppen">'
+      + (alleenOk ? '' : '<button type="button" class="btn secondary" data-r="0">' + _dlgEsc(o.annuleer || 'Annuleren') + '</button>')
+      + '<button type="button" class="btn ' + (soort === 'gevaar' ? 'danger-solid' : 'primary') + '" data-r="1">' + _dlgEsc(o.ok || 'OK') + '</button>'
+      + '</div></div>';
+    let klaarGemeld = false;
+    const klaar = r => {
+      if (klaarGemeld) return; klaarGemeld = true;
+      document.removeEventListener('keydown', toets, true);
+      ov.remove();
+      try { if (vorige && vorige.focus && document.contains(vorige)) vorige.focus(); } catch(e) {}
+      resolve(r);
+    };
+    const toets = e => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); klaar(alleenOk ? true : false); return; }
+      if (e.key === 'Tab') {
+        const kn = [...ov.querySelectorAll('button,input,textarea,select')];
+        const i = kn.indexOf(document.activeElement);
+        if (i === -1) { e.preventDefault(); kn[0]?.focus(); }
+        else if (!e.shiftKey && i === kn.length - 1) { e.preventDefault(); kn[0].focus(); }
+        else if (e.shiftKey && i === 0) { e.preventDefault(); kn[kn.length - 1].focus(); }
+      }
+      e.stopPropagation(); // geen sneltoetsen (N, F, D, U) achter het venster
+    };
+    ov.addEventListener('click', e => {
+      const b = e.target.closest('button[data-r]');
+      if (b) {
+        if (b.dataset.r === '1' && typeof o.opOk === 'function' && o.opOk(ov) === false) return;
+        klaar(b.dataset.r === '1'); return;
+      }
+      if (e.target === ov && !alleenOk) klaar(false);
+    });
+    document.addEventListener('keydown', toets, true);
+    document.body.appendChild(ov);
+    const focusKnop = ov.querySelector(o.focus || (soort === 'gevaar' && !alleenOk ? 'button[data-r="0"]' : 'button[data-r="1"]'));
+    setTimeout(() => { try { focusKnop && focusKnop.focus(); } catch(e) {} }, 30);
+  });
+}
+// Bevestigen: eerste regel = titel, de rest = uitleg. Geeft Promise<boolean>.
+function appBevestig(tekst, opts){
+  opts = opts || {};
+  const t = String(tekst || '');
+  const i = t.indexOf('\n');
+  const titel = i === -1 ? t : t.slice(0, i);
+  const rest = i === -1 ? '' : t.slice(i + 1).replace(/^\n+/, '');
+  return appDialoog({ titel: titel.trim(), tekst: rest, ok: opts.ok || 'OK', annuleer: opts.annuleer || 'Annuleren', soort: opts.soort || 'info' });
+}
+// Melding: korte tekst → toast onderin/bovenin; lange tekst → venster met OK.
+function appMelding(msg){
+  msg = String(msg ?? '');
+  const succes = /^\s*[✓✔↺]/.test(msg);
+  const fout = /^\s*[✗✕]|mislukt|^Fout/i.test(msg);
+  if (!msg.includes('\n') && msg.length <= 120) {
+    showToast(msg, succes ? 'success' : fout ? 'error' : 'warning', null, succes ? 4500 : 6000);
+    return Promise.resolve(true);
+  }
+  const schoon = msg.replace(/^\s*[✓✔✗✕↺⚠]️?\s*/, '');
+  const i = schoon.indexOf('\n');
+  return appDialoog({ titel: (i === -1 ? schoon : schoon.slice(0, i)).trim(), tekst: i === -1 ? '' : schoon.slice(i + 1).replace(/^\n+/, ''),
+                      annuleer: false, ok: 'OK', soort: succes ? 'succes' : fout ? 'fout' : 'waarschuwing' });
+}
+// Verwijderd-melding met "Ongedaan maken" — werkt alleen zolang je in hetzelfde bedrijf blijft.
+function undoToast(msg, herstel, duur){
+  const co = currentCompany;
+  showToast(msg, 'warning', () => {
+    if (co !== currentCompany) { showToast('Ongedaan maken kan niet meer: je bent intussen van bedrijf gewisseld.', 'error'); return; }
+    herstel();
+    showToast('Teruggezet', 'success', null, 2500);
+  }, duur || 8000);
+}
+// Link tonen om te kopiëren (als het klembord niet beschikbaar is)
+function kopieerDialoog(titel, tekst){
+  return appDialoog({ titel: titel || 'Kopiëren', ok: 'Kopiëren', annuleer: 'Sluiten', soort: 'info',
+    html: '<p>Selecteer de tekst en kopieer hem, of klik op Kopiëren.</p><input class="dlg-invoer" readonly value="' + _dlgEsc(tekst) + '" onfocus="this.select()">',
+    focus: '.dlg-invoer',
+    opOk: ov => { const inp = ov.querySelector('.dlg-invoer'); inp.select(); let ok = false; try { ok = document.execCommand('copy'); } catch(e) {}
+                  showToast(ok ? 'Gekopieerd' : 'Kopiëren lukte niet — selecteer en kopieer handmatig', ok ? 'success' : 'warning'); return ok; } });
+}
+
+
+// ─── TE DOEN-LIJST (dashboard) ────────────────────────────────────────
+function _todoDatum(s){ const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s||'')); return m ? new Date(+m[1], +m[2]-1, +m[3]) : null; }
+function _todoEsc(v){ return String(v ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+function _dagen(n){ n = Math.abs(n); return n + ' dag' + (n === 1 ? '' : 'en'); }
+function todoItems(){
+  const items = [];
+  const vandaag = new Date(); vandaag.setHours(0,0,0,0);
+  const fs = (data.facturen || []).filter(f => !f.isOfferte);
+  const klant = f => f.klantBedrijf || f.klantContact || '—';
+
+  // 1. Facturen over de vervaldatum
+  const telaat = fs.filter(f => (f.status === 'sent' || f.status === 'overdue') && _todoDatum(f.verval) && _todoDatum(f.verval) < vandaag)
+                   .sort((a,b) => _todoDatum(a.verval) - _todoDatum(b.verval));
+  telaat.slice(0, 3).forEach(f => {
+    const d = Math.round((vandaag - _todoDatum(f.verval)) / 86400000);
+    items.push({ prio:1, ico:'⏰', titel:`Factuur ${f.nr} is ${_dagen(d)} over de vervaldatum`,
+      sub:`${klant(f)} · €${fmt(f.totaal)} · vervallen op ${fmtDatumNL(f.verval)}`,
+      knoppen:[['📧 Herinnering', `sendHerinnering('${f.id}')`], ['✓ Betaald', `markPaid('${f.id}')`]] });
+  });
+  if (telaat.length > 3) items.push({ prio:1, ico:'⏰', titel:`Nog ${telaat.length - 3} andere facturen te laat`, sub:'Bekijk ze in de factuurlijst',
+      knoppen:[['Bekijk', "todoFacturenMetStatus('sent')"]] });
+
+  // 2. Concepten die nog niet verstuurd zijn
+  const concepten = fs.filter(f => f.status === 'draft').sort((a,b) => String(a.datum).localeCompare(String(b.datum)));
+  if (concepten.length === 1) {
+    const f = concepten[0];
+    items.push({ prio:2, ico:'📝', titel:`Concept ${f.nr} is nog niet verstuurd`,
+      sub:`${klant(f)} · €${fmt(f.totaal)} · ${fmtDatumNL(f.datum)}`,
+      knoppen:[['👁 Bekijk', `previewFactuurById('${f.id}')`], ['✉ Versturen', `emailFactuurById('${f.id}')`], ['Markeer verzonden', `markVerzonden('${f.id}')`]] });
+  } else if (concepten.length > 1) {
+    items.push({ prio:2, ico:'📝', titel:`${concepten.length} concepten nog niet verstuurd`,
+      sub: concepten.slice(0, 4).map(f => f.nr + ' (' + klant(f) + ')').join(', ') + (concepten.length > 4 ? ', …' : ''),
+      knoppen:[['Bekijk concepten', "todoFacturenMetStatus('draft')"]] });
+  }
+
+  // 3. BTW-aangifte
+  const j = vandaag.getFullYear(), curQ = Math.ceil((vandaag.getMonth() + 1) / 3);
+  const heeftData = jj => fs.some(f => String(f.datum).startsWith(jj + '-')) || (data.uitgaven || []).some(u => String(u.datum).startsWith(jj + '-'));
+  const deadline = (jj, q) => new Date(jj, q * 3 + 1, 0); // 30 apr, 31 jul, 31 okt, 31 jan
+  const btwCache = {};
+  const netto = (jj, q) => { try { btwCache[jj] = btwCache[jj] || btwJaarTotalen(jj); return btwCache[jj].per[q - 1].netto; } catch(e) { return null; } };
+  const kandidaten = [[j - 1, 4]].concat(Array.from({length: curQ - 1}, (_, i) => [j, i + 1]));
+  kandidaten.forEach(([jj, q]) => {
+    if (data.settings['btwQ' + q + '_' + jj + '_ingediend'] || !heeftData(jj)) return;
+    const dl = deadline(jj, q), d = Math.round((dl - vandaag) / 86400000), n = netto(jj, q);
+    items.push({ prio: d < 0 || d <= 14 ? 1 : 2, ico:'🧾',
+      titel:`BTW-aangifte Q${q} ${jj} nog niet ingediend`,
+      sub:(d < 0 ? `Deadline was ${fmtDatumNL(dl.getFullYear()+'-'+String(dl.getMonth()+1).padStart(2,'0')+'-'+String(dl.getDate()).padStart(2,'0'))} (${_dagen(d)} geleden)`
+                 : `Uiterlijk ${fmtDatumNL(dl.getFullYear()+'-'+String(dl.getMonth()+1).padStart(2,'0')+'-'+String(dl.getDate()).padStart(2,'0'))} · nog ${_dagen(d)}`)
+          + (n != null ? ` · ${n < 0 ? 'terug te krijgen' : 'af te dragen'}: €${fmt(Math.abs(n))}` : ''),
+      knoppen:[['Invullen', `btwrJaar=${jj};btwrQ=${q};showPage('btwrubriek',null)`], ['✓ Ingediend', `markBtwIngediend(${q},${jj})`]] });
+  });
+  // Lopend kwartaal: in de laatste maand alvast aankondigen
+  if (vandaag.getMonth() % 3 === 2 && !data.settings['btwQ' + curQ + '_' + j + '_ingediend'] && heeftData(j)) {
+    const dl = deadline(j, curQ), d = Math.round((dl - vandaag) / 86400000), n = netto(j, curQ);
+    const maandNa = ['januari','april','juli','oktober'][curQ % 4];
+    items.push({ prio:3, ico:'📅', titel:`BTW-aangifte Q${curQ} ${j}: indienen in ${maandNa}`,
+      sub:`Uiterlijk ${fmtDatumNL(dl.getFullYear()+'-'+String(dl.getMonth()+1).padStart(2,'0')+'-'+String(dl.getDate()).padStart(2,'0'))} · nog ${_dagen(d)}` + (n != null ? ` · tot nu toe ${n < 0 ? 'terug' : 'af te dragen'}: €${fmt(Math.abs(n))}` : ''),
+      knoppen:[['Bekijk', `btwrJaar=${j};btwrQ=${curQ};showPage('btwrubriek',null)`]] });
+  }
+
+  // 4. Uitgaven die ontbreken
+  const ui = window._uitReminderInfo;
+  if (ui) {
+    let titel, sub, args;
+    if (ui.type === 'maand') {
+      const nm = MAANDEN_NL[ui.maand - 1];
+      titel = `Uitgaven van ${nm} ${ui.jaar} nog niet ingeboekt`; sub = 'Boek ze in zodat je administratie actueel blijft'; args = `${ui.jaar}, ${ui.maand}`;
+    } else {
+      const o = ui.ontbrekend || [], a = MAANDEN_NL[o[0] - 1], b = MAANDEN_NL[o[o.length - 1] - 1];
+      titel = `Uitgaven ${o.length === 1 ? 'van ' + a : a + ' t/m ' + b} ${ui.jaar} nog niet ingeboekt`;
+      sub = `Laatst ingeboekt: ${MAANDEN_NL[ui.lastMaand - 1]} ${ui.jaar}`; args = `${ui.jaar}, 0`;
+    }
+    items.push({ prio:2, ico:'📤', titel, sub, knoppen:[['Naar uitgaven', "showPage('uitgaven',null)"], ['Niet meer tonen', `dismissReminder(${args})`]] });
+  }
+
+  // 5. Banktransacties die nog verwerkt moeten worden
+  try {
+    if (data.settings && data.settings.bankTx && Object.keys(data.settings.bankTx).length && typeof bankOpenLijst === 'function') {
+      const n = bankOpenLijst().length;
+      if (n) items.push({ prio:2, ico:'🏦', titel:`${n} banktransactie${n === 1 ? '' : 's'} nog te verwerken`, sub:'Koppel ze aan een factuur of uitgave',
+        knoppen:[['Verwerken', "showPage('bankaansluiting',null)"]] });
+    }
+  } catch(e) {}
+
+  // 6. Back-up
+  try {
+    const last = localStorage.getItem('ckl_laatste_backup');
+    const later = localStorage.getItem('ckl_backup_later_tot');
+    const dagen = last ? Math.floor((Date.now() - new Date(last).getTime()) / 86400000) : null;
+    if ((dagen === null || dagen >= 7) && !(later && new Date(later) > new Date())) {
+      const cloud = typeof _sbUser !== 'undefined' && _sbUser;
+      items.push({ prio:3, ico:'💾', titel: dagen === null ? 'Nog geen back-up gemaakt op dit apparaat' : `Laatste back-up is ${_dagen(dagen)} oud`,
+        sub: cloud ? 'Je gegevens staan ook in de cloud; een eigen back-up is een extra vangnet' : 'Download een back-up van alle bedrijven',
+        knoppen:[['⬇ Back-up maken', 'downloadBackup();renderTodo()'], ['Later', 'todoBackupLater()']] });
+    }
+  } catch(e) {}
+
+  return items.map((x, i) => ({...x, i})).sort((a, b) => a.prio - b.prio || a.i - b.i);
+}
+function todoFacturenMetStatus(st){
+  showPage('facturen', null);
+  const sel = document.getElementById('factFilterStatus');
+  if (sel) { sel.value = st; renderFacturen(); }
+}
+function todoBackupLater(){
+  try { localStorage.setItem('ckl_backup_later_tot', new Date(Date.now() + 7 * 86400000).toISOString()); } catch(e) {}
+  renderTodo();
+}
+function renderTodo(){
+  const wrap = document.getElementById('todoWrap'); if (!wrap) return;
+  clearTimeout(window._todoT);
+  window._todoBezig = true;
+  let items = [];
+  try { items = todoItems(); } catch(e) { console.warn('Te doen-lijst:', e); }
+  window._todoBezig = false;
+  if (!items.length) {
+    wrap.innerHTML = '<div class="todo-leeg">✓ Alles bijgewerkt: er staat niets open.</div>';
+    return;
+  }
+  const alles = !!window._todoAlles, max = 5;
+  const toon = alles ? items : items.slice(0, max);
+  const urgent = items.filter(x => x.prio === 1).length;
+  wrap.innerHTML = '<div class="todo-card">'
+    + '<div class="todo-kop"><span class="todo-kop-t">Te doen</span><span class="todo-aantal">' + items.length + '</span>'
+    + (urgent ? '<span class="todo-urgent">' + urgent + ' dringend</span>' : '') + '</div>'
+    + toon.map(x => '<div class="todo-item p' + x.prio + '">'
+        + '<span class="todo-ico">' + x.ico + '</span>'
+        + '<div class="todo-tekst"><div class="todo-titel">' + _todoEsc(x.titel) + '</div>' + (x.sub ? '<div class="todo-sub">' + _todoEsc(x.sub) + '</div>' : '') + '</div>'
+        + '<div class="todo-knoppen">' + x.knoppen.map((k, i) => '<button class="act-btn' + (i === 0 ? ' todo-hoofd' : '') + '" onclick="' + _todoEsc(k[1]) + '">' + _todoEsc(k[0]) + '</button>').join('') + '</div>'
+      + '</div>').join('')
+    + (items.length > max ? '<button class="todo-meer" onclick="window._todoAlles=!window._todoAlles;renderTodo()">' + (alles ? 'Minder tonen' : 'Toon alle ' + items.length) + '</button>' : '')
+    + '</div>';
+}
+
 // ─── TOAST SYSTEM ─────────────────────────────────────────────────────
 function showToast(msg, type, undoFn, duration) {
   type = type || 'success';
-  duration = duration || 4500;
-  const container = document.getElementById('toastContainer');
+  duration = duration || (undoFn ? 8000 : 4500);
+  let container = document.getElementById('toastContainer');
+  if (!container) {
+    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', () => showToast(msg, type, undoFn, duration), {once:true}); return; }
+    container = document.createElement('div'); container.id = 'toastContainer'; document.body.appendChild(container);
+  }
+  msg = String(msg ?? '').replace(/^\s*[✓✔⚠✕✗↺]\uFE0F?\s*/, '');
   const el = document.createElement('div');
   el.className = 'toast ' + type;
   const icons = {success:'✓', warning:'⚠', error:'✕'};
@@ -9393,7 +9773,7 @@ function showToast(msg, type, undoFn, duration) {
     const btn = document.createElement('button');
     btn.className = 'undo-btn';
     btn.textContent = 'Ongedaan maken';
-    btn.onclick = function() { undoFn(); el.remove(); };
+    btn.onclick = function() { el.remove(); undoFn(); };
     el.appendChild(btn);
   }
   container.appendChild(el);
@@ -9444,7 +9824,7 @@ function handleUitgaveBijlage() {
   const file = document.getElementById('uBijlage').files[0];
   const prev = document.getElementById('uBijlagePreview');
   if (!file) { currentBijlageData = null; prev.textContent = ''; return; }
-  if (file.size > 512000) { alert('Bijlage is te groot (max 500KB). Comprimeer de afbeelding eerst.'); document.getElementById('uBijlage').value=''; return; }
+  if (file.size > 512000) { appMelding('Bijlage is te groot (max 500KB). Comprimeer de afbeelding eerst.'); document.getElementById('uBijlage').value=''; return; }
   const reader = new FileReader();
   reader.onload = e => {
     currentBijlageData = { name: file.name, type: file.type, data: e.target.result };
@@ -9568,11 +9948,14 @@ function editOfferte(id) {
 
 function deleteOfferte(id) {
   const o = (data.offertes||[]).find(x=>x.id===id);
-  if (!o || !confirm(`Offerte ${o.nr} verwijderen?`)) return;
+  if (!o) return;
+  const idx = data.offertes.indexOf(o);
   data.offertes = data.offertes.filter(x=>x.id!==id);
   save(); renderOffertes();
-  showToast(`Offerte ${o.nr} verwijderd`, 'warning', () => {
-    data.offertes.push(o); save(); renderOffertes();
+  undoToast(`Offerte ${o.nr} verwijderd`, () => {
+    data.offertes = data.offertes || [];
+    if (data.offertes.some(x=>x.id===o.id)) return;
+    data.offertes.splice(Math.min(idx, data.offertes.length), 0, o); save(); renderOffertes();
   });
 }
 
@@ -9615,7 +9998,7 @@ function verstuurHerinnering() {
   const onderwerp = document.getElementById('herinneringOnderwerp').value;
   const bericht   = document.getElementById('herinneringBericht').value;
   const id        = document.getElementById('herinneringModal').dataset.fid;
-  if (!aan) { alert('Geen e-mailadres bekend voor deze klant.'); return; }
+  if (!aan) { appMelding('Geen e-mailadres bekend voor deze klant.'); return; }
   document.getElementById('herinneringModal').classList.remove('open');
   openDirectEmailModal(aan, onderwerp, bericht, id);
 }
@@ -9693,20 +10076,20 @@ function bulkMarkPaid() {
   showToast(`${aantal} facturen gemarkeerd als betaald`, 'success');
 }
 
-function bulkDelete() {
+async function bulkDelete() {
   const selectie = data.facturen.filter(x=>bulkSelected.has(x.id));
   if (!selectie.length) return;
   const dicht = selectie.filter(f => typeof datumDicht==='function' && datumDicht(f.datum));
   if (dicht.length) {
-    alert(dicht.length+' van de geselecteerde facturen ('+dicht.map(f=>f.nr).slice(0,5).join(', ')+(dicht.length>5?'…':'')+') vallen in een afgesloten boekjaar.\n\nWijzigingen in dat jaar zijn geblokkeerd. Deselecteer die facturen, of heropen het jaar via Jaarverslag → 🔒.');
+    appMelding(dicht.length+' van de geselecteerde facturen ('+dicht.map(f=>f.nr).slice(0,5).join(', ')+(dicht.length>5?'…':'')+') vallen in een afgesloten boekjaar.\n\nWijzigingen in dat jaar zijn geblokkeerd. Deselecteer die facturen, of heropen het jaar via Jaarverslag → 🔒.');
     return;
   }
-  if (!confirm(`${selectie.length} facturen verwijderen?` + factuurVerwijderWaarschuwing(selectie))) return;
+  if (!(await appBevestig(`${selectie.length} facturen verwijderen?` + factuurVerwijderWaarschuwing(selectie), {ok:selectie.length+' verwijderen', soort:'gevaar'}))) return;
   selectie.forEach(f => { logVerwijderd(data, 'factuur', f, 'handmatig (bulk)'); recurTermijnAfgehandeld(f); });
   const ids = new Set(selectie.map(f=>f.id));
   data.facturen = data.facturen.filter(x=>!ids.has(x.id));
   save(); clearBulk(); renderAll();
-  showToast(`${selectie.length} facturen verwijderd`, 'warning', () => {
+  undoToast(`${selectie.length} facturen verwijderd`, () => {
     const terug = selectie.filter(f => !data.facturen.some(x=>x.id===f.id));
     terug.forEach(f => { data.facturen.push(f); logHersteld(data, 'factuur', f, 'ongedaan maken (bulk)'); });
     save(); renderAll();
@@ -9776,7 +10159,7 @@ function copyFactuurLink(id) {
   if (navigator.clipboard) {
     navigator.clipboard.writeText(url).then(() => showToast('Factuurlink gekopieerd naar klembord', 'success'));
   } else {
-    prompt('Kopieer deze link:', url);
+    kopieerDialoog('Factuurlink', url);
   }
 }
 
@@ -9828,7 +10211,7 @@ function copyFactuurLink_modal() {
   if (navigator.clipboard) {
     navigator.clipboard.writeText(url).then(() => showToast('Link gekopieerd!', 'success'));
   } else {
-    prompt('Kopieer:', url);
+    kopieerDialoog('Link', url);
   }
 }
 function openFactuurLink_modal() {
@@ -9940,7 +10323,9 @@ function renderBtwKwartaal() {
     + '<div class="btw-kwartaal-grid">'
     + quarters.map(q => {
         const amtColor = q.netto > 0 ? 'var(--blue)' : 'var(--green)';
-        const daysStr  = q.status === 'toekomst'
+        const daysStr  = q.ingediend
+          ? 'deadline'
+          : q.status === 'toekomst'
           ? 'Nog ' + q.daysLeft + ' dagen'
           : q.daysLeft < 0
             ? Math.abs(q.daysLeft) + ' dagen te laat'
@@ -10647,7 +11032,7 @@ function renderJvVerkoop(year){
   if(typeof ddInit==='function') ddInit(el);
 }
 function jvVerkoopXlsx(year){
-  if(typeof XLSX==='undefined'){ alert('Excel-export is niet beschikbaar (geen internetverbinding?).'); return; }
+  if(typeof XLSX==='undefined'){ appMelding('Excel-export is niet beschikbaar (geen internetverbinding?).'); return; }
   const F=jvVerkoopFacturen(year), wb=XLSX.utils.book_new();
   const rows=F.map(f=>({Datum:f.datum,Nummer:f.nr,Klant:jvKlant(f),'Excl. BTW':+(+f.subtotaal||0).toFixed(2),BTW:+(+f.btwBedrag||0).toFixed(2),Totaal:+(+f.totaal||0).toFixed(2),Status:f.status,'Betaald op':f.betaaldDatum||''}));
   XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Facturen');
@@ -10734,7 +11119,7 @@ function renderJvInkoop(year){
   if(typeof ddInit==='function') ddInit(el);
 }
 function jvInkoopXlsx(year){
-  if(typeof XLSX==='undefined'){ alert('Excel-export is niet beschikbaar (geen internetverbinding?).'); return; }
+  if(typeof XLSX==='undefined'){ appMelding('Excel-export is niet beschikbaar (geen internetverbinding?).'); return; }
   const U=jvInkoop(year), wb=XLSX.utils.book_new();
   const rows=U.map(u=>({Datum:u.datum,Leverancier:jvLev(u),Omschrijving:u.omschrijving||'',Categorie:u.categorie||'','Excl. BTW':+(+u.excl||0).toFixed(2),'BTW %':u.btwPct??'',BTW:+(+u.btwBedrag||0).toFixed(2),Voorbelasting:+vbBtw(u).toFixed(2),Totaal:+(+u.totaal||0).toFixed(2),Status:u.status,Referentie:u.ref||'',Bijlage:u.bijlage?'ja':'nee'}));
   XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Inkoopfacturen');
@@ -11503,6 +11888,11 @@ function getUitgavenStatus(jaar) {
 
 // ── Render ────────────────────────────────────────────────────────────
 function renderUitgavenReminderBanner(info) {
+  // Wordt nu als punt in de "Te doen"-lijst getoond i.p.v. als losse banner
+  window._uitReminderInfo = info || null;
+  document.getElementById('uitReminderBanner')?.remove();
+  if (typeof renderTodo === 'function' && !window._todoBezig) renderTodo();
+  return;
   let banner = document.getElementById('uitReminderBanner');
 
   if (!info) {
@@ -11558,6 +11948,7 @@ function renderUitgavenReminderBanner(info) {
 
 // ─── INIT ─────────────────────────────────────────────────────────────
 document.querySelector('#navBrand').textContent = COMPANIES[currentCompany].label;
+pasBedrijfsKleurToe(currentCompany);
 updateCoDropUI();
 
 // Apply saved theme
@@ -11592,7 +11983,7 @@ updateAutoBackupStatus();
 
 // Process recurring invoices on load
 const newRecur = processRecurring();
-if (newRecur > 0) { renderAll(); alert(`↺ ${newRecur} terugkerende factuur${newRecur===1?'':'en'} automatisch aangemaakt.`); }
+if (newRecur > 0) { renderAll(); appMelding(`↺ ${newRecur} terugkerende factuur${newRecur===1?'':'en'} automatisch aangemaakt.`); }
 
 // Check jaareinde herinnering
 checkUitgavenReminder();
@@ -12214,7 +12605,7 @@ async function sbMigreerAlles() {
     showToast('✓ Alle data succesvol naar Supabase geüpload', 'success');
   } catch(e) {
     if (btn) { btn.disabled=false; btn.textContent='↑ Migreer lokale data naar cloud'; }
-    alert('Migratie mislukt: ' + (e.message || e));
+    appMelding('Migratie mislukt: ' + (e.message || e));
   }
 }
 
@@ -12324,7 +12715,16 @@ function _sbStartPoll() {
 }
 
 // ── Mobile menu ────────────────────────────────────────────────────
+function renderMobCoList() {
+  const el = document.getElementById('mobCoList'); if (!el) return;
+  el.innerHTML = Object.entries(COMPANIES).map(([key, c]) => {
+    const actief = key === currentCompany;
+    return `<button class="mob-item${actief?' active':''}" onclick="switchCompany('${key}');closeMobileMenu()" style="display:flex;align-items:center;gap:10px">
+      <span class="mob-company-dot" style="background:${CO_COLORS[key]||'#1558d6'}"></span>${c.label}${actief?'<span style="margin-left:auto">✓</span>':''}</button>`;
+  }).join('');
+}
 function openMobileMenu() {
+  renderMobCoList();
   document.getElementById('mobileMenu').classList.add('open');
   document.body.style.overflow = 'hidden';
 }
