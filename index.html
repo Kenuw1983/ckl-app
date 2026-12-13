@@ -16,32 +16,32 @@
 
 :root{
   --bg:#ffffff;
-  --bg2:#f0f6ff;
-  --bg3:#e3eefd;
-  --bg4:#d4e6fb;
-  --text:#111110;
-  --text2:#46463e;
-  --text3:#86867c;
-  --border:rgba(0,0,0,0.055);
-  --border2:rgba(0,0,0,0.10);
-  --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.03);
-  --shadow-md:0 2px 8px rgba(0,0,0,.06),0 12px 36px rgba(0,0,0,.05);
-  --shadow-lg:0 8px 24px rgba(0,0,0,.09),0 24px 64px rgba(0,0,0,.07);
+  --bg2:#f4f4f2;
+  --bg3:#f7f7f5;
+  --bg4:#ecebe7;
+  --text:#18181b;
+  --text2:#52525b;
+  --text3:#71717a;
+  --border:#e7e5e0;
+  --border2:#d6d3cc;
+  --shadow:0 1px 2px rgba(16,24,40,.04);
+  --shadow-md:0 4px 12px rgba(16,24,40,.06);
+  --shadow-lg:0 8px 24px rgba(16,24,40,.10),0 24px 64px rgba(16,24,40,.08);
   --blue:#1558d6;--blue-l:#ebf0fd;--blue-l2:#dce8fb;--blue-t:#0d3799;--blue-m:#3b72f0;
   --green:#0d8f5e;--green-l:#e1f5ee;--green-t:#065b3d;
   --red:#c44020;--red-l:#fdeee8;--red-t:#792410;
   --amber:#a06500;--amber-l:#fdf2de;--amber-t:#654000;
   --purple:#6c40e8;--purple-l:#f0eaff;--purple-t:#3e1f9a;
-  --acc:#1558d6;--acc-m:#3b72f0;--acc-l:#ebf0fd;--acc-l2:#dce8fb;--acc-t:#0d3799;--acc-rgb:21,88,214;--nav-bg:rgba(240,246,255,.92);
-  --r:9px;--rl:13px;--rxl:18px;
+  --acc:#1558d6;--acc-m:#3b72f0;--acc-l:#ebf0fd;--acc-l2:#dce8fb;--acc-t:#0d3799;--acc-rgb:21,88,214;--nav-bg:rgba(255,255,255,.94);
+  --r:8px;--rl:10px;--rxl:14px;
   --font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
   --tr:.15s cubic-bezier(.4,0,.2,1);
 }
 
 @media(prefers-color-scheme:dark){:root{
-  --bg:#111820;--bg2:#1a2535;--bg3:#1e2c40;--bg4:#243350;
-  --text:#f0f0ea;--text2:#96958f;--text3:#56554e;
-  --border:rgba(255,255,255,0.055);--border2:rgba(255,255,255,0.11);
+  --bg:#1a1a1d;--bg2:#222226;--bg3:#121214;--bg4:#2c2c31;
+  --text:#f2f2f0;--text2:#b4b4ae;--text3:#8e8e87;
+  --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.14);
   --shadow:0 1px 3px rgba(0,0,0,.35),0 4px 16px rgba(0,0,0,.25);
   --shadow-md:0 2px 8px rgba(0,0,0,.4),0 12px 36px rgba(0,0,0,.3);
   --shadow-lg:0 8px 24px rgba(0,0,0,.5),0 24px 64px rgba(0,0,0,.4);
@@ -50,14 +50,14 @@
   --red-l:#36100a;--red-t:#ef9978;
   --amber-l:#281600;--amber-t:#f5b848;
   --purple-l:#1e0f45;--purple-t:#a985ff;
-  --acc-l:#091b47;--acc-l2:#0e2560;--acc-t:#7aabf5;--acc-m:#5588f0;--nav-bg:rgba(17,24,32,.92);
+  --acc-l:#0f2250;--acc-l2:#143070;--acc-t:#8db7f7;--acc-m:#5588f0;--nav-bg:rgba(26,26,29,.94);
 }}
-/* Bedrijfskleur: elk bedrijf een eigen accent + achtergrondtint */
-body[data-co="TB"]{--acc:#0f766e;--acc-m:#14958a;--acc-l:#e0f4f1;--acc-l2:#c8ebe5;--acc-t:#0b4f4a;--acc-rgb:15,118,110;--bg2:#effaf7;--bg3:#e0f3ee;--bg4:#cdeae2;--nav-bg:rgba(239,250,247,.92)}
-body[data-co="SCHADUW"]{--acc:#6c40e8;--acc-m:#8460f0;--acc-l:#f0eaff;--acc-l2:#e2d6ff;--acc-t:#3e1f9a;--acc-rgb:108,64,232;--bg2:#f6f2ff;--bg3:#ece5fd;--bg4:#ded3fb;--nav-bg:rgba(246,242,255,.92)}
+/* Bedrijfskleur: elk bedrijf een eigen accentkleur (achtergrond blijft neutraal) */
+body[data-co="TB"]{--acc:#0f766e;--acc-m:#14958a;--acc-l:#e0f4f1;--acc-l2:#c8ebe5;--acc-t:#0b4f4a;--acc-rgb:15,118,110;}
+body[data-co="SCHADUW"]{--acc:#6c40e8;--acc-m:#8460f0;--acc-l:#f0eaff;--acc-l2:#e2d6ff;--acc-t:#3e1f9a;--acc-rgb:108,64,232;}
 @media(prefers-color-scheme:dark){
-  body[data-co="TB"]{--bg:#0f1a19;--bg2:#152624;--bg3:#1a2e2b;--bg4:#203a36;--acc:#14958a;--acc-m:#2bb3a6;--acc-l:#062b27;--acc-l2:#0a3a35;--acc-t:#6fd6c9;--acc-rgb:20,149,138;--nav-bg:rgba(15,26,25,.92)}
-  body[data-co="SCHADUW"]{--bg:#15131f;--bg2:#1e1a30;--bg3:#241f3b;--bg4:#2c2548;--acc:#7c55f0;--acc-m:#9576f5;--acc-l:#1e0f45;--acc-l2:#2a1760;--acc-t:#b49aff;--acc-rgb:124,85,240;--nav-bg:rgba(21,19,31,.92)}
+  body[data-co="TB"]{--acc:#14958a;--acc-m:#2bb3a6;--acc-l:#062b27;--acc-l2:#0a3a35;--acc-t:#6fd6c9;--acc-rgb:20,149,138}
+  body[data-co="SCHADUW"]{--acc:#7c55f0;--acc-m:#9576f5;--acc-l:#1e0f45;--acc-l2:#2a1760;--acc-t:#b49aff;--acc-rgb:124,85,240}
 }
 body[data-co="TB"] #nav-icon-bg stop:first-child{stop-color:#2bb3a6}body[data-co="TB"] #nav-icon-bg stop:last-child{stop-color:#0b5f58}
 body[data-co="SCHADUW"] #nav-icon-bg stop:first-child{stop-color:#9576f5}body[data-co="SCHADUW"] #nav-icon-bg stop:last-child{stop-color:#4a26b8}
@@ -1038,12 +1038,196 @@ mark.zk-m{background:none;color:var(--acc);font-weight:800}
 .ib-disc{font-size:11.5px;color:var(--text3);margin-top:20px;padding-top:12px;border-top:1px solid var(--border);line-height:1.55}
 
 .btwr-in{width:110px;text-align:right;padding:5px 8px;border:1px solid var(--border2);border-radius:var(--r);background:var(--bg2);color:var(--text);font:inherit;font-size:12.5px}
+
+/* ═══ ONTWERP A — rustig & zakelijk ═══════════════════════════════════ */
+#sidebar{display:none}
+@media(min-width:601px){
+  body{padding-left:236px}
+  body > nav{display:none!important}
+  #sidebar{display:flex;flex-direction:column;gap:14px;position:fixed;left:0;top:0;bottom:0;width:236px;background:var(--bg);border-right:1px solid var(--border);padding:18px 12px 12px;z-index:300;overflow-y:auto;box-shadow:inset 0 3px 0 var(--acc)}
+  .page{padding-top:28px}
+}
+.sb-brand{display:flex;align-items:center;gap:10px;padding:0 6px;font-weight:700;font-size:15px;letter-spacing:-.2px;color:var(--text)}
+.sb-logo{width:30px;height:30px;border-radius:8px;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Noto Serif SC',serif;font-weight:700;font-size:17px;flex-shrink:0}
+.sb-co{position:relative}
+.sb-co-btn{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);font:inherit;font-size:13px;font-weight:600;color:var(--text);cursor:pointer}
+.sb-co-btn:hover{background:var(--bg2)}
+.sb-co-btn svg{color:var(--text3)}
+.sb-co-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.sb-co-menu{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--bg);border:1px solid var(--border2);border-radius:10px;box-shadow:var(--shadow-md);padding:4px;z-index:10}
+.sb-co-opt{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border:none;background:none;border-radius:6px;font:inherit;font-size:13px;color:var(--text);cursor:pointer;text-align:left}
+.sb-co-opt:hover,.sb-co-opt.on{background:var(--bg2)}
+.sb-zoek{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border:none;border-radius:8px;background:var(--bg2);font:inherit;font-size:13px;color:var(--text3);cursor:pointer}
+.sb-zoek:hover{color:var(--text2)}
+.sb-nav{display:flex;flex-direction:column;gap:2px}
+.sb-item{display:flex;align-items:center;gap:10px;width:100%;padding:7px 10px;border:none;background:none;border-radius:8px;font:inherit;font-size:13.5px;font-weight:500;color:var(--text2);cursor:pointer;text-align:left}
+.sb-item svg{flex-shrink:0}
+.sb-item:hover{background:var(--bg2);color:var(--text)}
+.sb-item.active{background:var(--acc-l);color:var(--acc-t);font-weight:600}
+.sb-item:focus-visible,.sb-co-btn:focus-visible,.sb-zoek:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.sb-badge{margin-left:auto;font-size:11.5px;color:var(--text3);font-weight:500}
+.sb-label{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;padding:12px 10px 4px}
+.sb-onder{margin-top:auto;display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--border);padding-top:12px}
+.sb-user{display:flex;align-items:center;gap:10px;padding:8px 10px;min-width:0}
+.sb-avatar{width:26px;height:26px;border-radius:50%;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--text2);flex-shrink:0}
+.sb-user-naam{font-size:12.5px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(min-width:601px) and (max-width:899px){
+  body{padding-left:68px}
+  #sidebar{width:68px;padding:14px 10px 10px;align-items:center}
+  #sidebar .sb-brand > span:not(.sb-logo),#sidebar .sb-item > span,#sidebar .sb-label,#sbCoLabel,#sidebar .sb-co-btn > svg,#sidebar .sb-zoek > span,#sidebar .sb-zoek > kbd,#sidebar .sb-user-naam{display:none}
+  #sidebar .sb-brand{padding:0}
+  #sidebar .sb-item,#sidebar .sb-co-btn,#sidebar .sb-zoek{justify-content:center;width:46px;padding:10px 0}
+  #sidebar .sb-co-menu{width:210px;right:auto}
+  #sidebar .sb-user{padding:8px 0;justify-content:center}
+  #sidebar .sb-onder{width:100%;align-items:center}
+}
+
+/* Dashboard */
+.dash-kop{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-bottom:18px}
+.dash-datum{font-size:13px;color:var(--text3)}
+.dash-titel{font-size:26px;font-weight:700;letter-spacing:-.5px;color:var(--text);margin-top:2px}
+.kpi-a-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:16px}
+.kpi-a{background:var(--bg);border:1px solid var(--border);border-radius:var(--rl);padding:15px 17px;min-width:0}
+.kpi-a.klik{cursor:pointer;transition:border-color var(--tr)}
+.kpi-a.klik:hover{border-color:var(--border2)}
+.kpi-a.klik:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.kpi-a-lbl{font-size:12.5px;font-weight:500;color:var(--text2)}
+.kpi-a-val{font-size:24px;font-weight:700;letter-spacing:-.5px;color:var(--text);margin-top:3px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi-a-sub{font-size:12.5px;color:var(--text3);margin-top:2px}
+.kpi-a-sub.groen{color:var(--green-t)}.kpi-a-sub.rood{color:var(--red-t)}
+.dash-rij{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:16px;align-items:stretch}
+.dash-kaart{background:var(--bg);border:1px solid var(--border);border-radius:var(--rl);padding:18px 20px;min-width:0}
+.dash-grafiek{flex:2 1 460px;display:flex;flex-direction:column}
+.dash-todo{flex:1 1 300px;min-width:0;display:flex;flex-direction:column}
+.dk-kop{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.dk-kop h2{font-size:15px;font-weight:600;color:var(--text);flex:1;margin:0}
+.dk-kop h2 span{color:var(--text3);font-weight:400}
+.dk-kop select{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:4px 8px;font:inherit;font-size:12.5px;color:var(--text)}
+.dk-link{font-size:13px;font-weight:600;color:var(--acc);text-decoration:none}
+.dk-link:hover{text-decoration:underline}
+.dg-leg{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2)}
+.dg-leg i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.dg-vj{background:#d4d4d8}
+.dg-dj{background:var(--acc)}
+.dg-tot{font-size:12.5px;color:var(--text3);margin-top:4px}
+.dg-tot strong{color:var(--text);font-weight:600}
+.dg-bars{flex:1;min-height:200px;max-height:340px;display:flex;align-items:flex-end;gap:8px;margin-top:14px;border-bottom:1px solid var(--border)}
+.dg-maand{flex:1;height:100%;display:flex;align-items:flex-end;justify-content:center;gap:3px}
+.dg-b{width:40%;border-radius:3px 3px 0 0}
+.dg-labels{display:flex;gap:8px;margin-top:6px}
+.dg-labels div{flex:1;text-align:center;font-size:11.5px;color:var(--text3)}
+.dash-recent{padding:0;overflow:hidden;margin-bottom:24px}
+.dk-kop-rand{padding:15px 20px;border-bottom:1px solid var(--border)}
+.dash-recent .tbl-wrap{border:none;border-radius:0;box-shadow:none;margin:0}
+table.recent-tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+table.recent-tbl th{text-align:left;padding:10px 12px;font-size:12px;font-weight:500;color:var(--text3);text-transform:none;letter-spacing:0;border-bottom:1px solid var(--border);background:none}
+table.recent-tbl td{padding:11px 12px;border-bottom:1px solid var(--border);color:var(--text);background:none}
+table.recent-tbl th:first-child,table.recent-tbl td:first-child{padding-left:20px}
+table.recent-tbl th:last-child,table.recent-tbl td:last-child{padding-right:20px}
+table.recent-tbl tbody tr:last-child td{border-bottom:none}
+table.recent-tbl tbody tr{cursor:pointer}
+table.recent-tbl tbody tr:hover td{background:var(--bg2)}
+table.recent-tbl tbody tr:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.recent-tbl .r-nr{font-weight:600}
+.recent-tbl .r-dat,.recent-tbl .r-verv{color:var(--text2)}
+.recent-tbl .r-verv.rood{color:var(--red-t)}
+.recent-tbl .r-bedr{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.recent-leeg{text-align:center;color:var(--text3);padding:24px!important}
+.chip{display:inline-block;font-size:12px;font-weight:600;border-radius:10px;padding:2px 9px;white-space:nowrap}
+.chip.blauw{color:var(--blue-t);background:var(--blue-l)}
+.chip.groen{color:var(--green-t);background:var(--green-l)}
+.chip.rood{color:var(--red-t);background:var(--red-l)}
+.chip.grijs{color:var(--text2);background:var(--bg2)}
+.chip.paars{color:var(--purple-t);background:var(--purple-l)}
+/* Te doen in ontwerp A: stip, titel, links */
+#todoWrap.dash-todo{margin-bottom:0}
+.dash-todo .todo-card{flex:1;border-radius:var(--rl);box-shadow:none;border:1px solid var(--border)}
+.dash-todo .todo-leeg{border-radius:var(--rl)}
+.todo-kop{padding:16px 18px 6px}
+.todo-kop-t{font-size:15px;font-weight:600}
+.todo-aantal{background:var(--bg2);color:var(--text2)}
+.todo-item{flex-wrap:wrap;align-items:flex-start;gap:4px 10px;padding:10px 18px}
+.todo-item::before{display:none}
+.todo-ico{width:8px!important;height:8px!important;border-radius:50%!important;font-size:0!important;margin-top:7px;background:var(--acc)!important;flex-shrink:0}
+.todo-item.p1 .todo-ico{background:var(--red)!important}
+.todo-item.p2 .todo-ico{background:var(--amber)!important}
+.todo-tekst{flex:1 1 calc(100% - 20px)}
+.todo-titel{font-size:13.5px;font-weight:600}
+.todo-item.p1 .todo-titel{color:var(--text)}
+.todo-knoppen{width:100%;justify-content:flex-start!important;padding-left:18px!important;gap:14px}
+.todo-knoppen .act-btn,.todo-knoppen .act-btn.todo-hoofd{background:none!important;border:none!important;color:var(--acc)!important;padding:2px 0!important;font-weight:600;font-size:12.5px;min-height:0}
+.todo-knoppen .act-btn:hover{text-decoration:underline}
+.todo-knoppen .act-btn:not(.todo-hoofd){color:var(--text2)!important}
+#mobileBottomNav{background:var(--nav-bg)!important}
+.mob-nav-plus .mob-plus{width:46px;height:46px;border-radius:14px;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(var(--acc-rgb),.35)}
+.mob-icon svg{display:block}
+@media(prefers-color-scheme:dark){ .dg-vj{background:#4b4b52} }
+@media(max-width:1100px){ #page-instellingen table{display:block;overflow-x:auto;max-width:100%} }
+
+@media(max-width:600px){
+  #mobileNewBtn,#mobileMenuBtn,#fabPlus{display:none!important}
+  #mobileZoekBtn{margin-right:0}
+  .nav-brand{cursor:pointer}
+  #navBrand::after{content:' ▾';font-size:12px;color:var(--text3)}
+  .mob-nav-item{font-size:11px!important}
+  .dash-kop .btn{display:none}
+  .dash-titel{font-size:22px}
+  .kpi-a-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .kpi-a{padding:11px 12px}
+  .kpi-a-val{font-size:19px}
+  .kpi-a-sub{font-size:11.5px}
+  .dash-kaart{padding:14px}
+  .dg-bars{min-height:140px;max-height:160px;gap:4px}
+  .dg-labels{gap:4px}.dg-labels div{font-size:10px}
+  .dk-kop-rand{padding:12px 14px}
+  table.recent-tbl thead{display:none}
+  table.recent-tbl tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 14px;border-bottom:1px solid var(--border)}
+  table.recent-tbl tbody tr:last-child{border-bottom:none}
+  table.recent-tbl td{border:none!important;padding:0!important}
+  .recent-tbl .r-klant{grid-column:1;grid-row:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .recent-tbl .r-bedr{grid-column:2;grid-row:1}
+  .recent-tbl .r-nr{grid-column:1;grid-row:2;font-size:12px;font-weight:400;color:var(--text3)}
+  .recent-tbl .r-st{grid-column:2;grid-row:2;text-align:right}
+  .recent-tbl .r-dat,.recent-tbl .r-verv{display:none}
+  .todo-kop{padding:12px 14px 4px}.todo-item{padding:10px 14px}
+}
 </style>
 </head>
 <body>
 
+<!-- ZIJBALK (computer en tablet: vanaf 900px volledig, daaronder als smalle iconenbalk) -->
+<aside id="sidebar" aria-label="Menu">
+  <div class="sb-brand"><span class="sb-logo" aria-hidden="true">張</span><span>CKL</span></div>
+  <div class="sb-co">
+    <button type="button" class="sb-co-btn" id="sbCoBtn" title="Bedrijf wisselen" onclick="sbCoToggle(event)" aria-haspopup="true" aria-expanded="false"><span class="sb-co-dot" id="sbCoDot"></span><span id="sbCoLabel" style="flex:1;text-align:left">CKL</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"/></svg></button>
+    <div class="sb-co-menu" id="sbCoMenu" hidden></div>
+  </div>
+  <button type="button" class="sb-zoek" onclick="openZoeken()" title="Zoeken (Ctrl K)"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span style="flex:1;text-align:left">Zoeken</span><kbd class="zoek-kbd">Ctrl K</kbd></button>
+  <div class="sb-nav" role="navigation" aria-label="Hoofdmenu">
+    <button type="button" class="sb-item" data-sbpage="dashboard" onclick="showPage('dashboard',null)" title="Dashboard"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V21H3z"/></svg><span>Dashboard</span></button>
+    <button type="button" class="sb-item" data-sbpage="facturen" onclick="showPage('facturen',null)" title="Facturen"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h7M9 17h7"/></svg><span>Facturen</span><span class="sb-badge" id="sbBadgeFact"></span></button>
+    <button type="button" class="sb-item" data-sbpage="uitgaven" onclick="showPage('uitgaven',null)" title="Uitgaven"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>Uitgaven</span></button>
+    <button type="button" class="sb-item" data-sbpage="contacten" onclick="showPage('contacten',null)" title="Contacten"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5.5"/></svg><span>Contacten</span></button>
+    <button type="button" class="sb-item" data-sbpage="belasting" onclick="openBelasting()" title="Belasting"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M4 10h16M12 3l9 7H3zM6 10v11M10 10v11M14 10v11M18 10v11"/></svg><span>Belasting</span></button>
+    <button type="button" class="sb-item" data-sbpage="rapportages" onclick="showPage('rapportages',null)" title="Rapportages"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Rapportages</span></button>
+    <button type="button" class="sb-item" data-sbpage="jaarverslag" onclick="showPage('jaarverslag',null)" title="Jaarverslag"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg><span>Jaarverslag</span></button>
+    <div class="sb-label" id="sbMeerLabel">Meer</div>
+    <button type="button" class="sb-item" data-sbpage="offertes" data-onderdeel="offertes" onclick="showPage('offertes',null)" title="Offertes"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg><span>Offertes</span></button>
+    <button type="button" class="sb-item" data-sbpage="uren" data-onderdeel="uren" onclick="showPage('uren',null)" title="Uren"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Uren</span></button>
+    <button type="button" class="sb-item" data-sbpage="projecten" data-onderdeel="projecten" onclick="showPage('projecten',null)" title="Projecten"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h6l2 2h10v11H3z"/></svg><span>Projecten</span></button>
+    <button type="button" class="sb-item" data-sbpage="ritten" data-onderdeel="ritten" onclick="showPage('ritten',null)" title="Kilometers"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M6 17l1.5-6h9L18 17M7 17v2M17 17v2"/><circle cx="8" cy="14" r=".5"/><circle cx="16" cy="14" r=".5"/></svg><span>Kilometers</span></button>
+    <button type="button" class="sb-item" data-sbpage="activa" data-onderdeel="activa" onclick="showPage('activa',null)" title="Bedrijfsmiddelen"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg><span>Bedrijfsmiddelen</span></button>
+    <button type="button" class="sb-item" data-sbpage="bankaansluiting" data-onderdeel="bankaansluiting" onclick="showPage('bankaansluiting',null)" title="Bankaansluiting"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 10v8M9 10v8M15 10v8M19 10v8M2 10h20L12 3z"/></svg><span>Bankaansluiting</span></button>
+  </div>
+  <div class="sb-onder">
+    <button type="button" class="sb-item" onclick="showImportModal()" title="Importeren"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M4 15v5h16v-5"/></svg><span>Importeren</span></button>
+    <button type="button" class="sb-item" data-sbpage="instellingen" onclick="showPage('instellingen',null)" title="Instellingen"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.8 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.8-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.8 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.8H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Instellingen</span></button>
+    <div class="sb-user"><span class="sb-avatar" id="sbAvatar">?</span><span id="sbUser" class="sb-user-naam">Niet ingelogd</span></div>
+  </div>
+</aside>
+
 <nav>
-  <div class="nav-brand">
+  <div class="nav-brand" onclick="if(window.innerWidth<=600)openMobileMenu()">
     <div class="nav-brand-dot" aria-hidden="true">
       <svg viewBox="0 0 88 88" xmlns="http://www.w3.org/2000/svg" width="32" height="32">
         <defs>
@@ -1186,67 +1370,55 @@ mark.zk-m{background:none;color:var(--acc);font-weight:800}
 <!-- MOBILE BOTTOM NAV -->
 <div id="mobileBottomNav">
   <button class="mob-nav-item active" id="mobNav-dashboard" onclick="mobGo('dashboard')">
-    <span class="mob-icon">🏠</span>Dashboard
+    <span class="mob-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V21H3z"/></svg></span>Overzicht
   </button>
   <button class="mob-nav-item" id="mobNav-facturen" onclick="mobGo('facturen')">
-    <span class="mob-icon">🧾</span>Facturen
+    <span class="mob-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h7M9 17h7"/></svg></span>Facturen
+  </button>
+  <button class="mob-nav-item mob-nav-plus" onclick="fabOpen()" aria-label="Snel toevoegen">
+    <span class="mob-plus"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>
   </button>
   <button class="mob-nav-item" id="mobNav-uitgaven" onclick="mobGo('uitgaven')">
-    <span class="mob-icon">📤</span>Uitgaven
-  </button>
-  <button class="mob-nav-item" id="mobNav-contacten" onclick="mobGo('contacten')">
-    <span class="mob-icon">👥</span>Contacten
+    <span class="mob-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span>Uitgaven
   </button>
   <button class="mob-nav-item" id="mobNav-menu" onclick="openMobileMenu()">
-    <span class="mob-icon">☰</span>Meer
+    <span class="mob-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>Meer
   </button>
 </div>
 
 <!-- DASHBOARD -->
 <div class="page active" id="page-dashboard">
-  <div id="todoWrap"></div>
-  <div class="kpi-grid" id="kpiGrid"></div>
-  <div id="btwKwartaalWrap"></div>
-  <div class="section-title">Omzet per maand</div>
-  <div class="card" style="padding:0;overflow:hidden">
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:10px">
-      <div>
-        <div style="font-size:14px;font-weight:700;color:var(--text)">Maandoverzicht omzet</div>
-        <div style="font-size:12px;color:var(--text3);margin-top:2px">Excl. BTW, BTW en incl. BTW per maand</div>
-      </div>
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-        <select id="chartYearSelect" onchange="renderChart()" style="background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);padding:6px 10px;font-size:12px;font-weight:600;color:var(--text);outline:none;font-family:var(--font)"></select>
-        <div style="display:flex;gap:4px;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);padding:3px">
-          <button id="chartModeGrouped" onclick="setChartMode('grouped',this)" style="padding:4px 10px;font-size:12px;font-weight:600;border:none;border-radius:5px;cursor:pointer;background:var(--bg);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.1);font-family:var(--font)">Naast elkaar</button>
-          <button id="chartModeStacked" onclick="setChartMode('stacked',this)" style="padding:4px 10px;font-size:12px;font-weight:600;border:none;border-radius:5px;cursor:pointer;background:transparent;color:var(--text3);font-family:var(--font)">Gestapeld</button>
-          <button id="chartModeLine"   onclick="setChartMode('line',this)"    style="padding:4px 10px;font-size:12px;font-weight:600;border:none;border-radius:5px;cursor:pointer;background:transparent;color:var(--text3);font-family:var(--font)">Lijn</button>
-        </div>
-      </div>
+  <div class="dash-kop">
+    <div style="flex:1 1 240px;min-width:0">
+      <div class="dash-datum" id="dashDatum"></div>
+      <h1 class="dash-titel">Dashboard</h1>
     </div>
-    <div style="padding:20px 20px 8px">
-      <div style="position:relative;height:220px"><canvas id="revenueChart" role="img" aria-label="Omzet staafdiagram per maand excl BTW incl BTW"></canvas></div>
-    </div>
-    <div style="display:flex;gap:20px;padding:10px 20px 18px;flex-wrap:wrap">
-      <div style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text2)">
-        <span style="width:12px;height:12px;border-radius:3px;background:#1558d6;display:inline-block;flex-shrink:0"></span>Excl. BTW
-      </div>
-      <div style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text2)">
-        <span style="width:12px;height:12px;border-radius:3px;background:#0f9060;display:inline-block;flex-shrink:0"></span>BTW
-      </div>
-      <div style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text2)">
-        <span style="width:12px;height:12px;border-radius:3px;background:#7c4dff;display:inline-block;flex-shrink:0"></span>Incl. BTW
-      </div>
-      <div style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text2)">
-        <span style="width:12px;height:12px;border-radius:3px;background:#a86800;display:inline-block;flex-shrink:0;opacity:.7"></span>Openstaand
-      </div>
-      <div style="margin-left:auto;font-size:12px;color:var(--text3)">Betaald + openstaand · excl. BTW tenzij anders</div>
-    </div>
+    <button type="button" class="btn secondary" onclick="newUitgave()">Nieuwe uitgave</button>
+    <button type="button" class="btn primary" onclick="newFactuur()">+ Nieuwe factuur</button>
   </div>
-  <div class="section-title">Recente facturen</div>
-  <div class="card"><div class="tbl-wrap"><table class="fact-tbl fact-kort">
-    <thead data-dd="dash-recent" data-dd-limit="8"><tr><th data-dd-type="text">Nr.</th><th data-dd-type="list">Klant</th><th data-dd-type="date">Datum</th><th data-dd-type="num" style="text-align:right">Bedrag</th><th data-dd-type="num" style="text-align:right">BTW</th><th data-dd-type="num" style="text-align:right">Totaal</th><th data-dd-type="list">Status</th><th></th></tr></thead>
-    <tbody id="dashTbl"></tbody>
-  </table></div></div>
+  <div class="kpi-a-grid" id="kpiGrid"></div>
+  <div class="dash-rij">
+    <section class="dash-kaart dash-grafiek" aria-labelledby="dashGrafiekTitel">
+      <div class="dk-kop">
+        <h2 id="dashGrafiekTitel">Omzet per maand <span>excl. btw</span></h2>
+        <span class="dg-leg"><i class="dg-vj"></i><span id="dgLegVJ">2025</span></span>
+        <span class="dg-leg"><i class="dg-dj"></i><span id="dgLegDJ">2026</span></span>
+        <select id="dashJaarSelect" aria-label="Jaar" onchange="window._dashJaar=+this.value;renderDashGrafiek()"></select>
+      </div>
+      <div class="dg-tot" id="dgTot"></div>
+      <div class="dg-bars" id="dgBars"></div>
+      <div class="dg-labels" id="dgLabels"></div>
+    </section>
+    <div class="dash-todo" id="todoWrap"></div>
+  </div>
+  <section class="dash-kaart dash-recent" aria-labelledby="dashRecentTitel">
+    <div class="dk-kop dk-kop-rand"><h2 id="dashRecentTitel">Recente facturen</h2><a href="#" onclick="showPage('facturen',null);return false" class="dk-link">Alle facturen</a></div>
+    <div class="tbl-wrap"><table class="recent-tbl">
+      <thead><tr><th>Nummer</th><th>Klant</th><th>Datum</th><th>Vervalt</th><th style="text-align:right">Bedrag</th><th>Status</th></tr></thead>
+      <tbody id="dashRecent"></tbody>
+    </table></div>
+  </section>
+  <div id="btwKwartaalWrap"></div>
   <div class="section-title">Nog te betalen facturen</div>
   <div class="card"><div class="tbl-wrap"><table>
     <thead data-dd="dash-open"><tr><th data-dd-type="text">Nr.</th><th data-dd-type="list">Klant</th><th data-dd-type="date">Datum</th><th data-dd-type="date">Vervaldatum</th><th data-dd-type="num">Totaal</th><th data-dd-type="list">Status</th><th></th></tr></thead>
@@ -2414,7 +2586,7 @@ create policy "Eigen data" on public.app_data
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 // ── Diagnose: versielabel + zichtbare JS-fouten ──
-window.CKL_VERSIE='13-12d online · licht/donker-knop werkt';
+window.CKL_VERSIE='13-12e online · ontwerp A (zijbalk, rustig, nieuw dashboard)';
 window._cklFouten=[];
 window.addEventListener('error',e=>{window._cklFouten.push((e.message||'')+' @'+(e.lineno||'?'));cklDiagToon();});
 window.addEventListener('unhandledrejection',e=>{window._cklFouten.push('Promise: '+((e.reason&&e.reason.message)||e.reason));cklDiagToon();});
@@ -3479,6 +3651,7 @@ const CO_COLORS_L = { CKL:'rgba(21,88,214,.12)', SCHADUW:'rgba(108,64,232,.12)',
 function pasBedrijfsKleurToe(co){
   try {
     document.body.dataset.co = co;
+    if (typeof sbBijwerken === 'function') sbBijwerken();
     const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', CO_COLORS[co] || '#1558d6');
   } catch(e) {}
 }
@@ -3538,7 +3711,7 @@ let revenueChart = null;
 function save() {
   localStorage.setItem(COMPANIES[currentCompany].storageKey, JSON.stringify(data));
   clearTimeout(window._todoT);
-  window._todoT = setTimeout(() => { try { if (document.getElementById('page-dashboard')?.classList.contains('active')) renderTodo(); } catch(e) {} }, 60);
+  window._todoT = setTimeout(() => { try { if (document.getElementById('page-dashboard')?.classList.contains('active')) renderTodo(); sbBijwerken(); } catch(e) {} }, 60);
   try { localStorage.setItem('factura_lokaal_ts_'+currentCompany, new Date().toISOString()); } catch(e){}
   // Achtergrond-sync naar Supabase (niet-blokkerend)
   if (typeof _sbUser !== 'undefined' && _sbUser) {
@@ -3657,6 +3830,11 @@ function showPage(name, btn) {
 // ─── DASHBOARD ────────────────────────────────────────────────────────
 function renderDashboard() {
   window._todoBezig = true; try { checkUitgavenReminder(); } finally { window._todoBezig = false; }
+  try {
+    const d = new Date(), dag = ['Zondag','Maandag','Dinsdag','Woensdag','Donderdag','Vrijdag','Zaterdag'][d.getDay()];
+    const mnd = ['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'][d.getMonth()];
+    const el = document.getElementById('dashDatum'); if (el) el.textContent = dag + ' ' + d.getDate() + ' ' + mnd + ' ' + d.getFullYear() + ' · ' + COMPANIES[currentCompany].label;
+  } catch(e) {}
   const facts = data.facturen;
   const now = new Date();
   const thisMonth = facts.filter(f => new Date(f.datum).getMonth() === now.getMonth() && new Date(f.datum).getFullYear() === now.getFullYear());
@@ -3692,24 +3870,27 @@ function renderDashboard() {
   const ibSchatting = Math.max(0, ibBruto - Math.min(ibBruto, ibK.ak + ibK.ahk));
   const ibMaand = ibSchatting / 12;
 
-  document.getElementById('kpiGrid').innerHTML = `
-    <div class="kpi blue"><div class="klbl">Totale omzet (betaald)</div><div class="kval">€${fmt(totalExcl)}</div><div class="ksub">excl. BTW</div></div>
-    <div class="kpi green" style="cursor:pointer" onclick="showPage('btwrubriek',null)" title="Naar BTW-aangifte invullen"><div class="klbl">BTW af te dragen</div><div class="kval">€${fmt(btwNogAf)}</div><div class="ksub">${now.getFullYear()} · niet-ingediende kwartalen · ${_BJd.stelsel}stelsel</div></div>
-    <div class="kpi amber"><div class="klbl">Openstaand</div><div class="kval">€${fmt(openstaand)}</div><div class="ksub">${openCount} factu${openCount===1?'ur':'ren'} · incl. BTW</div></div>
-    <div class="kpi red"><div class="klbl">Deze maand</div><div class="kval">€${fmt(monthRev)}</div><div class="ksub">omzet excl. BTW</div></div>
-    <div class="kpi" style="cursor:pointer;border-left:3px solid var(--blue)" onclick="showPage('belasting',null)" title="Klik voor volledige berekening">
-      <div class="klbl">🏛 IB schatting ${ibJaar}</div>
-      <div class="kval" style="color:var(--blue)">€${fmt(ibSchatting)}</div>
-      <div class="ksub">≈ €${fmt(ibMaand)}/mnd reserveren</div>
-    </div>
-  `;
+  // ── Kerncijfers (ontwerp A) ──
+  const _dk = dashKerncijfers(now);
+  const _BTWq = _BJd.per[_curQ-1] || { netto:0, ingediend:false };
+  const _dl = new Date(now.getFullYear(), _curQ*3+1, 0), _vandaag = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const _dagenDl = Math.round((_dl - _vandaag)/86400000);
+  const _mnd = ['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
+  const kpi = (lbl, val, sub, subKleur, klik, titel) => `<div class="kpi-a${klik?' klik':''}"${klik?` role="button" tabindex="0" onclick="${klik}" onkeydown="if(event.key==='Enter')${klik.replace(/"/g,'&quot;')}"`:''}${titel?` title="${titel}"`:''}>
+      <div class="kpi-a-lbl">${lbl}</div><div class="kpi-a-val">${val}</div><div class="kpi-a-sub${subKleur?' '+subKleur:''}">${sub}</div></div>`;
+  document.getElementById('kpiGrid').innerHTML =
+    kpi('Gefactureerd ' + _dk.jaar, '€' + fmt0(_dk.gefact),
+        _dk.delta === null ? 'excl. btw' : (_dk.delta >= 0 ? '+' : '') + _dk.delta.toFixed(1).replace('.', ',') + '% t.o.v. zelfde periode ' + (_dk.jaar-1),
+        _dk.delta === null ? '' : (_dk.delta >= 0 ? 'groen' : 'rood'), "showPage('facturen',null)", 'Alle facturen van dit jaar, excl. btw (geen concepten)')
+  + kpi('Ontvangen', '€' + fmt0(_dk.ontvangen), _dk.ontvangenN + ' factu' + (_dk.ontvangenN === 1 ? 'ur' : 'ren') + ' betaald in ' + _dk.jaar, '', "showPage('facturen',null)", 'Betaalde facturen dit jaar, excl. btw')
+  + kpi('Openstaand', '€' + fmt0(openstaand), openCount + ' factu' + (openCount === 1 ? 'ur' : 'ren') + (_dk.teLaat ? ' · ' + _dk.teLaat + ' te laat' : ' · incl. btw'), _dk.teLaat ? 'rood' : '', "todoFacturenMetStatus('sent')")
+  + kpi('BTW Q' + _curQ + ' ' + now.getFullYear(), '€' + fmt0(_BTWq.netto), _BTWq.ingediend ? 'Ingediend ✓' : 'Uiterlijk ' + _dl.getDate() + ' ' + _mnd[_dl.getMonth()] + ' · nog ' + _dagenDl + ' dagen', _BTWq.ingediend ? 'groen' : '', "btwrJaar=" + now.getFullYear() + ";btwrQ=" + _curQ + ";openBelasting('btwrubriek')")
+  + kpi('IB-schatting ' + ibJaar, '€' + fmt0(ibSchatting), '≈ €' + fmt0(ibMaand) + ' per maand reserveren', '', "openBelasting('belasting')", 'Klik voor de volledige berekening');
+  renderDashGrafiek();
 
   renderTodo();
 
-  const recent = [...facts].sort((a,b)=>new Date(b.datum)-new Date(a.datum));
-  document.getElementById('dashTbl').innerHTML = recent.length
-    ? recent.map(f => factRow(f, true)).join('')
-    : '<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:24px">Nog geen facturen. Klik op "+ Nieuwe factuur" om te beginnen.</td></tr>';
+  renderDashRecent();
 
   // Open / nog te betalen facturen
   const open = facts
@@ -3726,7 +3907,7 @@ function renderDashboard() {
   document.getElementById('openTbl').innerHTML = open.length
     ? open.map(f => {
         const today = new Date(); today.setHours(0,0,0,0);
-        const verval = f.verval ? new Date(f.verval) : null;
+        const verval = f.verval ? _dashDatum(f.verval) : null;
         const daysLeft = verval ? Math.ceil((verval - today) / 86400000) : null;
         let dueBadge = '';
         if (daysLeft !== null) {
@@ -3738,8 +3919,8 @@ function renderDashboard() {
         return `<tr>
           <td style="font-weight:700">${f.nr}</td>
           <td>${f.klantBedrijf||f.klantContact||'—'}${f.internNotitie?`<div class="intern-notitie" title="${f.internNotitie}">📌 ${f.internNotitie.substring(0,40)}${f.internNotitie.length>40?'...':''}</div>`:''}</td>
-          <td>${f.datum}</td>
-          <td>${f.verval||'—'} ${dueBadge}</td>
+          <td>${fmtDatumNL(f.datum)}</td>
+          <td>${f.verval?fmtDatumNL(f.verval):'—'} ${dueBadge}</td>
           <td style="font-weight:700;color:${f.status==='overdue'?'var(--red)':'var(--text)'}">€${fmt(f.totaal)}</td>
           <td><span class="badge ${f.status}">${statusLabel[f.status]||f.status}</span></td>
           <td><div class="tbl-actions">
@@ -9731,6 +9912,7 @@ var ONDERDELEN = [
 function onderdeelAan(k){ const L = ((data||{}).settings||{}).uitOnderdelen; return !(Array.isArray(L) && L.includes(k)); }
 function pasOnderdelenToe(){
   document.querySelectorAll('[data-onderdeel]').forEach(el => { el.hidden = !onderdeelAan(el.dataset.onderdeel); });
+  if (typeof sbBijwerken === 'function') sbBijwerken();
 }
 function zetOnderdeel(k, aan){
   const S = data.settings = data.settings || {};
@@ -9767,6 +9949,7 @@ function belTabsBalk(name){
 }
 // Wordt aan het eind van showPage aangeroepen
 function naShowPage(name){
+  try { sbActief(name); sbBijwerken(); } catch(e) {}
   if ((BEL_TABS||[]).some(t => t[0] === name)) { belTabsBalk(name); document.getElementById('navBtn-belastingHub')?.classList.add('active'); }
   if (name === 'instellingen') renderOnderdelenInstelling();
   if (name === 'nieuw') { nfLiveInit(); nfKopieerHint(); }
@@ -10057,6 +10240,99 @@ function fabOpen(){
   document.body.appendChild(ov);
 }
 
+
+// ─── DASHBOARD (ontwerp A): kerncijfers, grafiek, recente facturen ─────
+function fmt0(n){ return Math.round(+n || 0).toLocaleString('nl-NL'); }
+function _dashDatum(s){ const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s||'')); return m ? new Date(+m[1], +m[2]-1, +m[3]) : null; }
+function _dashEcht(){ return (data.facturen || []).filter(f => !f.isOfferte && f.status !== 'draft'); }
+function dashKerncijfers(now){
+  const jaar = now.getFullYear();
+  const md = String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0');
+  const echt = _dashEcht();
+  const inJaar = (f, j) => String(f.datum).startsWith(j + '-');
+  const gefact = echt.filter(f => inJaar(f, jaar)).reduce((s, f) => s + (+f.subtotaal || 0), 0);
+  const vj = echt.filter(f => inJaar(f, jaar-1) && String(f.datum).slice(5, 10) <= md).reduce((s, f) => s + (+f.subtotaal || 0), 0);
+  const betaald = echt.filter(f => f.status === 'paid' && inJaar(f, jaar));
+  const vandaag = new Date(jaar, now.getMonth(), now.getDate());
+  const teLaat = echt.filter(f => (f.status === 'sent' || f.status === 'overdue') && _dashDatum(f.verval) && _dashDatum(f.verval) < vandaag).length;
+  return { jaar, gefact, delta: vj > 0 ? (gefact / vj - 1) * 100 : null, ontvangen: betaald.reduce((s, f) => s + (+f.subtotaal || 0), 0), ontvangenN: betaald.length, teLaat };
+}
+function renderDashGrafiek(){
+  const bars = document.getElementById('dgBars'); if (!bars) return;
+  const echt = _dashEcht();
+  const jaren = [...new Set(echt.map(f => +String(f.datum).slice(0, 4)).filter(Boolean))].sort((a, b) => b - a);
+  const huidig = new Date().getFullYear();
+  if (!jaren.includes(huidig)) jaren.unshift(huidig);
+  let j = window._dashJaar && jaren.includes(window._dashJaar) ? window._dashJaar : huidig;
+  const sel = document.getElementById('dashJaarSelect');
+  if (sel) { sel.innerHTML = jaren.map(y => '<option value="' + y + '"' + (y === j ? ' selected' : '') + '>' + y + '</option>').join(''); }
+  const perMaand = y => { const m = Array(12).fill(0); echt.forEach(f => { if (String(f.datum).startsWith(y + '-')) m[+String(f.datum).slice(5, 7) - 1] += (+f.subtotaal || 0); }); return m; };
+  const dj = perMaand(j), vj = perMaand(j - 1);
+  const max = Math.max(1, ...dj, ...vj);
+  const mnd = ['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
+  document.getElementById('dgLegDJ').textContent = j;
+  document.getElementById('dgLegVJ').textContent = j - 1;
+  const som = a => a.reduce((s, v) => s + v, 0);
+  document.getElementById('dgTot').innerHTML = 'Totaal ' + j + ': <strong>€' + fmt0(som(dj)) + '</strong> · ' + (j - 1) + ': €' + fmt0(som(vj));
+  bars.innerHTML = mnd.map((m, i) => '<div class="dg-maand" title="' + m + ' ' + j + ': €' + fmt0(dj[i]) + ' · ' + m + ' ' + (j - 1) + ': €' + fmt0(vj[i]) + '">'
+    + '<div class="dg-b dg-vj" style="height:' + (vj[i] / max * 100).toFixed(1) + '%"></div>'
+    + '<div class="dg-b dg-dj" style="height:' + (dj[i] / max * 100).toFixed(1) + '%"></div></div>').join('');
+  document.getElementById('dgLabels').innerHTML = mnd.map(m => '<div>' + m + '</div>').join('');
+}
+function dashStatus(f){
+  const v = _dashDatum(f.verval), n = new Date(), vandaag = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  if (f.isCreditnota) return ['Creditnota', 'paars'];
+  if (f.status === 'paid') return ['Betaald', 'groen'];
+  if (f.status === 'draft') return ['Concept', 'grijs'];
+  if (v && v < vandaag) return ['Te laat', 'rood'];
+  return ['Open', 'blauw'];
+}
+function renderDashRecent(){
+  const tb = document.getElementById('dashRecent'); if (!tb) return;
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const L = (data.facturen || []).filter(f => !f.isOfferte).sort((a, b) => String(b.datum).localeCompare(String(a.datum)) || String(b.nr).localeCompare(String(a.nr))).slice(0, 6);
+  if (!L.length) { tb.innerHTML = '<tr><td colspan="6" class="recent-leeg">Nog geen facturen. Klik op "+ Nieuwe factuur" om te beginnen.</td></tr>'; return; }
+  tb.innerHTML = L.map(f => { const [st, kl] = dashStatus(f);
+    return '<tr tabindex="0" onclick="previewFactuurById(\'' + f.id + '\')" onkeydown="if(event.key===\'Enter\')previewFactuurById(\'' + f.id + '\')" title="Factuur bekijken">'
+      + '<td class="r-nr">' + esc(f.nr) + '</td><td class="r-klant">' + esc(f.klantBedrijf || f.klantContact || '—') + '</td>'
+      + '<td class="r-dat">' + fmtDatumNL(f.datum) + '</td><td class="r-verv' + (kl === 'rood' ? ' rood' : '') + '">' + (f.verval ? fmtDatumNL(f.verval) : '—') + '</td>'
+      + '<td class="r-bedr">€' + fmt(f.totaal) + '</td><td class="r-st"><span class="chip ' + kl + '">' + st + '</span></td></tr>'; }).join('');
+}
+
+// ─── ZIJBALK ──────────────────────────────────────────────────────────
+function sbCoToggle(e){
+  if (e) e.stopPropagation();
+  const m = document.getElementById('sbCoMenu'); if (!m) return;
+  const open = m.hidden;
+  if (open) m.innerHTML = Object.entries(COMPANIES).map(([k, c]) => '<button type="button" class="sb-co-opt' + (k === currentCompany ? ' on' : '') + '" onclick="sbCoKies(\'' + k + '\')"><span class="sb-co-dot" style="background:' + (CO_COLORS[k] || '#1558d6') + '"></span>' + c.label + (k === currentCompany ? '<span style="margin-left:auto">✓</span>' : '') + '</button>').join('');
+  m.hidden = !open;
+  document.getElementById('sbCoBtn')?.setAttribute('aria-expanded', String(open));
+}
+function sbCoKies(k){ const m = document.getElementById('sbCoMenu'); if (m) m.hidden = true; if (k !== currentCompany) switchCompany(k); }
+document.addEventListener('click', e => { const m = document.getElementById('sbCoMenu'); if (m && !m.hidden && !e.target.closest('.sb-co')) { m.hidden = true; document.getElementById('sbCoBtn')?.setAttribute('aria-expanded','false'); } });
+function sbBijwerken(){
+  const el = id => document.getElementById(id);
+  if (!el('sidebar')) return;
+  try {
+    el('sbCoLabel').textContent = COMPANIES[currentCompany].label;
+    el('sbCoDot').style.background = CO_COLORS[currentCompany] || '#1558d6';
+    const open = (data.facturen || []).filter(f => !f.isOfferte && (f.status === 'sent' || f.status === 'overdue')).length;
+    el('sbBadgeFact').textContent = open ? open + ' open' : '';
+    let u = null; try { u = (typeof _sbUser !== 'undefined') ? _sbUser : null; } catch(e) {}
+    el('sbUser').textContent = u ? (u.email || 'Ingelogd') : 'Niet ingelogd';
+    el('sbAvatar').textContent = u && u.email ? u.email[0].toUpperCase() : '?';
+    const meer = [...document.querySelectorAll('#sidebar .sb-nav [data-onderdeel]')].some(b => !b.hidden);
+    el('sbMeerLabel').hidden = !meer;
+  } catch(e) {}
+}
+function sbActief(name){
+  document.querySelectorAll('#sidebar [data-sbpage]').forEach(b => {
+    const p = b.dataset.sbpage;
+    const aan = p === name || (p === 'belasting' && (BEL_TABS || []).some(t => t[0] === name));
+    b.classList.toggle('active', aan);
+    if (aan) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
+}
 
 // ─── TE DOEN-LIJST (dashboard) ────────────────────────────────────────
 function _todoDatum(s){ const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s||'')); return m ? new Date(+m[1], +m[2]-1, +m[3]) : null; }
@@ -12394,7 +12670,7 @@ function renderUitgavenReminderBanner(info) {
 // ─── INIT ─────────────────────────────────────────────────────────────
 document.querySelector('#navBrand').textContent = COMPANIES[currentCompany].label;
 pasBedrijfsKleurToe(currentCompany);
-try { pasOnderdelenToe(); zoekKbdLabel(); } catch(e) { console.warn(e); }
+try { pasOnderdelenToe(); zoekKbdLabel(); sbActief(((document.querySelector('.page.active')||{}).id||'page-dashboard').replace('page-','')); sbBijwerken(); } catch(e) { console.warn(e); }
 updateCoDropUI();
 
 // Apply saved theme
@@ -12736,7 +13012,7 @@ async function _sbInit() {
     // dus één keer inloggen per apparaat is genoeg — geen wachtwoord in de code.
     const { data: { session } } = await _sb.auth.getSession();
     if (session?.user) {
-      _sbUser = session.user;
+      _sbUser = session.user; try { sbBijwerken(); } catch(e) {}
       _sb.from('app_data').select('entiteit').limit(1).then(({ error }) => sbCloudMelding(!!error, error && error.message)).catch(e => sbCloudMelding(true, e && e.message));
     } else {
       _sbVraagLogin();
@@ -12935,7 +13211,7 @@ async function sbDoLogin() {
     if (errEl) { errEl.textContent='Fout: '+(error.message||'Inloggen mislukt'); errEl.style.display='block'; }
     return;
   }
-  _sbUser = authData.user;
+  _sbUser = authData.user; try { sbBijwerken(); } catch(e) {}
   localStorage.setItem('sb_email', email);
   if (errEl) errEl.style.display='none';
   _sbUpdateUI();
@@ -13007,7 +13283,7 @@ async function sbRegistreer() {
 // Uitloggen
 async function sbSignOut() {
   if (_sb) await _sb.auth.signOut();
-  _sbUser = null;
+  _sbUser = null; try { sbBijwerken(); } catch(e) {}
   _sbUpdateUI();
   const el = document.getElementById('sbSyncDot');
   if (el) el.textContent = '';
@@ -13020,7 +13296,7 @@ async function sbSaveCfg() {
   const key = document.getElementById('sbKey')?.value.trim();
   localStorage.setItem('sb_url', url || '');
   localStorage.setItem('sb_anon', key || '');
-  _sb = null; _sbUser = null;
+  _sb = null; _sbUser = null; try { sbBijwerken(); } catch(e) {}
   if (url && key) {
     await _sbInit();
   }
