@@ -1071,6 +1071,14 @@ mark.zk-m{background:none;color:var(--acc);font-weight:800}
 .sb-user{display:flex;align-items:center;gap:10px;padding:8px 10px;min-width:0}
 .sb-avatar{width:26px;height:26px;border-radius:50%;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--text2);flex-shrink:0}
 .sb-user-naam{font-size:12.5px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(min-width:601px) and (max-height:820px){
+  #sidebar{gap:8px;padding-top:12px;padding-bottom:8px}
+  .sb-item{padding:4px 10px}
+  .sb-co-btn,.sb-zoek{padding:6px 10px}
+  .sb-label{padding:8px 10px 2px}
+  .sb-onder{padding-top:8px}
+  .sb-user{padding:5px 10px}
+}
 @media(min-width:601px) and (max-width:899px){
   body{padding-left:68px}
   #sidebar{width:68px;padding:14px 10px 10px;align-items:center}
@@ -2586,7 +2594,7 @@ create policy "Eigen data" on public.app_data
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 // ── Diagnose: versielabel + zichtbare JS-fouten ──
-window.CKL_VERSIE='13-12f online · ontwerp A (zijbalk, rustig, nieuw dashboard)';
+window.CKL_VERSIE='13-12g online · ontwerp A (zijbalk, rustig, nieuw dashboard)';
 window._cklFouten=[];
 window.addEventListener('error',e=>{window._cklFouten.push((e.message||'')+' @'+(e.lineno||'?'));cklDiagToon();});
 window.addEventListener('unhandledrejection',e=>{window._cklFouten.push('Promise: '+((e.reason&&e.reason.message)||e.reason));cklDiagToon();});
