@@ -1211,6 +1211,10 @@ html.uitgelogd body > *:not(#loginScherm){visibility:hidden!important}
 .login-veld input{width:100%;box-sizing:border-box;font-family:var(--font);font-size:16px;padding:11px 12px;border:1px solid var(--border2);border-radius:var(--r);background:var(--bg);color:var(--text)}
 .login-veld input:focus{outline:2px solid var(--acc);outline-offset:1px;border-color:var(--acc)}
 .slot-fout.ok{color:var(--green-t)}
+.ww-wrap{position:relative}
+.ww-wrap input{padding-right:78px!important}
+.ww-oog{position:absolute;right:4px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--acc);font-family:var(--font);font-size:13px;font-weight:600;padding:10px 12px;cursor:pointer;min-height:40px}
+.ww-oog:focus-visible{outline:2px solid var(--acc);border-radius:6px}
 .sb-user{cursor:default}
 .sb-uitlog{margin-left:auto;width:30px;height:30px;border:none;background:none;border-radius:6px;color:var(--text3);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
 .sb-uitlog:hover{background:var(--bg2);color:var(--red-t)}
@@ -2642,7 +2646,7 @@ create policy "Eigen data" on public.app_data
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 // ── Diagnose: versielabel + zichtbare JS-fouten ──
-window.CKL_VERSIE='14-12b online · inloggen en uitloggen';
+window.CKL_VERSIE='14-12c online · inloggen: wachtwoord tonen';
 window._cklFouten=[];
 window.addEventListener('error',e=>{window._cklFouten.push((e.message||'')+' @'+(e.lineno||'?'));cklDiagToon();});
 window.addEventListener('unhandledrejection',e=>{window._cklFouten.push('Promise: '+((e.reason&&e.reason.message)||e.reason));cklDiagToon();});
@@ -10637,8 +10641,9 @@ function loginToon(){
   el.innerHTML = '<form class="slot-kaart" onsubmit="event.preventDefault();loginDoe()" autocomplete="on">'
     + '<div class="slot-logo" aria-hidden="true">張</div><h1 id="loginTitel">Inloggen bij CKL</h1>'
     + '<div class="slot-sub">Facturen en administratie</div>'
-    + '<div class="login-veld"><label for="loginEmail">E-mailadres</label><input id="loginEmail" name="email" type="email" autocomplete="username" required value="' + esc(email) + '"></div>'
-    + '<div class="login-veld"><label for="loginWw">Wachtwoord</label><input id="loginWw" name="password" type="password" autocomplete="current-password" required></div>'
+    + '<div class="login-veld"><label for="loginEmail">E-mailadres</label><input id="loginEmail" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required value="' + esc(email) + '"></div>'
+    + '<div class="login-veld"><label for="loginWw">Wachtwoord</label><div class="ww-wrap"><input id="loginWw" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required>'
+    + '<button type="button" class="ww-oog" onclick="loginToonWw(this)" aria-controls="loginWw" aria-pressed="false">Toon</button></div></div>'
     + '<div class="slot-fout" id="loginFout" role="alert"></div>'
     + '<button type="submit" class="btn primary slot-knop" id="loginKnop">Inloggen</button>'
     + '<button type="button" class="slot-link" onclick="loginVergeten()">Wachtwoord vergeten?</button>'
@@ -10654,8 +10659,16 @@ async function _loginWachtOpClient(){
   if (!(typeof _sb !== 'undefined' && _sb) && typeof _sbInit === 'function') { try { await _sbInit(); } catch(e) {} }
   return (typeof _sb !== 'undefined' && _sb) ? _sb : null;
 }
+function loginToonWw(btn){
+  const i = document.getElementById('loginWw'); if (!i) return;
+  const zien = i.type === 'password';
+  i.type = zien ? 'text' : 'password';
+  btn.textContent = zien ? 'Verberg' : 'Toon';
+  btn.setAttribute('aria-pressed', String(zien));
+  i.focus();
+}
 async function loginDoe(){
-  const email = (document.getElementById('loginEmail')?.value || '').trim(), ww = document.getElementById('loginWw')?.value || '';
+  const email = (document.getElementById('loginEmail')?.value || '').trim().toLowerCase(), ww = document.getElementById('loginWw')?.value || '';
   const fout = document.getElementById('loginFout'), knop = document.getElementById('loginKnop');
   if (!email || !ww) { fout.textContent = 'Vul je e-mailadres en wachtwoord in.'; return; }
   knop.disabled = true; knop.textContent = 'Bezig met inloggen…'; fout.textContent = ''; fout.classList.remove('ok');
@@ -10664,7 +10677,9 @@ async function loginDoe(){
   let res; try { res = await client.auth.signInWithPassword({ email, password: ww }); } catch(e) { res = { error: e }; }
   if (res.error) {
     const m = String(res.error.message || '');
-    fout.textContent = /invalid login|invalid credentials/i.test(m) ? 'E-mailadres of wachtwoord klopt niet.'
+    window._loginFout = (window._loginFout || 0) + 1;
+    fout.textContent = /invalid login|invalid credentials/i.test(m)
+      ? 'E-mailadres of wachtwoord klopt niet (' + email + ').' + (window._loginFout >= 2 ? ' Weet je het wachtwoord niet zeker? Tik op "Toon" om te zien wat je typt, of op "Wachtwoord vergeten?" voor een nieuw wachtwoord.' : '')
       : /email not confirmed/i.test(m) ? 'Dit e-mailadres is nog niet bevestigd. Kijk in je mail.'
       : /fetch|network/i.test(m) ? 'De cloud is niet bereikbaar. Controleer je internetverbinding.'
       : 'Inloggen lukte niet: ' + m;
