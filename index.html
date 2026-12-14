@@ -1086,7 +1086,8 @@ mark.zk-m{background:none;color:var(--acc);font-weight:800}
   #sidebar .sb-brand{padding:0}
   #sidebar .sb-item,#sidebar .sb-co-btn,#sidebar .sb-zoek{justify-content:center;width:46px;padding:10px 0}
   #sidebar .sb-co-menu{width:210px;right:auto}
-  #sidebar .sb-user{padding:8px 0;justify-content:center}
+  #sidebar .sb-user{padding:8px 0;justify-content:center;flex-direction:column;gap:4px}
+  #sidebar .sb-uitlog{margin-left:0}
   #sidebar .sb-onder{width:100%;align-items:center}
 }
 
@@ -1201,8 +1202,18 @@ table.recent-tbl tbody tr:focus-visible{outline:2px solid var(--acc);outline-off
 }
 
 /* ─── PINCODE-SLOT ────────────────────────────────────────────────── */
-html.vergrendeld body{overflow:hidden!important}
+html.vergrendeld body,html.uitgelogd body{overflow:hidden!important}
 html.vergrendeld body > *:not(#slotScherm){visibility:hidden!important}
+html.uitgelogd body > *:not(#loginScherm){visibility:hidden!important}
+#loginScherm{position:fixed;inset:0;z-index:2147483001;background:var(--bg3);display:flex;align-items:center;justify-content:center;padding:20px;visibility:visible!important;font-family:var(--font)}
+.login-veld{text-align:left;margin-bottom:12px}
+.login-veld label{display:block;font-size:12.5px;font-weight:600;color:var(--text2);margin-bottom:5px}
+.login-veld input{width:100%;box-sizing:border-box;font-family:var(--font);font-size:16px;padding:11px 12px;border:1px solid var(--border2);border-radius:var(--r);background:var(--bg);color:var(--text)}
+.login-veld input:focus{outline:2px solid var(--acc);outline-offset:1px;border-color:var(--acc)}
+.slot-fout.ok{color:var(--green-t)}
+.sb-user{cursor:default}
+.sb-uitlog{margin-left:auto;width:30px;height:30px;border:none;background:none;border-radius:6px;color:var(--text3);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.sb-uitlog:hover{background:var(--bg2);color:var(--red-t)}
 #slotScherm{position:fixed;inset:0;z-index:2147483000;background:var(--bg3);display:flex;align-items:center;justify-content:center;padding:20px;visibility:visible!important;font-family:var(--font)}
 .slot-kaart{width:100%;max-width:360px;background:var(--bg);border:1px solid var(--border);border-radius:var(--rxl);padding:30px 26px 22px;text-align:center;box-shadow:var(--shadow-md);display:flex;flex-direction:column;align-items:stretch}
 .slot-logo{width:52px;height:52px;border-radius:14px;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Noto Serif SC',serif;font-size:28px;font-weight:700;margin:0 auto}
@@ -1226,9 +1237,9 @@ html.vergrendeld body > *:not(#slotScherm){visibility:hidden!important}
 <body>
 <script>
 /* Pincode-slot: verberg de app al vóór het eerste beeld als dit apparaat een slot heeft */
-(function(){try{var s=JSON.parse(localStorage.getItem('ckl_slot')||'null');if(!s)return;var m=+s.minuten||0,x=null;try{x=JSON.parse(sessionStorage.getItem('ckl_slot_sessie')||'null')}catch(e){}
-if(!x||(m>0&&Date.now()-x.laatst>m*60000))document.documentElement.classList.add('vergrendeld');}catch(e){}
-window.addEventListener('keydown',function(e){if(document.documentElement.classList.contains('vergrendeld')&&!(e.target&&e.target.closest&&e.target.closest('#slotScherm'))){e.stopImmediatePropagation();if(e.key!=='Tab')e.preventDefault();}},true);})();
+(function(){try{var h=document.documentElement;if(!localStorage.getItem('sb-dicjvwoslywjvwjzlidj-auth-token')&&!/access_token|type=recovery/.test(location.hash)){h.classList.add('uitgelogd');}else{var s=JSON.parse(localStorage.getItem('ckl_slot')||'null');if(s){var m=+s.minuten||0,x=null;try{x=JSON.parse(sessionStorage.getItem('ckl_slot_sessie')||'null')}catch(e){}
+if(!x||(m>0&&Date.now()-x.laatst>m*60000))h.classList.add('vergrendeld');}}}catch(e){}
+window.addEventListener('keydown',function(e){var c=document.documentElement.classList;if((c.contains('vergrendeld')||c.contains('uitgelogd'))&&!(e.target&&e.target.closest&&e.target.closest('#slotScherm,#loginScherm'))){e.stopImmediatePropagation();if(e.key!=='Tab')e.preventDefault();}},true);})();
 </script>
 
 <!-- ZIJBALK (computer en tablet: vanaf 900px volledig, daaronder als smalle iconenbalk) -->
@@ -1259,7 +1270,7 @@ window.addEventListener('keydown',function(e){if(document.documentElement.classL
     <button type="button" class="sb-item" data-slot-knop hidden onclick="slotVergrendel()" title="Vergrendelen"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Vergrendelen</span></button>
     <button type="button" class="sb-item" onclick="showImportModal()" title="Importeren"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M4 15v5h16v-5"/></svg><span>Importeren</span></button>
     <button type="button" class="sb-item" data-sbpage="instellingen" onclick="showPage('instellingen',null)" title="Instellingen"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.8 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.8-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.8 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.8H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Instellingen</span></button>
-    <div class="sb-user"><span class="sb-avatar" id="sbAvatar">?</span><span id="sbUser" class="sb-user-naam">Niet ingelogd</span></div>
+    <div class="sb-user"><span class="sb-avatar" id="sbAvatar">?</span><span id="sbUser" class="sb-user-naam">Niet ingelogd</span><button type="button" class="sb-uitlog" id="sbUitlogKnop" onclick="sbUitlogOfIn()" title="Uitloggen" aria-label="Uitloggen"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
   </div>
 </aside>
 
@@ -1398,6 +1409,7 @@ window.addEventListener('keydown',function(e){if(document.documentElement.classL
     <div class="mob-sep"></div>
     <button class="mob-item" onclick="mobGo('instellingen')">⚙️ Instellingen</button>
     <button class="mob-item" data-slot-knop hidden onclick="closeMobileMenu();slotVergrendel()">🔒 Vergrendelen</button>
+    <button class="mob-item" id="mobUitlog" onclick="closeMobileMenu();sbUitlogOfIn()">↪ Uitloggen</button>
     <div class="mob-sep"></div>
     <div style="padding:6px 14px 0">
       <button class="mob-item" style="background:var(--bg2);border-radius:8px;width:100%;margin:0" onclick="showImportModal();closeMobileMenu()">↑ Importeer data</button>
@@ -2005,7 +2017,7 @@ window.addEventListener('keydown',function(e){if(document.documentElement.classL
       <div id="sbStatus" style="font-size:12px;font-weight:600;padding:3px 12px;border-radius:20px;background:var(--bg3);color:var(--text3)">○ Niet ingelogd</div>
       <div id="sbUserInfo" style="display:none;font-size:13px;color:var(--text)"></div>
       <div id="sbSyncInfo" style="font-size:12px;color:var(--text3)"></div>
-      <button id="sbLogoutBtn" onclick="sbSignOut()" style="display:none;margin-left:auto;font-size:12px;padding:5px 12px;border:1px solid var(--border2);border-radius:var(--r);background:var(--bg2);color:var(--text3);cursor:pointer;font-family:var(--font)">Uitloggen</button>
+      <button id="sbLogoutBtn" onclick="sbUitloggen()" style="display:none;margin-left:auto;font-size:12px;padding:5px 12px;border:1px solid var(--border2);border-radius:var(--r);background:var(--bg2);color:var(--text3);cursor:pointer;font-family:var(--font)">Uitloggen</button>
     </div>
     <button id="sbLaadBtn" onclick="sbLaadNu()" style="display:none;font-size:12px;padding:6px 14px;margin-bottom:6px;background:var(--bg2);color:var(--text2);border:1px solid var(--border2);border-radius:var(--r);cursor:pointer;font-family:var(--font)">↓ Gegevens opnieuw uit de cloud laden</button>
 
@@ -2630,7 +2642,7 @@ create policy "Eigen data" on public.app_data
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 // ── Diagnose: versielabel + zichtbare JS-fouten ──
-window.CKL_VERSIE='14-12 online · pincode-slot';
+window.CKL_VERSIE='14-12b online · inloggen en uitloggen';
 window._cklFouten=[];
 window.addEventListener('error',e=>{window._cklFouten.push((e.message||'')+' @'+(e.lineno||'?'));cklDiagToon();});
 window.addEventListener('unhandledrejection',e=>{window._cklFouten.push('Promise: '+((e.reason&&e.reason.message)||e.reason));cklDiagToon();});
@@ -10128,6 +10140,7 @@ function zoekActies(){
     { ico:'👥', titel:'Nieuw contact', sub:'Klant of leverancier toevoegen', zoek:'nieuw contact klant toevoegen', doe:() => { showPage('contacten', null); openContactModal(); } },
     { ico:'💾', titel:'Back-up maken', sub:'Download alle bedrijven', zoek:'backup back-up download', doe:() => downloadBackup() }
   ];
+  A.push({ ico:'↪', titel:'Uitloggen', sub:'Afmelden op dit apparaat', zoek:'uitloggen afmelden logout', doe:() => sbUitlogOfIn() });
   if (slotInstelling()) A.push({ ico:'🔒', titel:'Vergrendelen', sub:'App op slot zetten', zoek:'vergrendelen slot pincode lock', doe:() => slotVergrendel() });
   else A.push({ ico:'🔒', titel:'Pincode-slot instellen', sub:'Instellingen → Beveiliging', zoek:'pincode slot beveiliging wachtwoord vergrendelen', doe:() => { showPage('instellingen', null); setTimeout(() => document.getElementById('beveiligingSection')?.scrollIntoView({ block:'start' }), 150); } });
   if (onderdeelAan('offertes') && typeof newOfferte === 'function') A.splice(1, 0, { ico:'📝', titel:'Nieuwe offerte', sub:'', zoek:'nieuwe offerte', doe:() => newOfferte() });
@@ -10369,6 +10382,8 @@ function sbBijwerken(){
     el('sbUser').textContent = u ? (u.email || 'Ingelogd') : 'Niet ingelogd';
     try { const sl = slotInstelling(); if (sl && u && u.email && sl.email !== u.email) { sl.email = u.email; localStorage.setItem(SLOT_KEY, JSON.stringify(sl)); } } catch(e) {}
     el('sbAvatar').textContent = u && u.email ? u.email[0].toUpperCase() : '?';
+    const ub = el('sbUitlogKnop'); if (ub) { ub.title = u ? 'Uitloggen' : 'Inloggen'; ub.setAttribute('aria-label', ub.title); }
+    const mu = el('mobUitlog'); if (mu) mu.textContent = u ? '↪ Uitloggen' : '→ Inloggen';
     const meer = [...document.querySelectorAll('#sidebar .sb-nav [data-onderdeel]')].some(b => !b.hidden);
     el('sbMeerLabel').hidden = !meer;
   } catch(e) {}
@@ -10418,7 +10433,7 @@ function slotControleer(){
   if (laatst && Date.now() - laatst > m * 60000) slotVergrendel();
 }
 function slotVergrendel(){
-  if (!slotInstelling()) return;
+  if (!slotInstelling() || document.documentElement.classList.contains('uitgelogd')) return;
   try { if (typeof sluitZoeken === 'function') sluitZoeken(); } catch(e) {}
   document.documentElement.classList.add('vergrendeld');
   try { sessionStorage.removeItem(SLOT_SESSIE); } catch(e) {}
@@ -10605,6 +10620,126 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) slot
 window.addEventListener('pageshow', () => slotControleer());
 if (slotIsDicht()) { if (document.body) slotToon(); else document.addEventListener('DOMContentLoaded', () => slotToon(), { once:true }); }
 else if (slotInstelling()) slotSessieMarkeer();
+
+
+// ─── INLOGGEN & UITLOGGEN ─────────────────────────────────────────────
+var SB_TOKEN_KEY = 'sb-dicjvwoslywjvwjzlidj-auth-token';
+function loginIsUit(){ return document.documentElement.classList.contains('uitgelogd'); }
+function loginToon(){
+  document.documentElement.classList.remove('vergrendeld');
+  document.getElementById('slotScherm')?.remove();
+  document.documentElement.classList.add('uitgelogd');
+  let el = document.getElementById('loginScherm');
+  if (el && el.querySelector('form')) return; // staat er al: niet opnieuw opbouwen (anders verdwijnt wat je al typte)
+  if (!el) { el = document.createElement('div'); el.id = 'loginScherm'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'loginTitel'); document.body.appendChild(el); }
+  let email = ''; try { email = localStorage.getItem('sb_email') || ''; } catch(e) {}
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  el.innerHTML = '<form class="slot-kaart" onsubmit="event.preventDefault();loginDoe()" autocomplete="on">'
+    + '<div class="slot-logo" aria-hidden="true">張</div><h1 id="loginTitel">Inloggen bij CKL</h1>'
+    + '<div class="slot-sub">Facturen en administratie</div>'
+    + '<div class="login-veld"><label for="loginEmail">E-mailadres</label><input id="loginEmail" name="email" type="email" autocomplete="username" required value="' + esc(email) + '"></div>'
+    + '<div class="login-veld"><label for="loginWw">Wachtwoord</label><input id="loginWw" name="password" type="password" autocomplete="current-password" required></div>'
+    + '<div class="slot-fout" id="loginFout" role="alert"></div>'
+    + '<button type="submit" class="btn primary slot-knop" id="loginKnop">Inloggen</button>'
+    + '<button type="button" class="slot-link" onclick="loginVergeten()">Wachtwoord vergeten?</button>'
+    + '</form>';
+  setTimeout(() => { const e = document.getElementById(email ? 'loginWw' : 'loginEmail'); if (e) e.focus(); }, 60);
+}
+function loginVerberg(){
+  document.documentElement.classList.remove('uitgelogd');
+  document.getElementById('loginScherm')?.remove();
+}
+async function _loginWachtOpClient(){
+  for (let i = 0; i < 40 && !(typeof _sb !== 'undefined' && _sb); i++) await new Promise(r => setTimeout(r, 150));
+  if (!(typeof _sb !== 'undefined' && _sb) && typeof _sbInit === 'function') { try { await _sbInit(); } catch(e) {} }
+  return (typeof _sb !== 'undefined' && _sb) ? _sb : null;
+}
+async function loginDoe(){
+  const email = (document.getElementById('loginEmail')?.value || '').trim(), ww = document.getElementById('loginWw')?.value || '';
+  const fout = document.getElementById('loginFout'), knop = document.getElementById('loginKnop');
+  if (!email || !ww) { fout.textContent = 'Vul je e-mailadres en wachtwoord in.'; return; }
+  knop.disabled = true; knop.textContent = 'Bezig met inloggen…'; fout.textContent = ''; fout.classList.remove('ok');
+  const client = await _loginWachtOpClient();
+  if (!client) { fout.textContent = 'De cloud is niet bereikbaar. Controleer je internetverbinding.'; knop.disabled = false; knop.textContent = 'Inloggen'; return; }
+  let res; try { res = await client.auth.signInWithPassword({ email, password: ww }); } catch(e) { res = { error: e }; }
+  if (res.error) {
+    const m = String(res.error.message || '');
+    fout.textContent = /invalid login|invalid credentials/i.test(m) ? 'E-mailadres of wachtwoord klopt niet.'
+      : /email not confirmed/i.test(m) ? 'Dit e-mailadres is nog niet bevestigd. Kijk in je mail.'
+      : /fetch|network/i.test(m) ? 'De cloud is niet bereikbaar. Controleer je internetverbinding.'
+      : 'Inloggen lukte niet: ' + m;
+    knop.disabled = false; knop.textContent = 'Inloggen';
+    document.getElementById('loginWw').value = ''; document.getElementById('loginWw').focus();
+    return;
+  }
+  try { localStorage.setItem('sb_email', email); } catch(e) {}
+  try { slotSessieMarkeer(); } catch(e) {}           // net ingelogd: niet meteen ook de pincode vragen
+  knop.textContent = 'Je gegevens worden geladen…';
+  setTimeout(() => location.reload(), 150);
+}
+async function loginVergeten(){
+  const email = (document.getElementById('loginEmail')?.value || '').trim(), fout = document.getElementById('loginFout');
+  fout.classList.remove('ok');
+  if (!email) { fout.textContent = 'Vul eerst je e-mailadres in.'; document.getElementById('loginEmail')?.focus(); return; }
+  const client = await _loginWachtOpClient();
+  if (!client) { fout.textContent = 'De cloud is niet bereikbaar. Controleer je internetverbinding.'; return; }
+  const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+  if (error) { fout.textContent = 'Versturen lukte niet: ' + error.message; return; }
+  fout.classList.add('ok');
+  fout.textContent = 'Als dit adres een account heeft, krijg je een mail met een link om een nieuw wachtwoord te kiezen. Open die link op dit apparaat.';
+}
+function _uitlogLeeg(d){ return !d || (!(d.facturen || []).length && !(d.uitgaven || []).length && !(d.contacten || []).length && !(d.offertes || []).length); }
+// Zet alle nog niet gesynchroniseerde bedrijven in de cloud. Geeft de namen terug die niet lukten.
+async function uitlogSyncAlles(){
+  const fouten = [];
+  const ingelogd = (typeof _sb !== 'undefined' && _sb) && (typeof _sbUser !== 'undefined' && _sbUser);
+  for (const co of Object.keys(COMPANIES)) {
+    let d = null;
+    try { d = co === currentCompany ? data : JSON.parse(localStorage.getItem(COMPANIES[co].storageKey) || 'null'); } catch(e) {}
+    if (_uitlogLeeg(d) || localStorage.getItem('ckl_cloud_eerst_' + co)) continue;
+    const lok = localStorage.getItem('factura_lokaal_ts_' + co), syn = localStorage.getItem('factura_sync_ts_' + co);
+    const open = (typeof _sbPending !== 'undefined' && _sbPending[co]) || (lok && (!syn || lok > syn)) || !syn;
+    if (!open) continue;
+    if (!ingelogd) { fouten.push(COMPANIES[co].label); continue; }
+    try { await _sbSaveBedrijf(co, d); } catch(e) { fouten.push(COMPANIES[co].label); continue; }
+    const syn2 = localStorage.getItem('factura_sync_ts_' + co);
+    if (!syn2 || (lok && lok > syn2)) fouten.push(COMPANIES[co].label);
+  }
+  return fouten;
+}
+function uitlogWisLokaal(){
+  Object.entries(COMPANIES).forEach(([co, c]) => {
+    localStorage.removeItem(c.storageKey);
+    localStorage.removeItem('factura_lokaal_ts_' + co);
+    localStorage.removeItem('factura_sync_ts_' + co);
+    localStorage.setItem('ckl_cloud_eerst_' + co, '1'); // na inloggen eerst de cloud laden, nooit een lege kopie uploaden
+  });
+  ['ckl_laatste_backup', 'ckl_backup_later_tot'].forEach(k => localStorage.removeItem(k));
+}
+async function sbUitloggen(){
+  let wissen = true;
+  const ingelogd = typeof _sbUser !== 'undefined' && _sbUser;
+  const ok = await appDialoog({ titel:'Uitloggen?', soort:'info', ok:'Uitloggen',
+    html:'<p>' + (ingelogd ? 'Je bent ingelogd als <strong>' + _dlgEsc(_sbUser.email || '') + '</strong>. ' : '') + 'Je gegevens staan in de cloud; na het inloggen zie je ze weer.</p>'
+      + '<label style="display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--text2);margin-top:10px;cursor:pointer"><input type="checkbox" id="uitlogWis" checked style="margin-top:3px;width:16px;height:16px;flex-shrink:0">'
+      + '<span><strong style="color:var(--text)">Gegevens van dit apparaat verwijderen</strong><br>Aanbevolen op een gedeelde of andere computer. Wijzigingen die nog niet in de cloud staan, worden eerst opgeslagen. Lukt dat niet, dan wordt er niets gewist.</span></label>',
+    opOk: ov => { wissen = !!ov.querySelector('#uitlogWis')?.checked; return true; } });
+  if (!ok) return;
+  if (wissen) {
+    showToast('Bezig: alles wordt in de cloud gezet…', 'success', null, 3000);
+    const fouten = await uitlogSyncAlles();
+    if (fouten.length) {
+      appMelding('Uitloggen gestopt\nDeze gegevens konden niet naar de cloud: ' + fouten.join(', ') + '. Er is niets gewist en je bent nog ingelogd.\n\nControleer je internetverbinding en probeer het opnieuw. Je kunt ook uitloggen zonder de gegevens van dit apparaat te verwijderen.');
+      return;
+    }
+  }
+  try { if (typeof _sb !== 'undefined' && _sb) await _sb.auth.signOut(); } catch(e) {}
+  try { localStorage.removeItem(SB_TOKEN_KEY); } catch(e) {}
+  if (wissen) uitlogWisLokaal();
+  try { sessionStorage.removeItem('ckl_slot_sessie'); } catch(e) {}
+  location.reload();
+}
+if (loginIsUit()) { if (document.body) loginToon(); else document.addEventListener('DOMContentLoaded', () => loginToon(), { once:true }); }
 
 
 // ─── TE DOEN-LIJST (dashboard) ────────────────────────────────────────
@@ -13285,8 +13420,10 @@ async function _sbInit() {
     // dus één keer inloggen per apparaat is genoeg — geen wachtwoord in de code.
     const { data: { session } } = await _sb.auth.getSession();
     if (session?.user) {
-      _sbUser = session.user; try { sbBijwerken(); } catch(e) {}
+      _sbUser = session.user; try { sbBijwerken(); loginVerberg(); } catch(e) {}
       _sb.from('app_data').select('entiteit').limit(1).then(({ error }) => sbCloudMelding(!!error, error && error.message)).catch(e => sbCloudMelding(true, e && e.message));
+    } else if (navigator.onLine) {
+      try { loginToon(); } catch(e) { _sbVraagLogin(); }
     } else {
       _sbVraagLogin();
     }
@@ -13296,7 +13433,7 @@ async function _sbInit() {
       _toast('⏳ Data laden vanuit Supabase...', 'success');
       try {
         const cloudData = await _sbLaadBedrijf(currentCompany);
-        if (cloudData && cloudData.facturen && cloudData.facturen.length > 0) {
+        if (cloudData && ((cloudData.facturen||[]).length || (cloudData.uitgaven||[]).length || (cloudData.contacten||[]).length)) {
           data = cloudData;
           if (typeof save === 'function') save();
           if (typeof renderAll === 'function') renderAll();
@@ -13357,6 +13494,12 @@ async function _sbLaadBedrijf(co) {
     }
     // Lokale wijzigingen die nog niet in de cloud staan (bijv. verwijderd vlak voor verversen
     // of sync mislukt) gaan voor: eerst lokaal naar de cloud sturen in plaats van overschrijven.
+    const eerst = localStorage.getItem('ckl_cloud_eerst_'+co);
+    if (eerst) {
+      localStorage.removeItem('ckl_cloud_eerst_'+co);
+      if (d) { try { localStorage.setItem((COMPANIES[co]||{}).storageKey, JSON.stringify(d)); localStorage.setItem('factura_sync_ts_'+co, new Date().toISOString()); localStorage.setItem('factura_lokaal_ts_'+co, new Date(Date.now()-1000).toISOString()); } catch(e){} }
+      return d;
+    }
     const lok = localStorage.getItem('factura_lokaal_ts_'+co), syn = localStorage.getItem('factura_sync_ts_'+co);
     const cloudTs = window._sbCloudTs || null;
     if (lok && (!syn || lok > syn) && (!cloudTs || lok > cloudTs)) {
@@ -13392,6 +13535,7 @@ async function _sbUpsertViaMap(map, d) {
 
 async function _sbSaveBedrijf(co, d) {
   if (!_sb || !_sbUser || !d) return;
+  if (localStorage.getItem('ckl_cloud_eerst_' + co)) return; // dit bedrijf is na uitloggen nog niet opnieuw uit de cloud geladen
   const map = _sbMap(co);
   try {
     await _sbUpsertViaMap(map, d);
@@ -13553,7 +13697,9 @@ async function sbRegistreer() {
   }
 }
 
-// Uitloggen
+// Knop in zijbalk/menu: uitloggen als je ingelogd bent, anders het inlogscherm
+function sbUitlogOfIn(){ if (typeof _sbUser !== 'undefined' && _sbUser) sbUitloggen(); else loginToon(); }
+// Uitloggen (oude eenvoudige variant; de knoppen gebruiken nu sbUitloggen)
 async function sbSignOut() {
   if (_sb) await _sb.auth.signOut();
   _sbUser = null; try { sbBijwerken(); } catch(e) {}
