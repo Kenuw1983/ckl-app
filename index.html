@@ -669,6 +669,24 @@ mark.zk-m{background:none;color:var(--acc);font-weight:800}
 /* ─── BIJLAGE ─────────────────────────────────────────────────────── */
 .bijlage-pill{display:inline-flex;align-items:center;gap:4px;background:var(--bg3);border:1px solid var(--border2);border-radius:20px;padding:2px 9px;font-size:11px;color:var(--text2);cursor:pointer;margin-top:3px;transition:all var(--tr)}
 .bijlage-pill:hover{background:var(--bg4)}
+#uScanPaneel{display:flex;gap:12px;align-items:flex-start;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin:-6px 0 16px}
+#uScanPaneel .scan-thumb{width:58px;height:78px;object-fit:cover;border-radius:6px;border:1px solid var(--border2);cursor:zoom-in;flex:none;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--text3)}
+#uScanPaneel .scan-body{flex:1;min-width:0}
+#uScanPaneel .scan-titel{font-size:13px;font-weight:600;color:var(--text)}
+#uScanPaneel .scan-sub{font-size:11.5px;color:var(--text3);margin-top:4px}
+#uScanPaneel .scan-bar{height:4px;background:var(--bg4);border-radius:2px;overflow:hidden;margin-top:7px}
+#uScanPaneel .scan-bar>i{display:block;height:100%;width:4%;background:var(--acc,var(--blue));transition:width .3s}
+#uScanPaneel .scan-rij{margin-top:6px;font-size:12px;display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+#uScanPaneel .scan-lbl{color:var(--text3);margin-right:2px;min-width:44px}
+#uScanPaneel .scan-chip{border:1px solid var(--border2);background:var(--bg);border-radius:14px;padding:2px 9px;font-size:12px;cursor:pointer;color:var(--text);white-space:nowrap}
+#uScanPaneel .scan-chip:hover{border-color:var(--acc,var(--blue))}
+#uScanPaneel .scan-chip.on{border-color:var(--acc,var(--blue));color:var(--acc,var(--blue));font-weight:700;background:var(--acc-l,var(--bg))}
+#uScanPaneel .scan-tekst{margin-top:6px;font-size:11.5px;color:var(--text3)}
+#uScanPaneel .scan-tekst summary{cursor:pointer}
+#uScanPaneel pre{white-space:pre-wrap;font-size:11px;max-height:180px;overflow:auto;background:var(--bg);border:1px solid var(--border);padding:6px 8px;border-radius:6px;margin:6px 0 0;color:var(--text2)}
+.scan-twijfel{outline:2px solid var(--amber,#d97706)!important;outline-offset:1px;background:var(--amber-l,rgba(217,119,6,.08))!important}
+#bonGrootOverlay{position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.86);overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:18px;cursor:zoom-out}
+#bonGrootOverlay img{max-width:min(100%,900px);height:auto;background:#fff;border-radius:6px}
 
 /* ─── OFFERTES PAGE ───────────────────────────────────────────────── */
 #page-offertes .kpi-grid{margin-bottom:22px}
@@ -1621,6 +1639,7 @@ window.addEventListener('keydown',function(e){var c=document.documentElement.cla
 <div class="modal-overlay" id="uitgaveModal">
   <div class="modal" style="max-width:580px">
     <h2 id="uitgaveModalTitle">Nieuwe uitgave</h2>
+    <div id="uScanPaneel" style="display:none"></div>
     <div class="form-grid" style="margin-bottom:12px">
       <div class="field"><label>Datum *</label><input type="date" id="uDatum" /></div>
       <div class="field"><label>Categorie</label>
@@ -1643,15 +1662,20 @@ window.addEventListener('keydown',function(e){var c=document.documentElement.cla
       <div class="field"><label>Leverancier</label><input id="uLeverancier" placeholder="bijv. Huurbaas B.V." /></div>
     </div>
     <div class="form-grid three" style="margin-bottom:12px">
-      <div class="field"><label>Bedrag excl. BTW (€)</label><input type="number" id="uExcl" step="0.01" min="0" placeholder="0.00" oninput="calcUitgaveTotaal()" /></div>
+      <div class="field"><label>Bedrag excl. BTW (€)</label><input type="number" id="uExcl" step="0.01" min="0" placeholder="0.00" oninput="uitgLaatst='excl';calcUitgaveTotaal()" /></div>
       <div class="field"><label>BTW %</label>
-        <select id="uBtwPct" onchange="calcUitgaveTotaal()">
+        <select id="uBtwPct" onchange="if(uitgLaatst==='orig')uitgLaatst='excl';calcUitgaveTotaal()">
           <option value="21">21%</option>
           <option value="9">9%</option>
           <option value="0">0%</option>
+          <option value="gemengd">Gemengd</option>
         </select>
       </div>
-      <div class="field"><label>Totaal incl. BTW</label><input type="text" id="uTotaal" readonly style="background:var(--bg3);font-weight:600" /></div>
+      <div class="field"><label>Totaal incl. BTW (€)</label><input type="text" inputmode="decimal" id="uTotaal" placeholder="0,00" autocomplete="off" oninput="uitgLaatst='totaal';calcUitgaveTotaal()" style="font-weight:600" title="Typ het totaal van de bon; het bedrag excl. BTW wordt dan berekend" /></div>
+    </div>
+    <div class="form-grid" id="uBtwBedragRij" style="display:none;margin-bottom:12px">
+      <div class="field"><label>BTW-bedrag (€) — zoals op de bon</label><input type="text" inputmode="decimal" id="uBtwBedrag" placeholder="0,00" autocomplete="off" oninput="if(uitgLaatst==='orig')uitgLaatst='excl';calcUitgaveTotaal()" /></div>
+      <div class="field" style="font-size:11.5px;color:var(--text3);align-self:end;padding-bottom:8px">Voor bonnen met 9% én 21% (bijv. supermarkt): vul het totale BTW-bedrag van de bon in.</div>
     </div>
     <div class="field" style="margin-bottom:12px">
       <label style="display:flex;align-items:center;gap:8px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:13px;color:var(--text)">
@@ -2646,7 +2670,7 @@ create policy "Eigen data" on public.app_data
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 // ── Diagnose: versielabel + zichtbare JS-fouten ──
-window.CKL_VERSIE='14-12c online · inloggen: wachtwoord tonen';
+window.CKL_VERSIE='18-12 online · bonnen scannen verbeterd';
 window._cklFouten=[];
 window.addEventListener('error',e=>{window._cklFouten.push((e.message||'')+' @'+(e.lineno||'?'));cklDiagToon();});
 window.addEventListener('unhandledrejection',e=>{window._cklFouten.push('Promise: '+((e.reason&&e.reason.message)||e.reason));cklDiagToon();});
@@ -3569,7 +3593,7 @@ function bankAlsUitgave(id){ const t=bankOpslag().bankTx[id]; if(!t) return; if(
   newUitgave(); bankKoppelTx=id;
   const cat=autoCategorie((t.n||'')+' '+(t.o||''))||'Leveranciersfactuur', pct=CAT_BTW[cat]??21, tot=Math.abs(t.b);
   document.getElementById('uDatum').value=t.d; document.getElementById('uOmschrijving').value=(t.o||t.n||'').slice(0,80); document.getElementById('uLeverancier').value=t.n||(String(t.o||'').replace(/^(BEA|GEA|ECOM),?\s*(APPLE PAY|BETAALPAS)?\s*/i,'').split(/\s{2,}|NR:/)[0].trim().slice(0,40));
-  document.getElementById('uCategorie').value=cat; document.getElementById('uBtwPct').value=String(pct); document.getElementById('uExcl').value=(pct?tot/(1+pct/100):tot).toFixed(2);
+  document.getElementById('uCategorie').value=cat; document.getElementById('uBtwPct').value=String(pct); document.getElementById('uTotaal').value=fmt(tot); uitgLaatst='totaal';
   document.getElementById('uNotitie').value='Geboekt via bankaansluiting'; calcUitgaveTotaal();
 }
 function bankKoppelFactuur(id, fid){ if(!fid) return; const t=bankOpslag().bankTx[id]; const f=(data.facturen||[]).find(x=>x.id===fid); if(!t||!f) return;
@@ -3617,45 +3641,440 @@ function renderBankAansluiting(){
 }
 
 // ── D. BONNETJES UITLEZEN ─────────────────────────────────────────────
+// Versie 2: foto eerst rechtzetten/bijsnijden/belichting egaliseren, dan OCR
+// (kolom-modus), daarna slim uitlezen: totaal met scores, BTW per tarief,
+// datum met plausibiliteit en bekende winkelketens.
 function f3Script(src){ return new Promise((res,rej)=>{ if(document.querySelector('script[src="'+src+'"]')) return res(); const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=()=>rej(new Error('Kon '+src.split('/').slice(-1)[0]+' niet laden (internet nodig)')); document.head.appendChild(s); }); }
-async function bonTekstUitPdf(file){
-  await f3Script('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+const BON_TESS_URL='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+const BON_PDF_URL='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+let _bonWorkerP=null, _bonLog=null, _bonRust=null;
+function bonWorker(){
+  clearTimeout(_bonRust);
+  if(!_bonWorkerP) _bonWorkerP=(async()=>{
+    await f3Script(BON_TESS_URL);
+    const w=await Tesseract.createWorker('nld+eng',1,{ logger:m=>{ try{ if(_bonLog) _bonLog(m); }catch(e){} } });
+    await w.setParameters({ tessedit_pageseg_mode:String((window._bonTest&&_bonTest.psm)||6), preserve_interword_spaces:'1', user_defined_dpi:'300' });
+    return w;
+  })().catch(e=>{ _bonWorkerP=null; throw e; });
+  return _bonWorkerP;
+}
+function bonWorkerRust(){ clearTimeout(_bonRust); _bonRust=setTimeout(async()=>{ const p=_bonWorkerP; _bonWorkerP=null; try{ (await p).terminate(); }catch(e){} }, 180000); }
+
+// ── beeld ──
+function bonCanvas(w,h){ const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(w)); c.height=Math.max(1,Math.round(h)); return c; }
+function bonLaadAfb(file){ return new Promise((res,rej)=>{ const u=URL.createObjectURL(file), i=new Image(); i.onload=()=>{ res(i); setTimeout(()=>URL.revokeObjectURL(u),2000); }; i.onerror=()=>{ URL.revokeObjectURL(u); rej(new Error('deze foto kan niet geopend worden; probeer jpg of png')); }; i.src=u; }); }
+function bonOtsu(hist,total){ let sum=0; for(let i=0;i<256;i++) sum+=i*hist[i]; let sB=0,wB=0,max=-1,t=127; for(let i=0;i<256;i++){ wB+=hist[i]; if(!wB) continue; const wF=total-wB; if(!wF) break; sB+=i*hist[i]; const mB=sB/wB, mF=(sum-sB)/wF, v=wB*wF*(mB-mF)*(mB-mF); if(v>max){max=v;t=i;} } return t; }
+function bonMorf(m,w,h,r,groei){ // binaire dilatatie (groei) of erosie, scheidbaar
+  const t=new Uint8Array(m.length), o=new Uint8Array(m.length), P=new Int32Array(Math.max(w,h)+1);
+  for(let y=0;y<h;y++){ const b=y*w; P[0]=0; for(let x=0;x<w;x++) P[x+1]=P[x]+m[b+x];
+    for(let x=0;x<w;x++){ const lo=Math.max(0,x-r), hi=Math.min(w,x+r+1), c=P[hi]-P[lo]; t[b+x]=groei?(c>0?1:0):(c===hi-lo?1:0); } }
+  for(let x=0;x<w;x++){ P[0]=0; for(let y=0;y<h;y++) P[y+1]=P[y]+t[y*w+x];
+    for(let y=0;y<h;y++){ const lo=Math.max(0,y-r), hi=Math.min(h,y+r+1), c=P[hi]-P[lo]; o[y*w+x]=groei?(c>0?1:0):(c===hi-lo?1:0); } }
+  return o;
+}
+// Zoek het papier (licht of kleurloos, ook in de schaduw) op de achtergrond → uitsnede + masker, of null
+function bonPapierKader(base){
+  const W=base.width, H=base.height, s=Math.min(1,600/Math.max(W,H)), w=Math.max(8,Math.round(W*s)), h=Math.max(8,Math.round(H*s)), n=w*h;
+  const c=bonCanvas(w,h), x=c.getContext('2d',{willReadFrequently:true}); x.drawImage(base,0,0,w,h);
+  const d=x.getImageData(0,0,w,h).data, v=new Uint8Array(n), hist=new Uint32Array(256), kleurloos=new Uint8Array(n);
+  for(let i=0,j=0;i<n;i++,j+=4){ const mn=Math.min(d[j],d[j+1],d[j+2]), mx=Math.max(d[j],d[j+1],d[j+2]); v[i]=mn; hist[mn]++; kleurloos[i]=(mx>50&&(mx-mn)<mx*0.22)?1:0; }
+  const t=bonOtsu(hist,n); let m=new Uint8Array(n), cnt=0;
+  for(let i=0;i<n;i++) if(v[i]>t||kleurloos[i]){ m[i]=1; cnt++; }
+  if(cnt<n*0.06||cnt>n*0.93) return null;
+  const r=Math.max(2,Math.round(Math.min(w,h)/60));
+  m=bonMorf(bonMorf(m,w,h,r,true),w,h,r,false);
+  const lab=new Int32Array(n), q=new Int32Array(n); let best=0, bb=null, id=0, bid=0;
+  for(let i=0;i<n;i++){ if(!m[i]||lab[i]) continue; id++; let qh=0,qt=0,area=0,x0=w,y0=h,x1=0,y1=0; q[qt++]=i; lab[i]=id;
+    while(qh<qt){ const p=q[qh++], px=p%w, py=(p-px)/w; area++; if(px<x0)x0=px; if(px>x1)x1=px; if(py<y0)y0=py; if(py>y1)y1=py;
+      if(px>0&&m[p-1]&&!lab[p-1]){lab[p-1]=id;q[qt++]=p-1;} if(px<w-1&&m[p+1]&&!lab[p+1]){lab[p+1]=id;q[qt++]=p+1;}
+      if(py>0&&m[p-w]&&!lab[p-w]){lab[p-w]=id;q[qt++]=p-w;} if(py<h-1&&m[p+w]&&!lab[p+w]){lab[p+w]=id;q[qt++]=p+w;} }
+    if(area>best){ best=area; bb={x0,y0,x1,y1}; bid=id; } }
+  if(!bb||best<n*0.06) return null;
+  const bw=bb.x1-bb.x0+1, bh=bb.y1-bb.y0+1; if(bw*bh>n*0.9) return null;
+  let mk=new Uint8Array(n); for(let i=0;i<n;i++) if(lab[i]===bid) mk[i]=1;
+  // achtergrond buiten het papier wit maken (iets ruimer dan het papier)
+  const ruim=bonMorf(mk,w,h,Math.max(1,r>>1),true), wc=bonCanvas(w,h), wx=wc.getContext('2d'), wd=wx.createImageData(w,h);
+  for(let i=0,j=0;i<n;i++,j+=4){ wd.data[j]=wd.data[j+1]=wd.data[j+2]=255; wd.data[j+3]=ruim[i]?0:255; }
+  wx.putImageData(wd,0,0);
+  mk=bonMorf(mk,w,h,r*2,false); // papierrand zelf niet meetellen bij de richting
+  const mx=Math.round(bw*0.03)+2, my=Math.round(bh*0.03)+2;
+  const x0=Math.max(0,bb.x0-mx), y0=Math.max(0,bb.y0-my), x1=Math.min(w,bb.x1+1+mx), y1=Math.min(h,bb.y1+1+my);
+  return { x:x0/s, y:y0/s, w:(x1-x0)/s, h:(y1-y0)/s, masker:mk, mw:w, mh:h, ms:s, wit:wc };
+}
+// Richting van de tekstregels (scheefstand én 90° gedraaid) en regelafstand
+function bonRichting(base,k){
+  const sa=Math.min(1,1000/Math.max(k.w,k.h)), w=Math.max(8,Math.round(k.w*sa)), h=Math.max(8,Math.round(k.h*sa)), n=w*h;
+  const c=bonCanvas(w,h), x=c.getContext('2d',{willReadFrequently:true}); x.drawImage(base,k.x,k.y,k.w,k.h,0,0,w,h);
+  const d=x.getImageData(0,0,w,h).data, L=new Uint8Array(n);
+  for(let i=0,j=0;i<n;i++,j+=4) L[i]=(d[j]*77+d[j+1]*150+d[j+2]*29)>>8;
+  const W1=w+1, I=new Float64Array(W1*(h+1));
+  for(let y=0;y<h;y++){ let rij=0; for(let xx=0;xx<w;xx++){ rij+=L[y*w+xx]; I[(y+1)*W1+xx+1]=I[y*W1+xx+1]+rij; } }
+  const r=Math.max(6,Math.round(Math.max(w,h)/50)), X=[], Y=[], M=k.masker;
+  for(let y=0;y<h;y++){ const ya=Math.max(0,y-r), yb=Math.min(h,y+r+1);
+    for(let xx=0;xx<w;xx++){ const xa=Math.max(0,xx-r), xb=Math.min(w,xx+r+1), ar=(xb-xa)*(yb-ya), som=I[yb*W1+xb]-I[ya*W1+xb]-I[yb*W1+xa]+I[ya*W1+xa], l=L[y*w+xx];
+      if(l*ar<som*0.8 && som/ar-l>22){
+        if(M){ const mx=Math.min(k.mw-1,((k.x+xx/sa)*k.ms)|0), my=Math.min(k.mh-1,((k.y+y/sa)*k.ms)|0); if(!M[my*k.mw+mx]) continue; }
+        X.push(xx); Y.push(y); } } }
+  if(X.length<150) return { phi:0, pitch:null };
+  const D=Math.ceil(Math.hypot(w,h))+2, prof=new Float32Array(2*D+2);
+  const stap=Math.max(1,Math.floor(X.length/60000));
+  const profiel=phi=>{ const a=phi*Math.PI/180, s=Math.sin(a), co=Math.cos(a); prof.fill(0); for(let i=0;i<X.length;i+=stap) prof[Math.round(-X[i]*s+Y[i]*co)+D]++; return prof; };
+  const maat=phi=>{ const p=profiel(phi); let lo=0, hi=p.length-1; while(lo<hi&&!p[lo]) lo++; while(hi>lo&&!p[hi]) hi--;
+    let sq=0, mx=0, leeg=0; for(let i=lo;i<=hi;i++){ sq+=p[i]*p[i]; if(p[i]>mx) mx=p[i]; } for(let i=lo;i<=hi;i++) if(p[i]<=mx*0.03) leeg++;
+    return { sq, leeg: leeg/Math.max(1,hi-lo+1) }; };
+  const zoek=(van,tot)=>{ let b=van, bs=-1; for(let phi=van;phi<=tot+1e-9;phi+=1){ const v=maat(phi).sq; if(v>bs){bs=v;b=phi;} }
+    const g=b; for(let phi=g-1;phi<=g+1.001;phi+=0.25){ const v=maat(phi).sq; if(v>bs){bs=v;b=phi;} } return { phi:b, ...maat(b) }; };
+  const hor=zoek(-15,15), ver=zoek(75,105);
+  const best = ver.leeg > hor.leeg+0.08 && ver.leeg > hor.leeg*1.6 ? ver : hor;
+  // teksthoogte: mediane hoogte van de tekstregels in het profiel
+  const p=profiel(best.phi); let lo=0, hi=p.length-1, mx=0; while(lo<hi&&!p[lo]) lo++; while(hi>lo&&!p[hi]) hi--;
+  for(let i=lo;i<=hi;i++) if(p[i]>mx) mx=p[i];
+  const runs=[]; let st=-1; for(let i=lo;i<=hi+1;i++){ if(i<=hi&&p[i]>mx*0.08){ if(st<0) st=i; } else if(st>=0){ if(i-st>=2) runs.push(i-st); st=-1; } }
+  runs.sort((a,b)=>a-b);
+  const med=runs.length?runs[runs.length>>1]:0, echte=runs.filter(v=>v>=Math.max(3,med*0.35));
+  const tekstH = echte.length>=3 ? echte[Math.floor(echte.length*0.35)] : null; // laag kwantiel: schuine/samengesmolten regels tellen minder mee
+  return { phi:best.phi, tekstH: tekstH? tekstH/sa : null, dbg:{h:[hor.phi,+hor.leeg.toFixed(3)], v:[ver.phi,+ver.leeg.toFixed(3)], pts:X.length, runs:runs.length, p:[runs[Math.floor(runs.length*0.1)],runs[Math.floor(runs.length*0.3)],runs[runs.length>>1]].map(v=>v&&Math.round(v/sa))} };
+}
+function bonRender(src,k,rot,schaal,wit){
+  const sw=k.w*schaal, sh=k.h*schaal, a=rot*Math.PI/180, ca=Math.abs(Math.cos(a)), sn=Math.abs(Math.sin(a));
+  const c=bonCanvas(sw*ca+sh*sn, sw*sn+sh*ca), x=c.getContext('2d');
+  x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.imageSmoothingEnabled=true; x.imageSmoothingQuality='high';
+  x.translate(c.width/2,c.height/2); x.rotate(a); x.drawImage(src,k.x,k.y,k.w,k.h,-sw/2,-sh/2,sw,sh);
+  if(wit) x.drawImage(wit.c,wit.x,wit.y,wit.w,wit.h,-sw/2,-sh/2,sw,sh);
+  return c;
+}
+function bonRaster(g,gw,gh,r,max){ // max-filter of gemiddelde (box) op een klein raster, scheidbaar
+  const t=new Float32Array(g.length), o=new Float32Array(g.length);
+  for(let y=0;y<gh;y++) for(let x=0;x<gw;x++){ let v=max?0:0, c=0; for(let k=Math.max(0,x-r);k<=Math.min(gw-1,x+r);k++){ const u=g[y*gw+k]; if(max){ if(u>v) v=u; } else { v+=u; c++; } } t[y*gw+x]=max?v:v/c; }
+  for(let x=0;x<gw;x++) for(let y=0;y<gh;y++){ let v=0, c=0; for(let k=Math.max(0,y-r);k<=Math.min(gh-1,y+r);k++){ const u=t[k*gw+x]; if(max){ if(u>v) v=u; } else { v+=u; c++; } } o[y*gw+x]=max?v:v/c; }
+  return o;
+}
+// Belichting egaliseren (schaduw weg) en contrast oprekken → grijs beeld
+function bonVlak(c,binair){
+  const W=c.width, H=c.height, x=c.getContext('2d',{willReadFrequently:true}), img=x.getImageData(0,0,W,H), d=img.data, n=W*H, L=new Uint8Array(n);
+  for(let i=0,j=0;i<n;i++,j+=4) L[i]=(d[j]*77+d[j+1]*150+d[j+2]*29)>>8;
+  const f=Math.max(8,Math.round(Math.max(W,H)/110)), gw=Math.ceil(W/f), gh=Math.ceil(H/f); let g=new Float32Array(gw*gh);
+  for(let y=0;y<H;y++){ const gy=((y/f)|0)*gw, r=y*W; for(let xx=0;xx<W;xx++){ const v=L[r+xx], k=gy+((xx/f)|0); if(v>g[k]) g[k]=v; } }
+  g=bonRaster(g,gw,gh,2,true); g=bonRaster(g,gw,gh,2,false); g=bonRaster(g,gw,gh,1,false);
+  const out=new Uint8Array(n), hist=new Uint32Array(256);
+  for(let y=0;y<H;y++){ let fy=(y+0.5)/f-0.5; if(fy<0) fy=0; let y0=fy|0; if(y0>gh-1) y0=gh-1; const y1=Math.min(gh-1,y0+1), ty=fy-y0;
+    for(let xx=0;xx<W;xx++){ let fx=(xx+0.5)/f-0.5; if(fx<0) fx=0; let x0=fx|0; if(x0>gw-1) x0=gw-1; const x1=Math.min(gw-1,x0+1), tx=fx-x0;
+      const b=(g[y0*gw+x0]*(1-tx)+g[y0*gw+x1]*tx)*(1-ty)+(g[y1*gw+x0]*(1-tx)+g[y1*gw+x1]*tx)*ty;
+      let v=b>12? L[y*W+xx]*255/b : 255; if(v>255) v=255; v=v|0; out[y*W+xx]=v; hist[v]++; } }
+  let acc=0, lo=0; const lim=n*0.01; for(let i=0;i<256;i++){ acc+=hist[i]; if(acc>=lim){ lo=i; break; } }
+  lo=Math.min(lo,170); const hi=244, sc=255/Math.max(30,hi-lo), bin=binair;
+  for(let i=0,j=0;i<n;i++,j+=4){ let v=(out[i]-lo)*sc; v=v<0?0:v>255?255:v; if(bin) v=v<150?0:255; d[j]=d[j+1]=d[j+2]=v; d[j+3]=255; }
+  x.putImageData(img,0,0); return c;
+}
+// Lange dunne horizontale en verticale lijnen (tabelranden, onderstrepingen) wegpoetsen: die verstoren de tekstherkenning.
+// Tekst blijft staan: letters hebben dikke staande delen, een lijn is over de hele lengte dun.
+function bonLijnenWeg(c,tekstH,info){
+  const W=c.width, H=c.height, x=c.getContext('2d',{willReadFrequently:true}), img=x.getImageData(0,0,W,H), d=img.data, n=W*H;
+  const zw=new Uint8Array(n); for(let i=0,j=0;i<n;i++,j+=4) zw[i]=d[j]<140?1:0;
+  const dun=Math.max(3,Math.round(tekstH*0.22)), Lmin=Math.max(80,Math.round(tekstH*7));
+  const dunV=new Uint8Array(n), dunH=new Uint8Array(n);
+  for(let xx=0;xx<W;xx++){ let st=-1; for(let y=0;y<=H;y++){ const v=y<H&&zw[y*W+xx]; if(v&&st<0) st=y; else if(!v&&st>=0){ if(y-st<=dun) for(let q=st;q<y;q++) dunV[q*W+xx]=1; st=-1; } } }
+  for(let y=0;y<H;y++){ let st=-1; for(let xx=0;xx<=W;xx++){ const v=xx<W&&zw[y*W+xx]; if(v&&st<0) st=xx; else if(!v&&st>=0){ if(xx-st<=dun) for(let q=st;q<xx;q++) dunH[y*W+q]=1; st=-1; } } }
+  const weg=new Uint8Array(n); let tel=0;
+  // horizontale lijn: aaneengesloten dunne stukjes (1 px op/neer toegestaan voor schuine lijnen)
+  for(let y=1;y<H-1;y++){ let st=-1; for(let xx=0;xx<=W;xx++){ const v=xx<W&&(dunV[y*W+xx]||dunV[(y-1)*W+xx]||dunV[(y+1)*W+xx]); if(v&&st<0) st=xx; else if(!v&&st>=0){ if(xx-st>=Lmin){ tel++; for(let q=st;q<xx;q++) for(const yy of [y-1,y,y+1]) if(dunV[yy*W+q]) weg[yy*W+q]=1; } st=-1; } } }
+  for(let xx=1;xx<W-1;xx++){ let st=-1; for(let y=0;y<=H;y++){ const v=y<H&&(dunH[y*W+xx]||dunH[y*W+xx-1]||dunH[y*W+xx+1]); if(v&&st<0) st=y; else if(!v&&st>=0){ if(y-st>=Lmin){ tel++; for(let q=st;q<y;q++) for(const q2 of [xx-1,xx,xx+1]) if(dunH[q*W+q2]) weg[q*W+q2]=1; } st=-1; } } }
+  if(info) info.lijnen=tel;
+  if(!tel) return c;
+  for(let i=0;i<n;i++) if(weg[i]){ d[i*4]=d[i*4+1]=d[i*4+2]=255; }
+  x.putImageData(img,0,0); return c;
+}
+// Krullende bon: regels per verticale strook uitlijnen (strook voor strook, kleine verschuivingen).
+// Alleen toepassen als de regels er aantoonbaar scherper van worden.
+function bonOntkrul(c,tekstH,info){
+  const W=c.width, H=c.height, sa=Math.min(1,700/W), w=Math.max(8,Math.round(W*sa)), h=Math.max(8,Math.round(H*sa)), n=w*h;
+  const k=bonCanvas(w,h), x=k.getContext('2d',{willReadFrequently:true}); x.drawImage(c,0,0,w,h);
+  const d=x.getImageData(0,0,w,h).data, L=new Uint8Array(n); for(let i=0,j=0;i<n;i++,j+=4) L[i]=d[j];
+  const W1=w+1, I=new Float64Array(W1*(h+1));
+  for(let y=0;y<h;y++){ let rij=0; for(let xx=0;xx<w;xx++){ rij+=L[y*w+xx]; I[(y+1)*W1+xx+1]=I[y*W1+xx+1]+rij; } }
+  const r=Math.max(4,Math.round(w/40)), N=Math.max(4,Math.min(10,Math.round(w/70))), sw=w/N;
+  const P=Array.from({length:N},()=>new Float32Array(h)), ink=new Float32Array(N);
+  for(let y=0;y<h;y++){ const ya=Math.max(0,y-r), yb=Math.min(h,y+r+1);
+    for(let xx=0;xx<w;xx++){ const xa=Math.max(0,xx-r), xb=Math.min(w,xx+r+1), ar=(xb-xa)*(yb-ya), som=I[yb*W1+xb]-I[ya*W1+xb]-I[yb*W1+xa]+I[ya*W1+xa], l=L[y*w+xx];
+      if(l*ar<som*0.8&&som/ar-l>22){ const s=Math.min(N-1,(xx/sw)|0); P[s][y]++; ink[s]++; } } }
+  const R=P.map(p=>p.slice());
+  P.forEach(p=>{ for(let y=1;y<h-1;y++) p[y]=(p[y-1]+2*p[y]+p[y+1])/4; });
+  const th=Math.max(4,tekstH*sa), maxd=Math.max(2,Math.round(th*0.7)), minInk=Math.max(30,Math.max(...ink)*0.12);
+  let c0=0; for(let s=1;s<N;s++) if(ink[s]>ink[c0]) c0=s;
+  const off=new Float32Array(N);
+  const schuif=(a,b)=>{ let bd=0, bs=-1, s0=0; for(let dd=-maxd;dd<=maxd;dd++){ let t=0; for(let y=Math.max(0,-dd);y<h&&y+dd<h;y++) t+=a[y]*b[y+dd]; if(dd===0) s0=t; if(t>bs){bs=t;bd=dd;} } return bs>s0*1.03?bd:0; };
+  for(const dir of [1,-1]){ let g=c0; for(let s=c0+dir;s>=0&&s<N;s+=dir){ if(ink[s]<minInk){ off[s]=off[g]; continue; } off[s]=off[g]+schuif(P[g],P[s]); g=s; } }
+  const maxOff=Math.max(...Array.from(off).map(Math.abs));
+  // winst: scherpte van het totale regelprofiel met en zonder verschuiving
+  const scherp=sh=>{ const tot=new Float32Array(h+2*maxd*N+2), o=maxd*N+1; for(let s=0;s<N;s++){ const q=Math.round(sh?off[s]:0); for(let y=0;y<h;y++) if(R[s][y]) tot[y-q+o]+=R[s][y]; } let t=0; for(let i=0;i<tot.length;i++) t+=tot[i]*tot[i]; return t; };
+  const winst=maxOff>=2? scherp(true)/Math.max(1,scherp(false)) : 1;
+  if(info) info.krul={off:Array.from(off).map(v=>Math.round(v/sa)), winst:+winst.toFixed(2)};
+  if(maxOff<2||winst<1.06) return c;
+  const marge=Math.ceil(maxOff/sa)+2, out=bonCanvas(W,H+2*marge), ox=out.getContext('2d'); ox.fillStyle='#fff'; ox.fillRect(0,0,out.width,out.height);
+  const dyBij=px=>{ const f=(px*sa)/sw-0.5; if(f<=0) return off[0]/sa; if(f>=N-1) return off[N-1]/sa; const i=Math.floor(f), t=f-i; return (off[i]*(1-t)+off[i+1]*t)/sa; };
+  const st=3; for(let px=0;px<W;px+=st){ const bw=Math.min(st,W-px); ox.drawImage(c,px,0,bw,H,px,marge-Math.round(dyBij(px+bw/2)),bw,H); }
+  return out;
+}
+async function bonOcr(c,voortgang,psm){
+  _bonLog=m=>{ if(voortgang) voortgang(m); };
+  try { const w=await bonWorker();
+    const opt=psm?{tessedit_pageseg_mode:String(psm)}:{};
+    const r=await w.recognize(c,opt,{text:true,blocks:false,hocr:false,tsv:false}); return { tekst:r.data.text||'', conf:+r.data.confidence||0 }; }
+  finally { _bonLog=null; }
+}
+// Foto → tekst. Probeert bij twijfel de andere leesrichting.
+async function bonOcrBeeld(src,voortgang,info,isPdf,opt){
+  const T=Object.assign({},window._bonTest||{},opt||{});
+  const W=src.naturalWidth||src.width, H=src.naturalHeight||src.height;
+  if(!W||!H) throw new Error('lege afbeelding');
+  const s0=Math.min(1,2400/Math.max(W,H)), base=bonCanvas(W*s0,H*s0); base.getContext('2d').drawImage(src,0,0,base.width,base.height);
+  const kb=(!isPdf&&!T.geenKader&&bonPapierKader(base)) || {x:0,y:0,w:base.width,h:base.height};
+  const rich=T.geenRicht?{phi:0,pitch:null}:bonRichting(base,kb);
+  const k={x:kb.x/s0, y:kb.y/s0, w:kb.w/s0, h:kb.h/s0};
+  const wit=(kb.wit&&!T.geenWit)?{c:kb.wit, x:kb.x*kb.ms, y:kb.y*kb.ms, w:kb.w*kb.ms, h:kb.h*kb.ms}:null;
+  const th=rich.tekstH? rich.tekstH/s0 : null, doel=T.tekstH||32;
+  let schaal = th ? doel/th : 2200/Math.max(k.w,k.h);
+  schaal=Math.max(schaal, Math.min(1, 2400/Math.max(k.w,k.h)));
+  schaal=Math.min(schaal,3, 4200/Math.max(k.w,k.h), Math.sqrt(7e6/(k.w*k.h)));
+  info.kader=kb.w<base.width-1||kb.h<base.height-1; info.hoek=+rich.phi.toFixed(2); info.richting=rich.dbg; info.tekstH=th?Math.round(th):null; info.schaal=+schaal.toFixed(2);
+  const r0=-rich.phi, volgorde=[r0, r0+180];
+  let best=null;
+  for(let i=0;i<volgorde.length;i++){
+    let c=bonVlak(bonRender(src,k,volgorde[i],schaal,wit),T.bin); if(!T.geenKrul) c=bonOntkrul(c,doel,info); if(!T.geenLijn) c=bonLijnenWeg(c,doel,info);
+    const o=await bonOcr(c, voortgang?(m=>voortgang(m,i+(T.poging||0))):null, T.psm2); o.rot=volgorde[i];
+    if(window._bonTest&&_bonTest.bewaar) o.beeld=c.toDataURL('image/jpeg',0.8);
+    c.width=c.height=1;
+    if(!best||o.conf>best.conf) best=o;
+    if(o.conf>=(T.drempel||45)) break;
+  }
+  info.conf=Math.round(best.conf); info.rotatie=Math.round(best.rot); info.rot=best.rot; if(best.beeld) info.beeld=best.beeld;
+  base.width=base.height=1;
+  return best;
+}
+async function bonPdf(file){
+  await f3Script(BON_PDF_URL);
   pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise; let txt='';
-  for(let i=1;i<=Math.min(pdf.numPages,3);i++){ const p=await pdf.getPage(i); const c=await p.getTextContent();
-    let lastY=null; c.items.forEach(it=>{ const y=Math.round(it.transform[5]); txt+=(lastY!==null&&Math.abs(y-lastY)>3?'\n':' ')+it.str; lastY=y; }); txt+='\n'; }
+  return pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+}
+async function bonTekstUitPdf(file,pdf){
+  pdf=pdf||await bonPdf(file); let txt='';
+  for(let i=1;i<=Math.min(pdf.numPages,3);i++){ const p=await pdf.getPage(i), c=await p.getTextContent();
+    const rijen=[]; c.items.forEach(it=>{ if(!it.str||!it.str.trim()) return; const y=it.transform[5], x=it.transform[4]; let r=rijen.find(r=>Math.abs(r.y-y)<=3); if(!r){ r={y,items:[]}; rijen.push(r); } r.items.push({x,s:it.str,w:it.width||0}); });
+    rijen.sort((a,b)=>b.y-a.y).forEach(r=>{ r.items.sort((a,b)=>a.x-b.x); let s='', eind=null; r.items.forEach(it=>{ s+=(eind!=null&&it.x-eind>12?'   ':(s?' ':''))+it.s; eind=it.x+it.w; }); txt+=s.replace(/\s+$/,'')+'\n'; });
+    txt+='\n'; }
   return txt;
 }
-async function bonTekstUitAfbeelding(file){
-  await f3Script('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
-  const r=await Tesseract.recognize(file,'nld+eng'); return r.data.text||'';
+async function bonPdfNaarCanvas(pdf){
+  const p=await pdf.getPage(1), v0=p.getViewport({scale:1}), sc=Math.min(3,2400/Math.max(v0.width,v0.height)), vp=p.getViewport({scale:sc});
+  const c=bonCanvas(vp.width,vp.height), x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height);
+  await p.render({canvasContext:x, viewport:vp}).promise; return c;
 }
+async function bonTekstUitAfbeelding(file){ const img=await bonLaadAfb(file); return (await bonOcrBeeld(img,null,{},false)).tekst; }
+// Hoofdfunctie: bestand → { tekst, A (analyse), info }
+async function bonLees(file,voortgang){
+  const info={}; let tekst='', bron='foto', bronBeeld=null, pdfScan=false;
+  if(file.type==='application/pdf' || /\.pdf$/i.test(file.name||'')){
+    const pdf=await bonPdf(file); const t=await bonTekstUitPdf(file,pdf);
+    if((t.match(/[A-Za-z0-9]/g)||[]).length>=40){ tekst=t; bron='pdf'; }
+    else { bron='pdf-scan'; pdfScan=true; bronBeeld=await bonPdfNaarCanvas(pdf); }
+  } else bronBeeld=await bonLaadAfb(file);
+  let A;
+  if(bronBeeld){
+    tekst=(await bonOcrBeeld(bronBeeld,voortgang,info,pdfScan)).tekst; A=bonAnalyse(tekst);
+    const punten=a=>(a.totaal?1:0)+(a.zeker.totaal?3:0)+(a.zeker.btw?1:0)+(a.zeker.datum?1:0)+(a.zeker.leverancier?1:0);
+    if(!A.zeker.totaal && !(window._bonTest&&_bonTest.geenTweede)){ // tweede poging: groter, zwart-wit, andere indeling
+      try { const info2={}; const t2=(await bonOcrBeeld(bronBeeld,voortgang,info2,pdfScan,{tekstH:40,bin:true,rot:info.rot,poging:1})).tekst, A2=bonAnalyse(t2);
+        info.tweede=punten(A2)+' vs '+punten(A);
+        if(punten(A2)>punten(A)){ A=A2; tekst=t2; } } catch(e){ console.warn('bon tweede poging',e); }
+    }
+  } else A=bonAnalyse(tekst);
+  bonWorkerRust();
+  info.bron=bron;
+  return { tekst, A, info };
+}
+// ── uitlezen ──
 function bonNaarBedrag(s){ s=String(s).replace(/\s/g,''); if(/,\d{2}$/.test(s)) s=s.replace(/\./g,'').replace(',','.'); else s=s.replace(/,/g,''); return parseFloat(s); }
+function bonRegelNorm(l){
+  let s=String(l).replace(/[‘’`´]/g,"'").replace(/[—–]/g,'-');
+  // OCR-verwarring in getallen: O→0, I/l/|→1, S→5, B→8 (alleen in bedrag- of datumachtige stukken met cijfers)
+  s=s.replace(/[0-9OoIl|SB]{1,6}(?:\s?[.,]\s?[0-9OoIl|SB]{2,4})+(?![0-9A-Za-z])|[0-9OoIl|]{1,4}[-\/.][0-9OoIl|]{1,2}[-\/.][0-9OoIl|]{2,4}/g,
+    m=> m.replace(/\D/g,'').length>=2 ? m.replace(/[Oo]/g,'0').replace(/[Il|]/g,'1').replace(/S/g,'5').replace(/B/g,'8') : m);
+  s=s.replace(/(\d)\s+([.,])(\d{2})(?!\d)/g,'$1$2$3').replace(/(\d)([.,])\s+(\d{2})(?!\d)/g,'$1$2$3');
+  return s;
+}
+const BON_BEDRAG_RE=/(-\s?)?(?:€|EUR|eur|E)?\s?(\d{1,3}(?:\.\d{3})+,\d{2}|\d{1,3}(?:,\d{3})+\.\d{2}|\d{1,6},\d{2}|\d{1,6}\.\d{2})(?![\d%])(\s?-(?![\d\s]*\d))?/g;
+function bonBedragen(l,los){
+  if(los){ const out=[]; String(l).replace(/(^|[^\d.,])(\d{1,6}),(\d{2})\d(?![\d,.])/g,(m,a,b,c)=>{ out.push(parseFloat(b+'.'+c)); return m; }); return out; }
+  const s=String(l).replace(/\b\d{1,2}\s?[-\/.]\s?\d{1,2}\s?[-\/.]\s?(?:\d{4}|\d{2})\b/g,' ').replace(/\b(?:19|20)\d\d[-\/.]\d{1,2}[-\/.]\d{1,2}\b/g,' ')
+    .replace(/\b\d{1,2}:\d{2}(?::\d{2})?\b/g,' ').replace(/\d+(?:[.,]\d+)?\s?%/g,' ').replace(/\d+[.,]\d{2,3}\s?(?:l|ltr|liter|kg|km|kwh|m)\b/gi,' ').replace(/[x×]\s?\d+[.,]\d{2,3}\b/gi,' ');
+  const out=[]; let m; BON_BEDRAG_RE.lastIndex=0;
+  while((m=BON_BEDRAG_RE.exec(s))){ const p=m.index+(m[0].length-m[0].replace(/^\s+/,'').length), voor=s[p-1];
+    if(voor&&/[\d.,\/]/.test(voor)) continue;
+    let v=bonNaarBedrag(m[2]); if(isNaN(v)) continue; if(m[1]||m[3]) v=-v; out.push(v); }
+  return out;
+}
+const BON_KETENS=[
+  [/ALBERT\s*HEI[J1I]N|\bAH\.NL\b|\bAH\s+TO\s+GO\b/,'Albert Heijn','Andere',9],[/\bJUMBO\b/,'Jumbo','Andere',9],[/\bLIDL\b/,'Lidl','Andere',9],[/\bALDI\b/,'Aldi','Andere',9],
+  [/\bPLUS\s+(SUPERMARKT|RETAIL)|\bPLUS\.NL\b/,'PLUS','Andere',9],[/\bDIRK\s+VAN\s+DEN\s+BROEK|\bDIRK\.NL\b/,'Dirk','Andere',9],[/DEKAMARKT/,'DekaMarkt','Andere',9],[/\bCOOP\b/,'Coop','Andere',9],
+  [/\bSPAR\b/,'Spar','Andere',9],[/\bVOMAR\b/,'Vomar','Andere',9],[/HOOGVLIET/,'Hoogvliet','Andere',9],[/EKOPLAZA/,'Ekoplaza','Andere',9],[/\bPICNIC\b/,'Picnic','Andere',9],
+  [/\bACTION\b/,'Action','Kantoorkosten',21],[/\bHEMA\b/,'HEMA','Kantoorkosten',21],[/KRUIDVAT/,'Kruidvat','Andere',21],[/\bETOS\b/,'Etos','Andere',21],[/BLOKKER/,'Blokker','Kantoorkosten',21],
+  [/\bXENOS\b/,'Xenos','Andere',21],[/\bBRUNA\b/,'Bruna','Kantoorkosten',21],[/PRIMERA/,'Primera','Kantoorkosten',21],
+  [/\bGAMMA\b/,'GAMMA','Kantoorkosten',21],[/\bPRAXIS\b/,'Praxis','Kantoorkosten',21],[/\bKARWEI\b/,'Karwei','Kantoorkosten',21],[/HORNBACH/,'Hornbach','Kantoorkosten',21],
+  [/BAUHAUS/,'Bauhaus','Kantoorkosten',21],[/\bHUBO\b/,'Hubo','Kantoorkosten',21],[/BOUWMAAT/,'Bouwmaat','Kantoorkosten',21],[/\bFORMIDO\b/,'Formido','Kantoorkosten',21],[/\bIKEA\b/,'IKEA','Kantoorkosten',21],
+  [/MEDIA\s*MARKT/,'MediaMarkt','Kantoorkosten',21],[/COOLBLUE/,'Coolblue','Kantoorkosten',21],[/\bBOL\.?COM\b/,'bol.com','Kantoorkosten',21],[/\bAMAZON\b/,'Amazon','Kantoorkosten',21],
+  [/\bBCC\b/,'BCC','Kantoorkosten',21],[/STAPLES/,'Staples','Kantoorkosten',21],[/OFFICE\s*CENTRE|OFFICE\s*DEPOT/,'Office Centre','Kantoorkosten',21],
+  [/\bSHELL\b/,'Shell','Reiskosten',21],[/\bESSO\b/,'Esso','Reiskosten',21],[/\bBP\b(?!\s*\d)/,'BP','Reiskosten',21],[/TEXACO/,'Texaco','Reiskosten',21],[/TOTAL\s*ENERGIES/,'TotalEnergies','Reiskosten',21],
+  [/\bTANGO\b/,'Tango','Reiskosten',21],[/\bTINQ\b/,'TinQ','Reiskosten',21],[/\bAVIA\b/,'Avia','Reiskosten',21],[/\bGULF\b/,'Gulf','Reiskosten',21],[/\bARGOS\b/,'Argos','Reiskosten',21],[/FASTNED/,'Fastned','Reiskosten',21],
+  [/Q\s?-?\s?PARK/,'Q-Park','Reiskosten',21],[/INTERPARKING/,'Interparking','Reiskosten',21],[/\bAPCOA\b/,'APCOA','Reiskosten',21],[/YELLOWBRICK/,'Yellowbrick','Reiskosten',21],[/PARKBEE/,'ParkBee','Reiskosten',21],
+  [/\bNS\s+(REIZIGERS|INTERNATIONAL)|\bNS\.NL\b/,'NS','Reiskosten',9],[/\bGVB\b/,'GVB','Reiskosten',9],[/\bUBER\b/,'Uber','Reiskosten',9],[/\bTAXI\b/,'Taxi','Reiskosten',9],
+  [/MC\s?DONALD/,"McDonald's",'Andere',9],[/BURGER\s*KING/,'Burger King','Andere',9],[/STARBUCKS/,'Starbucks','Andere',9],[/\bKFC\b/,'KFC','Andere',9],[/\bLA\s*PLACE\b/,'La Place','Andere',9],
+  [/\bMAKRO\b/,'Makro','Andere',21],[/\bSLIGRO\b/,'Sligro','Andere',21],[/\bHANOS\b/,'Hanos','Andere',21],[/POST\s*NL/,'PostNL','Kantoorkosten',21],
+];
+function bonFuzzy(hooi,naald,max){ const n=naald.length, m=hooi.length; if(!n||m<n-max) return false; let prev=new Array(n+1), cur=new Array(n+1);
+  for(let j=0;j<=n;j++) prev[j]=j;
+  for(let i=1;i<=m;i++){ cur[0]=0; for(let j=1;j<=n;j++) cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(hooi[i-1]===naald[j-1]?0:1)); if(cur[n]<=max) return true; const t=prev; prev=cur; cur=t; }
+  return false; }
+function bonLeverancier(L,U){
+  // 1. bekende winkelketen (vroegste vermelding wint)
+  let best=null;
+  BON_KETENS.forEach(k=>{ const m=U.match(k[0]); if(m&&(!best||m.index<best.pos)) best={pos:m.index,naam:k[1],cat:k[2],pct:k[3]}; });
+  if(!best){ // OCR-fouten in de kop: bijna-gelijke naam (1 letter fout)
+    const kop=L.slice(0,8).map(l=>l.toUpperCase().replace(/[^A-Z]/g,''));
+    BON_KETENS.some(k=>{ const naald=k[1].toUpperCase().replace(/[^A-Z]/g,''); if(naald.length<6) return false; const max=naald.length>=10?2:1;
+      if(kop.some(h=>bonFuzzy(h,naald,max))){ best={naam:k[1],cat:k[2],pct:k[3]}; return true; } return false; });
+  }
+  // 2. leverancier die al eerder in de administratie staat
+  const bekend={}; ((typeof data!=='undefined'&&data.uitgaven)||[]).forEach(u=>{ const n=(u.leverancier||'').trim(); if(n.length>=3) bekend[n]=u.categorie||bekend[n]; });
+  const kernVan=n=>n.toUpperCase().replace(/\b(B\.?V\.?|N\.?V\.?|V\.?O\.?F\.?|HOLDING|SERVICES|NEDERLAND|THE|DE|HET)\b/g,' ').replace(/[^A-Z0-9& -]/g,' ').trim().split(/\s+/)[0]||'';
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  if(best){ const eigen=Object.keys(bekend).find(n=>{ const k=kernVan(n), b=best.naam.toUpperCase().replace(/[^A-Z0-9]/g,''); return k.length>=2&&(b.startsWith(k.replace(/[^A-Z0-9]/g,''))||k.replace(/[^A-Z0-9]/g,'').startsWith(b)); });
+    return eigen?{naam:eigen,cat:bekend[eigen]||best.cat,pct:best.pct,zeker:true}:{naam:best.naam,cat:best.cat,pct:best.pct,zeker:true}; }
+  const hit=Object.keys(bekend).sort((a,b)=>b.length-a.length).find(n=>{ const k=kernVan(n); return k.length>=4 && new RegExp('\\b'+esc(k)+'\\b').test(U); });
+  if(hit) return {naam:hit,cat:bekend[hit],pct:null,zeker:true};
+  // 3. eerste zinvolle regel bovenaan de bon
+  const GEN=/^(welkom|bedankt|dank|kassabon|kassa|bon|factuur|invoice|receipt|datum|date|tel|telefoon|fax|www|http|e-?mail|kvk|k\.v\.k|btw|vat|iban|adres|filiaal|winkel|omschrijving|artikel|aantal|prijs|bedrag|tafel|bediende|klant|order|pagina|page|kopie|copy|origineel|terminal|merchant|transactie|pinbetaling)\b/i;
+  const eersteBedrag=L.findIndex(l=>bonBedragen(l).length);
+  const kand=L.slice(0, eersteBedrag>0?Math.min(eersteBedrag,8):8);
+  for(const l0 of kand){
+    let l=l0.replace(/\s{2,}/g,' ').trim();
+    l=l.replace(/^(?:[^A-Za-zÀ-ÿ0-9\s]+\s*|\S\s+|[^A-Za-zÀ-ÿ\s]\S\s+|\S[^A-Za-zÀ-ÿ\s]\s+)+/,'').replace(/[^A-Za-zÀ-ÿ0-9.)']+$/,'').trim();
+    const letters=(l.match(/[A-Za-zÀ-ÿ]/g)||[]).length;
+    if(l.length<3||l.length>42||letters<3||letters/l.length<0.6) continue;
+    if(GEN.test(l)) continue;
+    if(/\b\d{4}\s?[A-Z]{2}\b/.test(l)) continue; // postcode
+    if(/(straat|weg|laan|plein|gracht|kade|singel|dijk|markt|dreef|hof|park|pad)\s*\d/i.test(l)) continue;
+    return {naam:l,cat:null,pct:null,zeker:false};
+  }
+  return {naam:'',cat:null,pct:null,zeker:false};
+}
+const BON_MND={jan:1,feb:2,mrt:3,maa:3,mar:3,apr:4,mei:5,may:5,jun:6,jul:7,aug:8,sep:9,okt:10,oct:10,nov:11,dec:12};
+function bonDatums(L){
+  const res=[], nu=new Date();
+  L.forEach((l,i)=>{
+    const add=(y,m,d,bonus)=>{ y=+y; if(y<100) y+=2000; m=+m; d=+d; if(m>12&&d<=12){ const t=m; m=d; d=t; }
+      if(m<1||m>12||d<1||d>31||y<2000||y>nu.getFullYear()+1) return; const dt=new Date(y,m-1,d); if(dt.getMonth()!==m-1) return;
+      let s=bonus; const dagen=(nu-dt)/864e5;
+      if(dagen<-1) s-=6; else if(dagen<=400) s+=3; else if(dagen<=3*365) s+=1; else s-=2;
+      if(/\b(datum|date|dat\.|tijd|time)\b/i.test(l)) s+=3; if(/\b\d{1,2}:\d{2}\b/.test(l)) s+=2;
+      if(/\b(geldig|vervaldatum|verval|houdbaar|tht|ruilen|retourneren|t\/m|tot\s+en\s+met|geboren|uiterlijk|voor\s+\d)/i.test(l)) s-=4;
+      res.push({iso:y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0'), s, i}); };
+    let m; const r1=/\b(\d{1,2})\s?[-\/.]\s?(\d{1,2})\s?[-\/.]\s?(\d{4}|\d{2})(?!\d)/g; while((m=r1.exec(l))) add(m[3],m[2],m[1], m[3].length===4?1:0);
+    const r2=/\b(20\d\d)\s?[-\/.]\s?(\d{1,2})\s?[-\/.]\s?(\d{1,2})(?!\d)/g; while((m=r2.exec(l))) add(m[1],m[2],m[3],1);
+    const r3=/\b(\d{1,2})\.?\s?(jan|feb|mrt|maa|mar|apr|mei|may|jun|jul|aug|sep|okt|oct|nov|dec)[a-z]*\.?,?\s?'?(20\d\d|\d\d)(?!\d)/gi; while((m=r3.exec(l))) add(m[3],BON_MND[m[2].toLowerCase().slice(0,3)],m[1],1);
+  });
+  return res.sort((a,b)=>b.s-a.s||a.i-b.i);
+}
+function bonBtwRegels(L){
+  const RATES=[0,6,9,19,21], regels={}, tol=(a)=>Math.max(0.021,Math.abs(a)*0.004);
+  let kopTot=-99;
+  L.forEach((l,i)=>{
+    const heeftBtw=/\b(btw|b\.t\.w|vat|tax|mwst|omzetbelasting|tarief)\b/i.test(l)&&!/NL\s?\d{9}\s?B\s?\d{2}|\b(btw|vat)[- ]?(nr|nummer|number|id)\b/i.test(l);
+    if(heeftBtw) kopTot=i;
+    let p=null; const pm=l.match(/(\d{1,2})(?:[.,]0{1,2})?\s?%/); if(pm&&RATES.includes(+pm[1])) p=+pm[1];
+    if(p==null&&i-kopTot<=5){ const kale=l.match(/^\s*(\d{1,2})\s+[\d.,\s€-]+$/); if(kale&&RATES.includes(+kale[1])) p=+kale[1]; }
+    if(p==null&&i-kopTot<=5&&i>kopTot&&(l.match(/[A-Za-z]/g)||[]).length<=4){ // tarief onleesbaar: afleiden uit de verhouding grondslag/BTW
+      const B=bonBedragen(l).filter(v=>v>0);
+      for(let a=0;a<B.length&&p==null;a++) for(let b=0;b<B.length&&p==null;b++){ if(a===b||B[b]>=B[a]) continue; for(const q of [21,9]) if(Math.abs(B[a]*q/100-B[b])<=tol(B[a])){ p=q; break; } } }
+    if(p==null && (heeftBtw||i-kopTot<=5)){ if(/\blaag\b/i.test(l)) p=9; else if(/\bhoog\b/i.test(l)) p=21; else if(/\bnul\b|\bgeen\b/i.test(l)) p=0; }
+    if(p==null || !(heeftBtw || i-kopTot<=5)) return;
+    if(/korting|bonus|actie|spaar/i.test(l)) return;
+    const A=bonBedragen(l).filter(v=>v>0), A2=A.concat(bonBedragen(l,true)); if(!A2.length) return;
+    let r=null;
+    for(let a=0;a+2<A.length&&!r;a++){ const [x,b,c]=A.slice(a,a+3); if(Math.abs(x+b-c)<=tol(c)&&Math.abs(x*p/100-b)<=tol(x)) r={excl:x,btw:b,ok:true}; }
+    for(let a=0;a<A2.length&&!r;a++) for(let b=0;b<A2.length&&!r;b++){ if(a===b) continue; const x=A2[a], y=A2[b];
+      if(p>0&&Math.abs(x*p/100-y)<=tol(x)) r={excl:x,btw:y,ok:true};
+      else if(p>0&&Math.abs(x*p/(100+p)-y)<=tol(x)) r={excl:+(x-y).toFixed(2),btw:y,ok:true}; }
+    if(!r){ if(p===0) r={excl:A2[A2.length-1],btw:0,ok:true};
+            else if(A2.length===1) r= heeftBtw&&!/\b(over|grondslag|excl|netto)\b/i.test(l) ? {excl:null,btw:A2[0],ok:true} : {excl:null,btw:null,enkel:A2[0],ok:false};
+            else { const y=A2[A2.length-1], x=Math.max(...A2.slice(0,-1)); if(y<x*0.25) r={excl:x,btw:y,ok:false}; } }
+    if(!r) return;
+    const oud=regels[p]; if(!oud || (!oud.ok&&r.ok) || (oud.excl==null&&r.excl!=null&&r.ok) || (oud.btw==null&&r.btw!=null)) regels[p]={pct:p,...r};
+  });
+  return Object.values(regels);
+}
 function bonAnalyse(tekst){
-  const T=String(tekst||''), L=T.split('\n').map(x=>x.trim()).filter(Boolean), U=T.toUpperCase();
-  const amtRe=/(?:€|EUR)?\s*(-?\d{1,3}(?:[.\s]\d{3})*,\d{2}|-?\d+\.\d{2}(?!\d))/g;
-  const bedragen=l=>[...l.matchAll(amtRe)].map(m=>bonNaarBedrag(m[1])).filter(v=>!isNaN(v)&&v>0);
-  let totaal=null;
-  for(let i=L.length-1;i>=0 && totaal==null;i--){ if(/(totaal|total|te betalen|amount due|bedrag incl|incl\.? ?btw|grand total)/i.test(L[i]) && !/subtotaal|subtotal|excl/i.test(L[i])){ const b=bedragen(L[i]).concat(bedragen(L[i+1]||'')); if(b.length) totaal=Math.max(...b); } }
-  const alle=L.flatMap(bedragen); if(totaal==null && alle.length) totaal=Math.max(...alle);
-  let pct=null, btw=null;
-  L.forEach((l,i)=>{ if(/btw|vat|tax|omzetbelasting/i.test(l)){ const p=l.match(/\b(21|9|0)\s?%/); if(p&&pct==null) pct=+p[1]; const b=bedragen(l); if(b.length&&btw==null){ const k=b.filter(v=>totaal==null||v<totaal); if(k.length) btw=Math.min(...k); } } });
-  if(pct==null && btw!=null && totaal){ const r=btw/(totaal-btw)*100; pct=Math.abs(r-21)<1?21:Math.abs(r-9)<1?9:null; }
-  if(pct==null) pct = btw===0 ? 0 : 21;
-  let datum=null; const MND={jan:1,januari:1,january:1,feb:2,februari:2,february:2,mrt:3,maart:3,mar:3,march:3,apr:4,april:4,mei:5,may:5,jun:6,juni:6,june:6,jul:7,juli:7,july:7,aug:8,augustus:8,august:8,sep:9,sept:9,september:9,okt:10,oktober:10,oct:10,october:10,nov:11,november:11,dec:12,december:12};
-  let m=T.match(/\b(20\d\d)-(\d{1,2})-(\d{1,2})\b/); if(m) datum=m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');
-  if(!datum){ m=T.match(/\b(\d{1,2})[-\/.](\d{1,2})[-\/.](20\d\d|\d\d)\b/); if(m){ const y=m[3].length===2?'20'+m[3]:m[3]; datum=y+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'); } }
-  if(!datum){ m=T.match(/\b(\d{1,2})\s+([a-z]{3,9})\.?\s+(20\d\d)\b/i); if(m&&MND[m[2].toLowerCase()]) datum=m[3]+'-'+String(MND[m[2].toLowerCase()]).padStart(2,'0')+'-'+m[1].padStart(2,'0'); }
-  if(datum && isNaN(new Date(datum))) datum=null;
-  // leverancier: bekende leverancier uit eerdere uitgaven, anders eerste zinvolle regel
-  let leverancier=null, categorie=null;
-  const bekend={}; (data.uitgaven||[]).forEach(u=>{ const n=(u.leverancier||'').trim(); if(n.length>=3) bekend[n]=u.categorie||bekend[n]; });
-  Object.keys(bekend).sort((a,b)=>b.length-a.length).some(n=>{ const kern=n.toUpperCase().replace(/\b(B\.?V\.?|N\.?V\.?|HOLDING|&|SERVICES|NEDERLAND)\b/g,'').trim().split(/\s+/)[0]; if(kern.length>=3 && U.includes(kern)){ leverancier=n; categorie=bekend[n]; return true; } return false; });
-  if(!leverancier) leverancier=(L.find(l=>/[a-z]{3}/i.test(l) && !/^(factuur|invoice|bon|kassabon|receipt|datum|date|pagina|page)\b/i.test(l) && l.length<=60)||'').replace(/\s{2,}/g,' ');
+  const T0=String(tekst||''), L=T0.split('\n').map(x=>bonRegelNorm(x.trim())).filter(x=>x.replace(/[^A-Za-z0-9]/g,'').length>0), T=L.join('\n'), U=T.toUpperCase();
+  const RE_TOT=/\b(totaal|totaai|totaa1|tota[a4]l|total|te\s?betalen|eindtotaal|totaalbedrag|amount\s?due|grand\s?total|balance\s?due|bedrag\s?incl|incl\.?\s?btw)/i;
+  const RE_SUB=/sub\s?-?\s?tota|subtotal/i;
+  const RE_BET=/\b(pin|pinnen|pinbetaling|betaald|betaling|maestro|v\s?-?pay|visa|mastercard|master\s?card|debit|debet|contactloos|bankpas|creditcard|amex|ideal|apple\s?pay|google\s?pay|kaart|card)\b/i;
+  const RE_EUR=/\b(bedrag|eur|euro)\b|€/i;
+  const RE_NEG=/\b(excl|exclusief|netto|grondslag|over|korting|bonus|actie|wisselgeld|terug|retour|contant|cash|ontvangen|gegeven|fooi|tip|spaar\w*|zegels?|statiegeld|saldo|tegoed|punten|bespaard|besparing|voordeel|bespaart|waarvan|aantal)\b/i;
+  const RE_BTW=/\b(btw|b\.t\.w\.?|vat|tax|mwst|omzetbelasting)\b/i;
+  const btwR=bonBtwRegels(L);
+  const metExcl=btwR.filter(r=>r.excl!=null&&r.btw!=null&&r.ok), somIncl=metExcl.length&&metExcl.length===btwR.length? +metExcl.reduce((s,r)=>s+r.excl+r.btw,0).toFixed(2) : null;
+  // totaal: elk bedrag krijgt punten op basis van de regel waarin het staat
+  const kand={}; let kopBtw=-99, maxGewoon=0;
+  L.forEach((l,i)=>{
+    let A=bonBedragen(l); if(RE_BTW.test(l)&&(/over|grondslag|excl|tarief|%/i.test(l)||!A.length)) kopBtw=i;
+    if(!A.length&&(RE_TOT.test(l)||RE_BET.test(l)||RE_EUR.test(l))) A=bonBedragen(l,true);
+    const tot=RE_TOT.test(l)&&!RE_SUB.test(l), tax=RE_BTW.test(l)&&!(tot&&/incl/i.test(l)), neg=RE_NEG.test(l), tabel=i-kopBtw<=5&&i>kopBtw&&A.length>=2;
+    const telMee=(v,s)=>{ if(!(v>0)) return; const k=v.toFixed(2); const c=kand[k]||(kand[k]={v,s:-99,n:0}); c.s=Math.max(c.s,s); c.n++; };
+    A.forEach(v=>{ let s=0;
+      if(tot&&!tax) s+=6; if(RE_BET.test(l)) s+=4; if(RE_EUR.test(l)) s+=1; if(RE_SUB.test(l)) s-=3;
+      if(tax) s-=5; if(neg) s-=5; if(tabel) s-=3; if(A.length>=3) s-=1; if(i>=L.length*0.3) s+=1;
+      if(!neg&&!tax&&v>maxGewoon) maxGewoon=v;
+      telMee(v,s); });
+    if(tot&&!A.length&&L[i+1]&&!RE_NEG.test(L[i+1])&&!RE_BTW.test(L[i+1])){ const B=bonBedragen(L[i+1]); if(B.length===1) telMee(B[0],5); }
+  });
+  const lijst=Object.values(kand).map(c=>{ let s=c.s+Math.min(4,2*(c.n-1)); c.mx=false;
+    if(c.v===maxGewoon){ s+=1; c.mx=true; }
+    if(somIncl!=null&&Math.abs(c.v-somIncl)<=0.03){ s+=6; c.btwOk=true; }
+    else if(btwR.length===1&&btwR[0].pct>0&&btwR[0].btw!=null&&btwR[0].excl==null&&Math.abs(c.v*btwR[0].pct/(100+btwR[0].pct)-btwR[0].btw)<=0.0065){ s+=5; c.btwOk=true; }
+    return {...c, score:s}; }).sort((a,b)=>b.score-a.score||b.v-a.v);
+  let totaal=null, zTot=false;
+  if(lijst.length&&lijst[0].score>=2){ totaal=lijst[0].v; zTot=lijst[0].score>=9||!!lijst[0].btwOk; }
+  else if(maxGewoon>0) totaal=maxGewoon;
+  // BTW-tabel sluit sluitend aan maar het totaal zelf is onleesbaar → totaal uit de tabel
+  if(somIncl!=null&&btwR.length&&!lijst.some(c=>c.btwOk)&&(!lijst.length||lijst[0].score<8)){ totaal=somIncl; zTot=false; lijst.unshift({v:somIncl,score:99}); }
+  // regels met één bedrag: grondslag of BTW? Beslis met het totaal
+  btwR.forEach(r=>{ if(r.enkel==null) return; const max=totaal!=null?totaal*r.pct/(100+r.pct)+0.02:r.enkel*0.25;
+    if(r.enkel<=max&&r.pct>0&&(totaal==null||r.enkel<totaal*0.2)) r.btw=r.enkel; else { r.excl=r.enkel; r.btw=+(r.enkel*r.pct/100).toFixed(2); } });
+  const somBtw=+btwR.reduce((s,r)=>s+(r.btw||0),0).toFixed(2);
+  // leverancier en categorie
+  const lev=bonLeverancier(L,U);
+  let categorie=lev.cat||autoCategorie([lev.naam].concat(L.slice(0,8)).join(' '))||'Leveranciersfactuur'; if(categorie==='Belastingen') categorie='Leveranciersfactuur';
+  // BTW
+  let pct, btwBedrag=null, zBtw=false;
+  const nietNul=btwR.filter(r=>r.pct>0), nul=btwR.find(r=>r.pct===0&&r.excl>0);
+  if(nietNul.length>=2 || (nietNul.length===1&&nul)){ pct='gemengd'; btwBedrag=somBtw; zBtw=btwR.every(r=>r.ok)&&(somIncl==null||totaal==null||Math.abs(somIncl-totaal)<=0.03); }
+  else if(nietNul.length===1){ const r=nietNul[0]; pct=r.pct;
+    if(totaal){ const verw=totaal*pct/(100+pct);
+      if(Math.abs(r.btw-verw)<=Math.max(0.03,totaal*0.002)){ btwBedrag=r.btw; zBtw=true; }
+      else if(r.ok&&r.btw<verw&&r.excl!=null&&r.excl<totaal-0.05){ pct='gemengd'; btwBedrag=r.btw; } } }
+  else if(btwR.length&&btwR.every(r=>r.pct===0)){ pct=0; zBtw=true; }
+  else if(/btw\s*verlegd|vrijgesteld|geen\s*btw|vat\s*exempt|reverse\s*charge|art(ikel)?\.?\s*(11|25)\b/i.test(T)){ pct=0; zBtw=true; }
+  else pct = lev.pct!=null ? lev.pct : 21;
+  if(totaal!=null){ if(pct==='gemengd'){ if(btwBedrag==null||btwBedrag>totaal) { pct=21; btwBedrag=null; zBtw=false; } }
+    if(btwBedrag==null&&pct!=='gemengd') btwBedrag=+(totaal-totaal/(1+pct/100)).toFixed(2); }
+  const excl= totaal!=null&&btwBedrag!=null ? +(totaal-btwBedrag).toFixed(2) : null;
+  // datum
+  const dat=bonDatums(L), datum=dat.length?dat[0].iso:null, zDat=!!dat.length&&dat[0].s>=5;
+  // referentie
   const nr=((T.match(/(?:factuur|invoice|bon)[ \t]*(?:nr|nummer|number|no)\.?[ \t]*[:#]?[ \t]*([A-Z0-9][A-Z0-9\-\/\.]*\d[A-Z0-9\-\/\.]*)/i)||T.match(/(?:factuur|invoice)[ \t]*[:#][ \t]*([A-Z0-9][A-Z0-9\-\/\.]*\d[A-Z0-9\-\/\.]*)/i)||[])[1]||'').replace(/[.\-\/]+$/,'');
-  if(!categorie) categorie=autoCategorie(T)||'Leveranciersfactuur';
-  if(categorie==='Belastingen') categorie='Leveranciersfactuur';
-  return { totaal, pct, btw, datum, leverancier, nr, categorie };
+  const uniek=(a)=>a.filter((x,i)=>a.indexOf(x)===i);
+  return { totaal, pct, btwBedrag, excl, btwRegels:btwR, datum, leverancier:lev.naam, nr, categorie,
+    zeker:{ totaal:zTot, datum:zDat, leverancier:!!lev.zeker, btw:zBtw },
+    kandidaten:{ totaal: lijst.filter(c=>c.v>0).slice(0,6).map(c=>c.v), datum: uniek(dat.map(d=>d.iso)).slice(0,4) } };
 }
 async function bonVerkleinen(file){
   if(file.type==='application/pdf' || file.size<=500000) return new Promise(r=>{ const fr=new FileReader(); fr.onload=e=>r(e.target.result); fr.readAsDataURL(file); });
@@ -3664,33 +4083,100 @@ async function bonVerkleinen(file){
   c.getContext('2d').drawImage(img,0,0,c.width,c.height); let q=0.75, d=c.toDataURL('image/jpeg',q);
   while(d.length>680000 && q>0.35){ q-=0.1; d=c.toDataURL('image/jpeg',q); } return d;
 }
+
 function bonScanStart(camera){
   const id = camera ? 'bonCamInput' : 'bonScanInput';
   let inp=document.getElementById(id);
   if(!inp){ inp=document.createElement('input'); inp.type='file'; inp.id=id; inp.accept=camera?'image/*':'image/*,application/pdf'; if(camera) inp.setAttribute('capture','environment'); inp.style.display='none'; inp.onchange=()=>{ if(inp.files[0]) bonScan(inp.files[0]); inp.value=''; }; document.body.appendChild(inp); }
   inp.click();
 }
-async function bonScan(file){
-  const toast=(m,t)=>{ if(typeof showToast==='function') showToast(m,t||'success'); };
-  toast('⏳ Bonnetje wordt gelezen…');
-  let tekst='', fout=null;
-  try { tekst = file.type==='application/pdf' ? await bonTekstUitPdf(file) : await bonTekstUitAfbeelding(file); } catch(e){ fout=e.message; }
-  const A=bonAnalyse(tekst);
-  const dataUrl=await bonVerkleinen(file).catch(()=>null);
-  newUitgave();
-  if(A.datum) document.getElementById('uDatum').value=A.datum;
-  document.getElementById('uLeverancier').value=A.leverancier||'';
-  document.getElementById('uOmschrijving').value=((A.leverancier||'Bon')+(A.nr?' — '+A.nr:'')).slice(0,80);
-  document.getElementById('uCategorie').value=A.categorie;
-  document.getElementById('uBtwPct').value=String(A.pct);
-  if(A.totaal) document.getElementById('uExcl').value=(A.pct?A.totaal/(1+A.pct/100):A.totaal).toFixed(2);
-  document.getElementById('uRef').value=A.nr||'';
-  if(dataUrl){ currentBijlageData={name:file.name,type:file.type==='application/pdf'?'application/pdf':'image/jpeg',data:dataUrl};
-    const p=document.getElementById('uBijlagePreview'); if(p) p.innerHTML='<span class="bijlage-pill">📎 '+uitEsc(file.name)+'</span>'; }
-  calcUitgaveTotaal();
-  const n=[A.datum,A.totaal,A.leverancier].filter(Boolean).length;
-  toast(fout?'Tekst lezen lukte niet ('+fout+'). Bijlage is toegevoegd; vul de gegevens zelf in.':n?'Voorstel ingevuld uit het bonnetje ('+n+'/3 gevonden) — controleer voor je opslaat.':'Weinig herkend op dit bonnetje — vul de gegevens aan.', fout?'warning':'success');
+// ── Bon inscannen: venster opent direct met de foto, velden worden ingevuld zodra de tekst gelezen is ──
+let bonScanNr=0, bonLaatsteBestand=null;
+async function bonScan(file, behoud){
+  if(!behoud) newUitgave();
+  const mijn=++bonScanNr;
+  const isPdf=file.type==='application/pdf'||/\.pdf$/i.test(file.name||'');
+  let beeld=null;
+  if(!behoud){
+    const dataUrl=await bonVerkleinen(file).catch(()=>null);
+    if(mijn!==bonScanNr) return;
+    if(dataUrl){ currentBijlageData={name:file.name,type:isPdf?'application/pdf':'image/jpeg',data:dataUrl};
+      const p=document.getElementById('uBijlagePreview'); if(p) p.innerHTML='<span class="bijlage-pill">📎 '+uitEsc(file.name)+'</span>'; }
+  }
+  if(!isPdf&&currentBijlageData&&/^data:image/.test(currentBijlageData.data)) beeld=currentBijlageData.data;
+  bonPaneel({fase:'lezen', beeld, isPdf});
+  let R=null, fout=null;
+  try { R=await bonLees(file,(m,poging)=>{ if(mijn===bonScanNr) bonPaneelVoortgang(m,poging); }); }
+  catch(e){ fout=(e&&e.message)||String(e); }
+  if(mijn!==bonScanNr || !document.getElementById('uitgaveModal').classList.contains('open')) return;
+  if(fout){ bonPaneel({fase:'fout', beeld, isPdf, tekst:'Lezen lukte niet ('+fout+'). De bon is wel als bijlage toegevoegd; vul de gegevens zelf in.'}); return; }
+  bonVulIn(R.A);
+  bonPaneel({fase:'klaar', beeld, isPdf, A:R.A, ocr:R.tekst});
 }
+function bonLeesBijlage(){ if(bonLaatsteBestand) bonScan(bonLaatsteBestand,true); }
+function bonVulIn(A){
+  const $=id=>document.getElementById(id), leeg=id=>!String($(id).value||'').trim();
+  const vandaag=new Date().toISOString().split('T')[0];
+  if(A.datum&&(leeg('uDatum')||$('uDatum').value===vandaag)) $('uDatum').value=A.datum;
+  if(A.leverancier&&leeg('uLeverancier')) $('uLeverancier').value=A.leverancier;
+  if(leeg('uOmschrijving')) $('uOmschrijving').value=((A.leverancier||'Bonnetje')+(A.nr?' — '+A.nr:'')).slice(0,80);
+  if(A.categorie&&$('uCategorie').value==='Leveranciersfactuur'&&[...$('uCategorie').options].some(o=>o.value===A.categorie)) $('uCategorie').value=A.categorie;
+  if(A.nr&&leeg('uRef')) $('uRef').value=A.nr;
+  const bedragLeeg=leeg('uExcl')&&leeg('uTotaal');
+  if(A.totaal&&bedragLeeg){
+    $('uBtwPct').value=String(A.pct);
+    $('uBtwBedrag').value = A.pct==='gemengd' ? fmt(A.btwBedrag||0) : '';
+    $('uTotaal').value=fmt(A.totaal); uitgLaatst='totaal'; calcUitgaveTotaal();
+  }
+  bonMarkeer('uTotaal', bedragLeeg&&(!A.totaal||!A.zeker.totaal));
+  bonMarkeer('uDatum', !!A.datum&&!A.zeker.datum || !A.datum);
+  bonMarkeer('uLeverancier', !A.leverancier||!A.zeker.leverancier);
+  bonMarkeer('uBtwPct', bedragLeeg&&!!A.totaal&&!A.zeker.btw);
+  if(A.pct==='gemengd') bonMarkeer('uBtwBedrag', bedragLeeg&&!A.zeker.btw);
+}
+function bonMarkeer(id,aan){ const el=document.getElementById(id); if(!el) return; el.classList.toggle('scan-twijfel',!!aan);
+  if(aan&&!el._scanUit){ el._scanUit=()=>el.classList.remove('scan-twijfel'); el.addEventListener('input',el._scanUit); el.addEventListener('change',el._scanUit); } }
+function bonMarkeringenWeg(){ document.querySelectorAll('#uitgaveModal .scan-twijfel').forEach(e=>e.classList.remove('scan-twijfel')); }
+function bonKiesTotaal(v){ const $=id=>document.getElementById(id); $('uTotaal').value=fmt(v); uitgLaatst='totaal'; calcUitgaveTotaal(); $('uTotaal').classList.remove('scan-twijfel');
+  document.querySelectorAll('#uScanPaneel .scan-chip[data-t]').forEach(c=>c.classList.toggle('on',+c.dataset.t===v)); }
+function bonKiesDatum(d){ const e=document.getElementById('uDatum'); e.value=d; e.classList.remove('scan-twijfel');
+  document.querySelectorAll('#uScanPaneel .scan-chip[data-d]').forEach(c=>c.classList.toggle('on',c.dataset.d===d)); }
+function bonPaneel(o){
+  const el=document.getElementById('uScanPaneel'); if(!el) return;
+  if(!o){ el.style.display='none'; el.innerHTML=''; return; }
+  const thumb=o.beeld?'<img class="scan-thumb" src="'+o.beeld+'" alt="Bon" title="Groter bekijken" onclick="bonGroot()">':'<div class="scan-thumb scan-pdf" onclick="bonGroot()" title="Bekijken">'+(o.isPdf?'PDF':'🧾')+'</div>';
+  let b='';
+  if(o.fase==='lezen') b='<div class="scan-titel" id="uScanStatus">Bon wordt gelezen…</div><div class="scan-bar"><i id="uScanBar"></i></div><div class="scan-sub">Je kunt alvast typen; wat je invult wordt niet overschreven.</div>';
+  else if(o.fase==='fout') b='<div class="scan-titel">⚠ '+uitEsc(o.tekst)+'</div>';
+  else {
+    const A=o.A, z=A.zeker, twijfel=[!A.totaal||!z.totaal?'totaal':null, !A.datum||!z.datum?'datum':null, !A.leverancier||!z.leverancier?'leverancier':null, A.totaal&&!z.btw?'BTW':null].filter(Boolean);
+    b='<div class="scan-titel">'+(twijfel.length?'✓ Bon gelezen — controleer: '+twijfel.join(', '):'✓ Bon gelezen — alles herkend, even nakijken')+'</div>';
+    const T=(A.kandidaten.totaal||[]).slice(0,5);
+    if(T.length) b+='<div class="scan-rij"><span class="scan-lbl">Totaal</span>'+T.map(v=>'<span class="scan-chip'+(v===A.totaal?' on':'')+'" data-t="'+v+'" onclick="bonKiesTotaal('+v+')">€ '+fmt(v)+'</span>').join('')+'</div>';
+    const D=A.kandidaten.datum||[];
+    if(D.length>1) b+='<div class="scan-rij"><span class="scan-lbl">Datum</span>'+D.map(d=>'<span class="scan-chip'+(d===A.datum?' on':'')+'" data-d="'+d+'" onclick="bonKiesDatum(\''+d+'\')">'+d.split('-').reverse().join('-')+'</span>').join('')+'</div>';
+    const BR=(A.btwRegels||[]).filter(r=>r.btw!=null);
+    if(BR.length) b+='<div class="scan-sub">BTW op de bon: '+BR.map(r=>r.pct+'% € '+fmt(r.btw)).join(' · ')+(A.pct==='gemengd'?' (gemengd tarief)':'')+'</div>';
+    b+='<details class="scan-tekst"><summary>Gelezen tekst bekijken</summary><pre>'+uitEsc(String(o.ocr||'').replace(/\n{3,}/g,'\n\n').trim()||'(geen tekst gevonden)')+'</pre></details>';
+  }
+  el.innerHTML=thumb+'<div class="scan-body">'+b+'</div>'; el.style.display='flex';
+}
+function bonPaneelVoortgang(m,poging){
+  const st=document.getElementById('uScanStatus'), bar=document.getElementById('uScanBar'); if(!st||!m) return;
+  const s=String(m.status||''); let pct=5, t='Bon wordt gelezen…';
+  if(/recogniz/i.test(s)){ pct=30+70*(+m.progress||0); t=poging?'Andere leesrichting proberen…':'Tekst herkennen…'; }
+  else if(/language|core|initializ|load/i.test(s)){ pct=5+25*(+m.progress||0); t='Leesmodule laden (de eerste keer duurt dit even)…'; }
+  st.textContent=t; if(bar) bar.style.width=Math.round(pct)+'%';
+}
+function bonGroot(){
+  const b=currentBijlageData; if(!b||!b.data) return;
+  if(!/^data:image/.test(b.data)){ try{ const [kop,d]=b.data.split(','), bin=atob(d), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
+    window.open(URL.createObjectURL(new Blob([u],{type:(kop.match(/data:([^;]+)/)||[])[1]||'application/pdf'})),'_blank'); }catch(e){} return; }
+  const o=document.createElement('div'); o.id='bonGrootOverlay'; o.title='Klik om te sluiten';
+  const img=new Image(); img.src=b.data; img.alt='Bon'; o.appendChild(img);
+  o.onclick=()=>o.remove(); document.body.appendChild(o);
+}
+function uParseBedrag(s){ s=String(s??'').replace(/[€\s]/g,'').replace(/^eur/i,''); if(!s) return NaN; if(s.includes(',')) s=s.replace(/\./g,'').replace(',','.'); return parseFloat(s); }
 
 // Heffingskortingen met afbouw (officiële parameters) of vlakke maxima (override/onbekend jaar)
 function ibKortingenVoor(inkomen, regels){
@@ -5150,6 +5636,7 @@ function closeImportModal() { document.getElementById('importModal')?.classList.
 
 // ─── UITGAVEN ─────────────────────────────────────────────────────────
 let editUitgaveId = null;
+let uitgLaatst = 'excl', uitgOrig = null; // welk bedragveld als laatste is ingevuld ('excl' | 'totaal' | 'orig' = ongewijzigd bij bewerken)
 
 // ── DUPLICATEN SCAN ENGINE ────────────────────────────────────────────
 
@@ -5498,7 +5985,7 @@ function toggleVoorbelasting(id) {
 }
 function uVbHint() {
   const on = document.getElementById('uVoorbelasting').checked;
-  const pct = parseInt(document.getElementById('uBtwPct').value)||0;
+  const sel = document.getElementById('uBtwPct').value, pct = sel==='gemengd' ? 1 : (parseInt(sel)||0);
   document.getElementById('uVbHint').textContent = pct===0 ? 'Geen BTW op deze uitgave.'
     : on ? 'De BTW telt mee als voorbelasting (aangifte rubriek 5b).'
          : 'De BTW is niet aftrekbaar en telt als kosten mee.';
@@ -5932,6 +6419,10 @@ function newUitgave() {
   document.getElementById('uExcl').value         = '';
   document.getElementById('uBtwPct').value       = '21';
   document.getElementById('uTotaal').value       = '';
+  document.getElementById('uBtwBedrag').value    = '';
+  uitgLaatst = 'excl'; uitgOrig = null;
+  if (typeof bonPaneel==='function') { bonScanNr++; bonPaneel(null); bonMarkeringenWeg(); bonLaatsteBestand=null; }
+  calcUitgaveTotaal();
   document.getElementById('uRef').value          = '';
   document.getElementById('uStatus').value       = 'betaald';
   document.getElementById('uNotitie').value      = '';
@@ -5951,7 +6442,10 @@ function editUitgave(id) {
   document.getElementById('uLeverancier').value  = u.leverancier||'';
   document.getElementById('uCategorie').value    = u.categorie||'Andere';
   document.getElementById('uExcl').value         = u.excl;
-  document.getElementById('uBtwPct').value       = u.btwPct||'21';
+  document.getElementById('uBtwPct').value       = u.btwPct==null||u.btwPct==='' ? '21' : String(u.btwPct);
+  document.getElementById('uBtwBedrag').value    = u.btwPct==='gemengd' ? fmt(+u.btwBedrag||0) : '';
+  uitgLaatst = 'orig'; uitgOrig = { excl:+u.excl||0, btwBedrag:+u.btwBedrag||0, totaal:+u.totaal||0 };
+  if (typeof bonPaneel==='function') { bonScanNr++; bonPaneel(null); bonMarkeringenWeg(); bonLaatsteBestand=null; }
   document.getElementById('uRef').value          = u.ref||'';
   document.getElementById('uStatus').value       = u.status||'betaald';
   document.getElementById('uNotitie').value      = u.notitie||'';
@@ -5964,35 +6458,56 @@ function editUitgave(id) {
 function closeUitgaveModal() {
   document.getElementById('uitgaveModal').classList.remove('open');
   currentBijlageData = null;
+  if (typeof bonPaneel==='function') { bonScanNr++; bonPaneel(null); bonMarkeringenWeg(); bonLaatsteBestand=null; }
   const bp = document.getElementById('uBijlagePreview'); if(bp) bp.innerHTML='';
   const bf = document.getElementById('uBijlage'); if(bf) bf.value='';
 }
 
 function calcUitgaveTotaal() {
-  const excl   = parseFloat(document.getElementById('uExcl').value)||0;
-  const pct    = parseInt(document.getElementById('uBtwPct').value)||0;
-  const btw    = excl * pct / 100;
-  const totaal = excl + btw;
-  document.getElementById('uTotaal').value = totaal > 0 ? '€ '+fmt(totaal) : '';
+  const sel = document.getElementById('uBtwPct').value, gem = sel === 'gemengd';
+  const rij = document.getElementById('uBtwBedragRij'); if (rij) rij.style.display = gem ? '' : 'none';
+  const pct = gem ? 0 : (parseInt(sel)||0);
+  const eE = document.getElementById('uExcl'), eT = document.getElementById('uTotaal');
+  let hand = uParseBedrag(document.getElementById('uBtwBedrag').value); if (isNaN(hand)) hand = 0;
+  if (uitgLaatst === 'orig' && uitgOrig) {
+    eT.value = uitgOrig.totaal ? fmt(uitgOrig.totaal) : '';
+  } else if (uitgLaatst === 'totaal') {
+    const T = uParseBedrag(eT.value);
+    eE.value = isNaN(T) ? '' : (gem ? T - hand : T/(1+pct/100)).toFixed(2);
+  } else {
+    const excl = parseFloat(eE.value)||0, totaal = excl + (gem ? hand : excl*pct/100);
+    eT.value = totaal > 0 ? fmt(totaal) : '';
+  }
   if (document.getElementById('uVbHint')) uVbHint();
 }
 
 function saveUitgave() {
   const omschr = document.getElementById('uOmschrijving').value.trim();
   const datum  = document.getElementById('uDatum').value;
-  const excl   = parseFloat(document.getElementById('uExcl').value)||0;
   if (!omschr) { appMelding('Vul een omschrijving in.'); return; }
   if (!datum)  { appMelding('Vul een datum in.'); return; }
-  const pct    = parseInt(document.getElementById('uBtwPct').value)||0;
-  const btwBedrag = +(excl * pct / 100).toFixed(2);
-  const totaal    = +(excl + btwBedrag).toFixed(2);
+  const pctSel = document.getElementById('uBtwPct').value, gem = pctSel === 'gemengd';
+  const pct    = gem ? 'gemengd' : (parseInt(pctSel)||0);
+  let hand = uParseBedrag(document.getElementById('uBtwBedrag').value); if (isNaN(hand)) hand = 0;
+  let excl, btwBedrag, totaal;
+  if (uitgLaatst === 'orig' && uitgOrig) { excl = uitgOrig.excl; btwBedrag = uitgOrig.btwBedrag; totaal = uitgOrig.totaal; }
+  else if (uitgLaatst === 'totaal') {
+    totaal = +((uParseBedrag(document.getElementById('uTotaal').value))||0).toFixed(2);
+    if (gem) { btwBedrag = +hand.toFixed(2); excl = +(totaal - btwBedrag).toFixed(2); }
+    else { excl = +(totaal/(1+pct/100)).toFixed(2); btwBedrag = +(totaal - excl).toFixed(2); }
+  } else {
+    excl = +(parseFloat(document.getElementById('uExcl').value)||0).toFixed(2);
+    btwBedrag = gem ? +hand.toFixed(2) : +(excl * pct / 100).toFixed(2);
+    totaal = +(excl + btwBedrag).toFixed(2);
+  }
+  if (gem && (btwBedrag < 0 || btwBedrag > excl*0.21 + 0.05)) { appMelding('Het BTW-bedrag past niet bij dit bedrag: het kan niet hoger zijn dan 21% van het bedrag excl. BTW. Controleer de bon.'); return; }
   const u = {
     id:          editUitgaveId || 'u_'+Date.now(),
     datum,
     omschrijving: omschr,
     leverancier:  document.getElementById('uLeverancier').value.trim(),
     categorie:    document.getElementById('uCategorie').value,
-    excl:         +excl.toFixed(2),
+    excl:         excl,
     btwPct:       pct,
     btwBedrag,
     totaal,
@@ -10974,7 +11489,9 @@ async function handleUitgaveBijlage() {
   const type = isPdf ? 'application/pdf' : (String(d).startsWith('data:image/jpeg') ? 'image/jpeg' : file.type);
   currentBijlageData = { name: file.name, type, data: d };
   const kb = Math.round(String(d).length * 0.75 / 1024);
-  prev.innerHTML = '<span class="bijlage-pill">📎 ' + uitEsc(file.name) + ' (' + kb + 'KB' + (file.size > 512000 ? ', automatisch verkleind' : '') + ')</span>';
+  prev.innerHTML = '<span class="bijlage-pill">📎 ' + uitEsc(file.name) + ' (' + kb + 'KB' + (file.size > 512000 ? ', automatisch verkleind' : '') + ')</span>'
+    + (!editUitgaveId && typeof bonScan==='function' ? ' <button type="button" class="act-btn" onclick="bonLeesBijlage()" title="Bedrag, datum en leverancier uit deze bon halen">📷 Gegevens uitlezen</button>' : '');
+  bonLaatsteBestand = file;
 }
 
 function viewBijlage(uitgaveId) {
