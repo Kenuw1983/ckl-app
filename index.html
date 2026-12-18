@@ -2005,6 +2005,11 @@ window.addEventListener('keydown',function(e){var c=document.documentElement.cla
     <div id="beveiligingInhoud"></div>
   </div>
 
+  <div class="form-section" id="bonAiSection">
+    <h3>Bonnen scannen</h3>
+    <div id="bonAiInhoud"></div>
+  </div>
+
   <!-- Menu-onderdelen -->
   <div class="form-section" id="onderdelenSection">
     <h3>Menu-onderdelen</h3>
@@ -2670,7 +2675,7 @@ create policy "Eigen data" on public.app_data
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 // ── Diagnose: versielabel + zichtbare JS-fouten ──
-window.CKL_VERSIE='18-12 online · bonnen scannen verbeterd';
+window.CKL_VERSIE='18-12b online · bonnen lezen met AI';
 window._cklFouten=[];
 window.addEventListener('error',e=>{window._cklFouten.push((e.message||'')+' @'+(e.lineno||'?'));cklDiagToon();});
 window.addEventListener('unhandledrejection',e=>{window._cklFouten.push('Promise: '+((e.reason&&e.reason.message)||e.reason));cklDiagToon();});
@@ -3871,7 +3876,7 @@ async function bonPdfNaarCanvas(pdf){
 }
 async function bonTekstUitAfbeelding(file){ const img=await bonLaadAfb(file); return (await bonOcrBeeld(img,null,{},false)).tekst; }
 // Hoofdfunctie: bestand → { tekst, A (analyse), info }
-async function bonLees(file,voortgang){
+async function bonLees(file,voortgang,opties){
   const info={}; let tekst='', bron='foto', bronBeeld=null, pdfScan=false;
   if(file.type==='application/pdf' || /\.pdf$/i.test(file.name||'')){
     const pdf=await bonPdf(file); const t=await bonTekstUitPdf(file,pdf);
@@ -3882,7 +3887,7 @@ async function bonLees(file,voortgang){
   if(bronBeeld){
     tekst=(await bonOcrBeeld(bronBeeld,voortgang,info,pdfScan)).tekst; A=bonAnalyse(tekst);
     const punten=a=>(a.totaal?1:0)+(a.zeker.totaal?3:0)+(a.zeker.btw?1:0)+(a.zeker.datum?1:0)+(a.zeker.leverancier?1:0);
-    if(!A.zeker.totaal && !(window._bonTest&&_bonTest.geenTweede)){ // tweede poging: groter, zwart-wit, andere indeling
+    if(!A.zeker.totaal && !(opties&&opties.geenTweede) && !(window._bonTest&&_bonTest.geenTweede)){ // tweede poging: groter, zwart-wit, andere indeling
       try { const info2={}; const t2=(await bonOcrBeeld(bronBeeld,voortgang,info2,pdfScan,{tekstH:40,bin:true,rot:info.rot,poging:1})).tekst, A2=bonAnalyse(t2);
         info.tweede=punten(A2)+' vs '+punten(A);
         if(punten(A2)>punten(A)){ A=A2; tekst=t2; } } catch(e){ console.warn('bon tweede poging',e); }
@@ -4104,35 +4109,52 @@ async function bonScan(file, behoud){
       const p=document.getElementById('uBijlagePreview'); if(p) p.innerHTML='<span class="bijlage-pill">📎 '+uitEsc(file.name)+'</span>'; }
   }
   if(!isPdf&&currentBijlageData&&/^data:image/.test(currentBijlageData.data)) beeld=currentBijlageData.data;
+  bonHuidig=file; bonGevuld={}; bonLaatste=null;
   bonPaneel({fase:'lezen', beeld, isPdf});
-  let R=null, fout=null;
-  try { R=await bonLees(file,(m,poging)=>{ if(mijn===bonScanNr) bonPaneelVoortgang(m,poging); }); }
-  catch(e){ fout=(e&&e.message)||String(e); }
-  if(mijn!==bonScanNr || !document.getElementById('uitgaveModal').classList.contains('open')) return;
-  if(fout){ bonPaneel({fase:'fout', beeld, isPdf, tekst:'Lezen lukte niet ('+fout+'). De bon is wel als bijlage toegevoegd; vul de gegevens zelf in.'}); return; }
-  bonVulIn(R.A);
-  bonPaneel({fase:'klaar', beeld, isPdf, A:R.A, ocr:R.tekst});
+  const nogOpen=()=>mijn===bonScanNr&&document.getElementById('uitgaveModal').classList.contains('open');
+  const modus=bonAiModus(); let A=null, tekst='', fout=null, aiFout=null;
+  if(modus==='altijd'&&bonAiKan()){ bonPaneelStatus('✨ AI leest de bon…',50);
+    try { A=await bonAiLees(file); } catch(e){ aiFout=e.message; }
+    if(!nogOpen()) return; }
+  if(!A){
+    if(aiFout) bonPaneelStatus('AI lukte niet — de app leest zelf…',10);
+    try { const R=await bonLees(file,(m,poging)=>{ if(mijn===bonScanNr) bonPaneelVoortgang(m,poging); },{geenTweede:modus==='twijfel'&&bonAiKan()}); A=R.A; tekst=R.tekst; }
+    catch(e){ fout=(e&&e.message)||String(e); }
+    if(!nogOpen()) return;
+    const twijfel=!A||!A.totaal||!A.zeker.totaal||!A.datum||!A.zeker.datum;
+    if(modus==='twijfel'&&twijfel&&bonAiKan()){ bonPaneelStatus('✨ Niet alles zeker — AI leest mee…',85);
+      try { const A2=await bonAiLees(file); A2.lokaal=A; A=A2; fout=null; } catch(e){ aiFout=e.message; }
+      if(!nogOpen()) return; }
+  }
+  if(!A){ bonPaneel({fase:'fout', beeld, isPdf, tekst:'Lezen lukte niet ('+(fout||aiFout)+'). De bon is wel als bijlage toegevoegd; vul de gegevens zelf in.'}); return; }
+  bonVulIn(A,false);
+  bonLaatste={beeld, isPdf, A, ocr:tekst, aiFout};
+  bonPaneel({fase:'klaar', ...bonLaatste});
 }
 function bonLeesBijlage(){ if(bonLaatsteBestand) bonScan(bonLaatsteBestand,true); }
-function bonVulIn(A){
+function bonVulIn(A,overschrijf){
   const $=id=>document.getElementById(id), leeg=id=>!String($(id).value||'').trim();
   const vandaag=new Date().toISOString().split('T')[0];
-  if(A.datum&&(leeg('uDatum')||$('uDatum').value===vandaag)) $('uDatum').value=A.datum;
-  if(A.leverancier&&leeg('uLeverancier')) $('uLeverancier').value=A.leverancier;
-  if(leeg('uOmschrijving')) $('uOmschrijving').value=((A.leverancier||'Bonnetje')+(A.nr?' — '+A.nr:'')).slice(0,80);
-  if(A.categorie&&$('uCategorie').value==='Leveranciersfactuur'&&[...$('uCategorie').options].some(o=>o.value===A.categorie)) $('uCategorie').value=A.categorie;
-  if(A.nr&&leeg('uRef')) $('uRef').value=A.nr;
-  const bedragLeeg=leeg('uExcl')&&leeg('uTotaal');
-  if(A.totaal&&bedragLeeg){
+  const mag=(id,standaard)=>leeg(id)||standaard||(overschrijf&&bonGevuld[id]!=null&&$(id).value===bonGevuld[id]);
+  const zet=(id,v)=>{ $(id).value=v; bonGevuld[id]=$(id).value; };
+  if(A.datum&&mag('uDatum',$('uDatum').value===vandaag)) zet('uDatum',A.datum);
+  if(A.leverancier&&mag('uLeverancier')) zet('uLeverancier',A.leverancier);
+  const oms=(A.omschrijving?(A.leverancier?A.leverancier+' — '+A.omschrijving:A.omschrijving):((A.leverancier||'Bonnetje')+(A.nr?' — '+A.nr:''))).slice(0,80);
+  if(mag('uOmschrijving')) zet('uOmschrijving',oms);
+  if(A.categorie&&mag('uCategorie',$('uCategorie').value==='Leveranciersfactuur')&&[...$('uCategorie').options].some(o=>o.value===A.categorie)) zet('uCategorie',A.categorie);
+  if(A.nr&&mag('uRef')) zet('uRef',A.nr);
+  if(A.opmerking&&mag('uNotitie')) zet('uNotitie',A.opmerking);
+  const bedragVrij=(leeg('uExcl')&&leeg('uTotaal'))||(overschrijf&&bonGevuld.uTotaal!=null&&$('uTotaal').value===bonGevuld.uTotaal);
+  if(A.totaal&&bedragVrij){
     $('uBtwPct').value=String(A.pct);
     $('uBtwBedrag').value = A.pct==='gemengd' ? fmt(A.btwBedrag||0) : '';
-    $('uTotaal').value=fmt(A.totaal); uitgLaatst='totaal'; calcUitgaveTotaal();
+    zet('uTotaal',fmt(A.totaal)); uitgLaatst='totaal'; calcUitgaveTotaal();
   }
-  bonMarkeer('uTotaal', bedragLeeg&&(!A.totaal||!A.zeker.totaal));
-  bonMarkeer('uDatum', !!A.datum&&!A.zeker.datum || !A.datum);
+  bonMarkeer('uTotaal', bedragVrij&&(!A.totaal||!A.zeker.totaal));
+  bonMarkeer('uDatum', !A.datum||!A.zeker.datum);
   bonMarkeer('uLeverancier', !A.leverancier||!A.zeker.leverancier);
-  bonMarkeer('uBtwPct', bedragLeeg&&!!A.totaal&&!A.zeker.btw);
-  if(A.pct==='gemengd') bonMarkeer('uBtwBedrag', bedragLeeg&&!A.zeker.btw);
+  bonMarkeer('uBtwPct', bedragVrij&&!!A.totaal&&!A.zeker.btw);
+  bonMarkeer('uBtwBedrag', bedragVrij&&A.pct==='gemengd'&&!A.zeker.btw);
 }
 function bonMarkeer(id,aan){ const el=document.getElementById(id); if(!el) return; el.classList.toggle('scan-twijfel',!!aan);
   if(aan&&!el._scanUit){ el._scanUit=()=>el.classList.remove('scan-twijfel'); el.addEventListener('input',el._scanUit); el.addEventListener('change',el._scanUit); } }
@@ -4149,15 +4171,19 @@ function bonPaneel(o){
   if(o.fase==='lezen') b='<div class="scan-titel" id="uScanStatus">Bon wordt gelezen…</div><div class="scan-bar"><i id="uScanBar"></i></div><div class="scan-sub">Je kunt alvast typen; wat je invult wordt niet overschreven.</div>';
   else if(o.fase==='fout') b='<div class="scan-titel">⚠ '+uitEsc(o.tekst)+'</div>';
   else {
-    const A=o.A, z=A.zeker, twijfel=[!A.totaal||!z.totaal?'totaal':null, !A.datum||!z.datum?'datum':null, !A.leverancier||!z.leverancier?'leverancier':null, A.totaal&&!z.btw?'BTW':null].filter(Boolean);
-    b='<div class="scan-titel">'+(twijfel.length?'✓ Bon gelezen — controleer: '+twijfel.join(', '):'✓ Bon gelezen — alles herkend, even nakijken')+'</div>';
-    const T=(A.kandidaten.totaal||[]).slice(0,5);
+    const A=o.A, z=A.zeker, ai=A.bron==='ai', twijfel=[!A.totaal||!z.totaal?'totaal':null, !A.datum||!z.datum?'datum':null, !A.leverancier||!z.leverancier?'leverancier':null, A.totaal&&!z.btw?'BTW':null].filter(Boolean);
+    b='<div class="scan-titel">'+(ai?'✨ ':'✓ ')+(ai?'Gelezen met AI':'Bon gelezen')+(twijfel.length?' — controleer: '+twijfel.join(', '):' — even nakijken')+'</div>';
+    if(A.opmerking) b+='<div class="scan-sub" style="color:var(--text2)">'+uitEsc(A.opmerking)+'</div>';
+    const lok=A.lokaal&&A.lokaal.kandidaten?A.lokaal.kandidaten.totaal||[]:[];
+    const T=(A.kandidaten.totaal||[]).concat(lok).filter((v,i,a)=>a.indexOf(v)===i).slice(0,5);
     if(T.length) b+='<div class="scan-rij"><span class="scan-lbl">Totaal</span>'+T.map(v=>'<span class="scan-chip'+(v===A.totaal?' on':'')+'" data-t="'+v+'" onclick="bonKiesTotaal('+v+')">€ '+fmt(v)+'</span>').join('')+'</div>';
     const D=A.kandidaten.datum||[];
     if(D.length>1) b+='<div class="scan-rij"><span class="scan-lbl">Datum</span>'+D.map(d=>'<span class="scan-chip'+(d===A.datum?' on':'')+'" data-d="'+d+'" onclick="bonKiesDatum(\''+d+'\')">'+d.split('-').reverse().join('-')+'</span>').join('')+'</div>';
     const BR=(A.btwRegels||[]).filter(r=>r.btw!=null);
-    if(BR.length) b+='<div class="scan-sub">BTW op de bon: '+BR.map(r=>r.pct+'% € '+fmt(r.btw)).join(' · ')+(A.pct==='gemengd'?' (gemengd tarief)':'')+'</div>';
-    b+='<details class="scan-tekst"><summary>Gelezen tekst bekijken</summary><pre>'+uitEsc(String(o.ocr||'').replace(/\n{3,}/g,'\n\n').trim()||'(geen tekst gevonden)')+'</pre></details>';
+    if(BR.length) b+='<div class="scan-sub">'+(ai&&A.btwOpBon===false?'BTW staat niet op de bon — geschat: ':'BTW op de bon: ')+BR.map(r=>r.pct+'% € '+fmt(r.btw)).join(' · ')+(A.pct==='gemengd'?' (gemengd tarief)':'')+'</div>';
+    if(o.aiFout) b+='<div class="scan-sub" style="color:var(--amber-t)">⚠ '+uitEsc(o.aiFout)+'</div>';
+    if(!ai&&bonAiModus()!=='uit'&&bonAiKan()) b+='<div class="scan-rij"><button type="button" class="act-btn" onclick="bonAiOpnieuw()">✨ Lees met AI</button></div>';
+    if(o.ocr) b+='<details class="scan-tekst"><summary>Gelezen tekst bekijken</summary><pre>'+uitEsc(String(o.ocr||'').replace(/\n{3,}/g,'\n\n').trim())+'</pre></details>';
   }
   el.innerHTML=thumb+'<div class="scan-body">'+b+'</div>'; el.style.display='flex';
 }
@@ -4177,6 +4203,91 @@ function bonGroot(){
   o.onclick=()=>o.remove(); document.body.appendChild(o);
 }
 function uParseBedrag(s){ s=String(s??'').replace(/[€\s]/g,'').replace(/^eur/i,''); if(!s) return NaN; if(s.includes(',')) s=s.replace(/\./g,'').replace(',','.'); return parseFloat(s); }
+
+// ── Bonnen lezen met AI (Claude via de Supabase-functie 'bon-lezen') ──
+const BON_AI_KEY='ckl_bon_ai';
+let _bonAiStatus=null, bonHuidig=null, bonGevuld={}, bonLaatste=null;
+function bonAiModus(){ try{ return localStorage.getItem(BON_AI_KEY)||'twijfel'; }catch(e){ return 'twijfel'; } }
+function bonAiZetModus(m){ try{ localStorage.setItem(BON_AI_KEY,m); }catch(e){} renderBonAiInstelling(); showToast('Opgeslagen','success',null,2000); }
+function bonAiKan(){ try{ return !!(_sb&&_sbUser&&navigator.onLine!==false&&_bonAiStatus!=='geen_sleutel'&&_bonAiStatus!=='geen_toegang'); }catch(e){ return false; } }
+function bonNaarBase64(file){ return new Promise((res,rej)=>{ const fr=new FileReader(); fr.onload=()=>res(String(fr.result).split(',')[1]); fr.onerror=rej; fr.readAsDataURL(file); }); }
+function bonCanvasDeel(src,x,y,w,h){ // stuk van de foto, lange zijde max 1568 px en max ±1,15 MP (wat de AI zelf ook aanhoudt)
+  const sc=Math.min(1,1568/Math.max(w,h),Math.sqrt(1.15e6/(w*h))), c=bonCanvas(w*sc,h*sc), x2=c.getContext('2d');
+  x2.fillStyle='#fff'; x2.fillRect(0,0,c.width,c.height); x2.imageSmoothingQuality='high'; x2.drawImage(src,x,y,w,h,0,0,c.width,c.height);
+  const d=c.toDataURL('image/jpeg',0.86); c.width=c.height=1; return {beeld:d.split(',')[1],type:'image/jpeg'};
+}
+async function bonAiBeelden(file){
+  const isPdf=file.type==='application/pdf'||/\.pdf$/i.test(file.name||'');
+  if(isPdf){ if(file.size<=4.5e6) return [{beeld:await bonNaarBase64(file),type:'application/pdf'}];
+    const c=await bonPdfNaarCanvas(await bonPdf(file)); return [bonCanvasDeel(c,0,0,c.width,c.height)]; }
+  const img=await bonLaadAfb(file), W=img.naturalWidth, H=img.naturalHeight;
+  const s0=Math.min(1,2400/Math.max(W,H)), base=bonCanvas(W*s0,H*s0); base.getContext('2d').drawImage(img,0,0,base.width,base.height);
+  const kb=bonPapierKader(base); base.width=base.height=1;
+  const k=kb?{x:kb.x/s0,y:kb.y/s0,w:kb.w/s0,h:kb.h/s0}:{x:0,y:0,w:W,h:H};
+  const lang=Math.max(k.w,k.h)/Math.min(k.w,k.h);
+  if(lang<=2.2) return [bonCanvasDeel(img,k.x,k.y,k.w,k.h)];
+  // lange bon: in 2 of 3 overlappende stukken, zodat de tekst groot genoeg blijft
+  const n=lang>3.6?3:2, staand=k.h>=k.w, L=staand?k.h:k.w, stuk=L/n*1.12, stap=(L-stuk)/(n-1), out=[];
+  for(let i=0;i<n;i++){ const o=i*stap; out.push(staand?bonCanvasDeel(img,k.x,k.y+o,k.w,stuk):bonCanvasDeel(img,k.x+o,k.y,stuk,k.h)); }
+  return out;
+}
+function bonAiFoutTekst(f,info){
+  return ({geen_sleutel:'AI-lezen is nog niet ingesteld (de sleutel ontbreekt)', geen_toegang:'AI-lezen werkt alleen met jouw account', te_groot:'de foto is te groot',
+    api:'de AI-dienst gaf een fout'+(info&&info.status?' ('+info.status+(info.status===401?': sleutel ongeldig':info.status===429?': even te druk':info.status===400&&/credit/i.test(info.bericht||'')?': tegoed op':'')+')':'')})[f] || 'AI-lezen lukte niet';
+}
+async function bonAiLees(file){
+  const beelden=await bonAiBeelden(file);
+  let data=null, error=null;
+  try { ({data,error}=await _sb.functions.invoke('bon-lezen',{body:{beelden, vandaag:new Date().toISOString().slice(0,10)}})); }
+  catch(e){ error=e; }
+  if(error){ let info=null; try{ info=await error.context.json(); }catch(e){}
+    const f=info&&info.fout; if(f==='geen_sleutel'||f==='geen_toegang') _bonAiStatus=f;
+    throw new Error(f?bonAiFoutTekst(f,info):'AI-lezen is niet bereikbaar'); }
+  if(!data||!data.ok||!data.gegevens) throw new Error('AI gaf geen antwoord');
+  _bonAiStatus='ok';
+  return bonAiNaarA(data.gegevens);
+}
+function bonAiNaarA(g){
+  const r2=v=>Math.round((+v||0)*100)/100, CATS=['Leveranciersfactuur','Huur','Abonnement','Kantoorkosten','Reiskosten','Marketing','Personeelskosten','Verzekering','Andere'];
+  const totaal=+g.totaal>0?r2(g.totaal):null;
+  const regels=(Array.isArray(g.btw)?g.btw:[]).filter(r=>r&&isFinite(+r.tarief)&&isFinite(+r.btw)).map(r=>({pct:+r.tarief, excl:r.grondslag!=null&&isFinite(+r.grondslag)?r2(r.grondslag):null, btw:r2(r.btw), ok:true}));
+  const nietNul=regels.filter(r=>r.pct>0), nul=regels.filter(r=>r.pct===0&&(r.excl||0)>0);
+  let pct, btwBedrag;
+  if(!regels.length){ pct=21; btwBedrag=totaal?r2(totaal-totaal/1.21):null; }
+  else if(nietNul.length>=2||(nietNul.length===1&&nul.length)){ pct='gemengd'; btwBedrag=r2(regels.reduce((s,r)=>s+r.btw,0)); }
+  else if(nietNul.length===1){ pct=nietNul[0].pct; btwBedrag=nietNul[0].btw; if(totaal&&Math.abs(totaal*pct/(100+pct)-btwBedrag)>0.05) pct='gemengd'; }
+  else { pct=0; btwBedrag=0; }
+  if(pct!=='gemengd'&&![0,9,21].includes(pct)) pct='gemengd';
+  const datum=/^\d{4}-\d{2}-\d{2}$/.test(g.datum||'')&&!isNaN(new Date(g.datum))?g.datum:null, z=g.zekerheid||{}, eur=!g.valuta||/^eur/i.test(g.valuta);
+  return { bron:'ai', totaal, pct, btwBedrag, excl:totaal!=null&&btwBedrag!=null?r2(totaal-btwBedrag):null, btwRegels:regels, datum,
+    leverancier:String(g.leverancier||'').trim().slice(0,60), nr:String(g.factuurnummer||'').trim().slice(0,40), categorie:CATS.includes(g.categorie)?g.categorie:'Leveranciersfactuur',
+    omschrijving:String(g.omschrijving||'').trim().slice(0,60), opmerking:String(g.opmerking||'').trim().slice(0,160)+(eur?'':(g.opmerking?' · ':'')+'Let op: bedrag in '+g.valuta), btwOpBon:g.btw_op_document!==false,
+    zeker:{ totaal:!!totaal&&eur&&z.totaal!=='laag', datum:!!datum&&z.datum!=='laag', leverancier:!!g.leverancier&&z.leverancier!=='laag', btw:g.btw_op_document!==false&&z.btw!=='laag' },
+    kandidaten:{ totaal:totaal?[totaal]:[], datum:datum?[datum]:[] } };
+}
+function bonPaneelStatus(t,pct){ const st=document.getElementById('uScanStatus'), bar=document.getElementById('uScanBar'); if(st) st.textContent=t; if(bar&&pct!=null) bar.style.width=pct+'%'; }
+async function bonAiOpnieuw(){
+  const file=bonHuidig, L=bonLaatste; if(!file||!L) return;
+  const mijn=++bonScanNr;
+  bonPaneel({fase:'lezen', beeld:L.beeld, isPdf:L.isPdf}); bonPaneelStatus('✨ AI leest de bon…',55);
+  try { const A=await bonAiLees(file); if(mijn!==bonScanNr) return; A.lokaal=L.A&&L.A.bron!=='ai'?L.A:L.A&&L.A.lokaal; bonVulIn(A,true); bonPaneel({...L, fase:'klaar', A}); }
+  catch(e){ if(mijn!==bonScanNr) return; bonPaneel({...L, fase:'klaar', aiFout:e.message}); }
+}
+function renderBonAiInstelling(){
+  const el=document.getElementById('bonAiInhoud'); if(!el) return; const m=bonAiModus();
+  el.innerHTML='<div class="field" style="max-width:360px;margin-bottom:10px"><label for="bonAiModus">Bonnen lezen met AI</label><select id="bonAiModus" onchange="bonAiZetModus(this.value)">'
+    +[['twijfel','Alleen als de app twijfelt (aanbevolen)'],['altijd','Altijd'],['uit','Nooit — alleen op dit apparaat lezen']].map(([v,l])=>'<option value="'+v+'"'+(v===m?' selected':'')+'>'+l+'</option>').join('')+'</select></div>'
+    +'<div style="font-size:12px;color:var(--text3);line-height:1.5">Bij AI-lezen gaat de foto van de bon naar Claude (Anthropic) en kost het minder dan een tiende cent per bon. Zonder AI leest de app de bon op je eigen apparaat. Deze keuze geldt voor dit apparaat.</div>'
+    +'<div class="btn-row" style="margin-top:10px"><button type="button" class="btn secondary" onclick="bonAiTest()">AI-verbinding testen</button><span id="bonAiTestUit" style="font-size:12.5px;align-self:center"></span></div>';
+}
+async function bonAiTest(){
+  const uit=document.getElementById('bonAiTestUit'); if(uit) uit.textContent='Bezig…';
+  try { if(!(_sb&&_sbUser)) throw new Error('log eerst in');
+    const {data,error}=await _sb.functions.invoke('bon-lezen',{body:{test:true}});
+    if(error){ let info=null; try{ info=await error.context.json(); }catch(e){} throw new Error(info&&info.fout?bonAiFoutTekst(info.fout,info):'de functie is niet bereikbaar'); }
+    _bonAiStatus='ok'; if(uit){ uit.style.color='var(--green-t)'; uit.textContent='✓ AI-lezen werkt'; }
+  } catch(e){ if(uit){ uit.style.color='var(--amber-t)'; uit.textContent='⚠ '+e.message; } }
+}
 
 // Heffingskortingen met afbouw (officiële parameters) of vlakke maxima (override/onbekend jaar)
 function ibKortingenVoor(inkomen, regels){
@@ -10527,7 +10638,7 @@ function belTabsBalk(name){
 function naShowPage(name){
   try { sbActief(name); sbBijwerken(); } catch(e) {}
   if ((BEL_TABS||[]).some(t => t[0] === name)) { belTabsBalk(name); document.getElementById('navBtn-belastingHub')?.classList.add('active'); }
-  if (name === 'instellingen') { renderOnderdelenInstelling(); renderBeveiliging(); }
+  if (name === 'instellingen') { renderOnderdelenInstelling(); renderBeveiliging(); if (typeof renderBonAiInstelling==='function') renderBonAiInstelling(); }
   if (name === 'nieuw') { nfLiveInit(); nfKopieerHint(); }
   document.body.classList.toggle('fab-verborgen', name === 'nieuw' || name === 'viewer');
 }
