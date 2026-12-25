@@ -669,6 +669,15 @@ mark.zk-m{background:none;color:var(--acc);font-weight:800}
 /* ─── BIJLAGE ─────────────────────────────────────────────────────── */
 .bijlage-pill{display:inline-flex;align-items:center;gap:4px;background:var(--bg3);border:1px solid var(--border2);border-radius:20px;padding:2px 9px;font-size:11px;color:var(--text2);cursor:pointer;margin-top:3px;transition:all var(--tr)}
 .bijlage-pill:hover{background:var(--bg4)}
+.mnd-balk{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:0 0 10px}
+@media (max-width:700px){.mnd-balk{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;-webkit-overflow-scrolling:touch}.mnd-balk::-webkit-scrollbar{display:none}}
+.mnd-chip{flex:none;padding:5px 10px;font-size:12px;font-weight:600;border-radius:var(--r);cursor:pointer;font-family:var(--font);border:1px solid var(--border2);background:var(--bg2);color:var(--text3);display:inline-flex;align-items:center;gap:5px;transition:all .15s;white-space:nowrap}
+.mnd-chip:hover{border-color:var(--blue)}
+.mnd-chip.aan{border-color:var(--blue);background:var(--blue-l);color:var(--blue-t)}
+.mnd-chip.leeg{opacity:.5}
+.mnd-chip .mnd-n{font-size:10px;font-weight:700;padding:0 5px;border-radius:9px;background:var(--bg3)}
+.mnd-chip.aan .mnd-n{background:rgba(21,88,214,.15)}
+.mnd-sep{flex:none;width:1px;height:20px;background:var(--border2);margin:0 3px}
 #uScanPaneel{display:flex;gap:12px;align-items:flex-start;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin:-6px 0 16px}
 #uScanPaneel .scan-thumb{width:58px;height:78px;object-fit:cover;border-radius:6px;border:1px solid var(--border2);cursor:zoom-in;flex:none;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--text3)}
 #uScanPaneel .scan-body{flex:1;min-width:0}
@@ -1541,23 +1550,15 @@ window.addEventListener('keydown',function(e){var c=document.documentElement.cla
       <div id="factuurTabs" style="display:flex;gap:4px;flex-wrap:wrap"></div>
     </div>
     <div style="display:flex;gap:8px;align-items:center">
-      <button title="Facturen en uitgaven in één Excel-bestand" onclick="openExportModal('boekhouding')" style="background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);padding:7px 14px;font-size:13px;font-weight:600;color:var(--text2);cursor:pointer;font-family:var(--font);display:flex;align-items:center;gap:6px;white-space:nowrap">
+      <button title="Facturen en uitgaven in één Excel-bestand" onclick="openExportModal('boekhouding', factExportVoorkeur())" style="background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);padding:7px 14px;font-size:13px;font-weight:600;color:var(--text2);cursor:pointer;font-family:var(--font);display:flex;align-items:center;gap:6px;white-space:nowrap">
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><rect x="2" y="1" width="10" height="12" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M5 6l4 4M9 6l-4 4" stroke="#1D9E75" stroke-width="1.4" stroke-linecap="round"/><path d="M4 3h6M4 10h6" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity=".3"/></svg>
         Naar Excel
       </button>
       <button class="nav-new" onclick="newFactuur()" title="Nieuwe factuur (N)">+ Nieuwe factuur</button>
     </div>
   </div>
+  <div id="factMaandBalk" class="mnd-balk" role="group" aria-label="Maanden kiezen"></div>
   <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center">
-    <select id="factFilterMaand" onchange="renderFacturen()" style="background:var(--bg);border:1px solid var(--border2);border-radius:var(--r);padding:7px 11px;font-size:13px;color:var(--text);outline:none;font-family:var(--font)">
-      <option value="">Alle maanden</option>
-      <option value="1">Januari</option><option value="2">Februari</option>
-      <option value="3">Maart</option><option value="4">April</option>
-      <option value="5">Mei</option><option value="6">Juni</option>
-      <option value="7">Juli</option><option value="8">Augustus</option>
-      <option value="9">September</option><option value="10">Oktober</option>
-      <option value="11">November</option><option value="12">December</option>
-    </select>
     <select id="factFilterStatus" onchange="renderFacturen()" style="background:var(--bg);border:1px solid var(--border2);border-radius:var(--r);padding:7px 11px;font-size:13px;color:var(--text);outline:none;font-family:var(--font)">
       <option value="">Alle statussen</option>
       <option value="paid">Betaald</option>
@@ -2676,7 +2677,7 @@ create policy "Eigen data" on public.app_data
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 // ── Diagnose: versielabel + zichtbare JS-fouten ──
-window.CKL_VERSIE='25-12 online · facturen en uitgaven naar Excel';
+window.CKL_VERSIE='25-12b online · maanden kiezen bij facturen';
 window._cklFouten=[];
 window.addEventListener('error',e=>{window._cklFouten.push((e.message||'')+' @'+(e.lineno||'?'));cklDiagToon();});
 window.addEventListener('unhandledrejection',e=>{window._cklFouten.push('Promise: '+((e.reason&&e.reason.message)||e.reason));cklDiagToon();});
@@ -4928,16 +4929,35 @@ function renderChart() {
   }
 }
 function setFactuurTab(yr) {
-  factuurYear = yr;
-  // Reset month filter when switching year
-  const maandSel = document.getElementById('factFilterMaand');
-  if (maandSel) maandSel.value = '';
+  factuurYear = yr; // gekozen maanden blijven staan, zo vergelijk je makkelijk hetzelfde kwartaal in een ander jaar
   renderFacturen();
+}
+function factQ(q) { return [3*q-2, 3*q-1, 3*q]; }
+function factMaandKies(m) { // 0 = alle maanden, 'q1'..'q4' = kwartaal, 1-12 = maand aan/uit
+  if (m === 0) factuurMaanden = new Set();
+  else if (typeof m === 'string' && m[0] === 'q') { const q = factQ(+m.slice(1)), zelfde = factuurMaanden.size === 3 && q.every(x => factuurMaanden.has(x)); factuurMaanden = zelfde ? new Set() : new Set(q); }
+  else if (factuurMaanden.has(m)) factuurMaanden.delete(m); else factuurMaanden.add(m);
+  renderFacturen();
+}
+function factMaandBalkHTML(facts) {
+  const kort = ['','jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
+  const inJaar = factuurYear === 'all' ? facts : facts.filter(f => (f.datum||'').slice(0,4) === String(factuurYear));
+  const tel = m => inJaar.filter(f => +(f.datum||'').slice(5,7) === m).length;
+  const qAan = q => factuurMaanden.size === 3 && factQ(q).every(x => factuurMaanden.has(x));
+  return '<button type="button" class="mnd-chip' + (factuurMaanden.size ? '' : ' aan') + '" onclick="factMaandKies(0)">Alle maanden</button>'
+    + '<span class="mnd-sep"></span>'
+    + [1,2,3,4].map(q => '<button type="button" class="mnd-chip' + (qAan(q) ? ' aan' : '') + '" onclick="factMaandKies(\'q' + q + '\')" title="' + kort[factQ(q)[0]] + '–' + kort[factQ(q)[2]] + '">Q' + q + '</button>').join('')
+    + '<span class="mnd-sep"></span>'
+    + [1,2,3,4,5,6,7,8,9,10,11,12].map(m => { const n = tel(m), aan = factuurMaanden.has(m);
+        return '<button type="button" class="mnd-chip' + (aan ? ' aan' : '') + (n ? '' : ' leeg') + '" onclick="factMaandKies(' + m + ')" aria-pressed="' + aan + '">' + kort[m] + (n ? '<span class="mnd-n">' + n + '</span>' : '') + '</button>'; }).join('');
+}
+function factExportVoorkeur() {
+  return { jaar: factuurYear !== 'all' ? String(factuurYear) : '', maanden: factuurMaanden.size ? [...factuurMaanden].sort((a,b)=>a-b) : null };
 }
 
 function clearFactFilters() {
-  factuurYear = 'all';
-  const ids = ['factFilterMaand','factFilterStatus','factFilterKlant','factSearch'];
+  factuurYear = 'all'; factuurMaanden = new Set();
+  const ids = ['factFilterStatus','factFilterKlant','factSearch'];
   ids.forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
   renderFacturen();
 }
@@ -4962,7 +4982,13 @@ function renderFacturen() {
   }
 
   // Read filter values
-  const filterMaand  = document.getElementById('factFilterMaand')?.value || '';
+  const maandBalk = document.getElementById('factMaandBalk');
+  if (maandBalk) {
+    const sl = maandBalk.scrollLeft; maandBalk.innerHTML = factMaandBalkHTML(facts); maandBalk.scrollLeft = sl;
+    const eerste = maandBalk.querySelector('.mnd-chip.aan[aria-pressed]');
+    if (eerste && maandBalk.scrollWidth > maandBalk.clientWidth && (eerste.offsetLeft < maandBalk.scrollLeft || eerste.offsetLeft + eerste.offsetWidth > maandBalk.scrollLeft + maandBalk.clientWidth))
+      maandBalk.scrollLeft = Math.max(0, eerste.offsetLeft - 60);
+  }
   const filterStatus = document.getElementById('factFilterStatus')?.value || '';
   const filterKlant  = klantSel?.value || '';
   const filterSearch = (document.getElementById('factSearch')?.value || '').toLowerCase().trim();
@@ -4989,7 +5015,7 @@ function renderFacturen() {
   // Apply filters
   let filtered = [...facts];
   if (factuurYear !== 'all') filtered = filtered.filter(f => new Date(f.datum).getFullYear() === parseInt(factuurYear));
-  if (filterMaand)           filtered = filtered.filter(f => (new Date(f.datum).getMonth()+1) === parseInt(filterMaand));
+  if (factuurMaanden.size)   filtered = filtered.filter(f => factuurMaanden.has(+(f.datum||'').slice(5,7)));
   if (filterStatus)          filtered = filtered.filter(f => f.status === filterStatus);
   if (filterKlant)           filtered = filtered.filter(f => (f.klantBedrijf||f.klantContact||'') === filterKlant);
   if (filterSearch)          filtered = filtered.filter(f =>
@@ -5001,7 +5027,7 @@ function renderFacturen() {
 
   // Filter label
   const activeFilters = [
-    filterMaand  ? ['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'][parseInt(filterMaand)-1] : null,
+    factuurMaanden.size ? ([1,2,3,4].find(q => factuurMaanden.size === 3 && factQ(q).every(x => factuurMaanden.has(x))) ? 'Q' + [1,2,3,4].find(q => factQ(q).every(x => factuurMaanden.has(x))) : [...factuurMaanden].sort((a,b)=>a-b).map(m => ['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'][m-1]).join(', ')) + (factuurYear !== 'all' ? ' ' + factuurYear : '') : null,
     filterStatus ? {paid:'Betaald',sent:'Verzonden',draft:'Concept',overdue:'Verlopen'}[filterStatus] : null,
     filterKlant  ? filterKlant : null,
     filterSearch ? `"${filterSearch}"` : null,
@@ -6812,6 +6838,7 @@ function renderBTW() {
 // ─── RESULTAAT PER JAAR ───────────────────────────────────────────────
 let resultaatYear = 'all';
 let factuurYear = 'all';
+let factuurMaanden = new Set(); // gekozen maanden (1-12) op de pagina Facturen
 
 function setResultaatTab(yr) {
   resultaatYear = yr;
@@ -7031,9 +7058,9 @@ const Q_MONTHS = { 1:[1,2,3], 2:[4,5,6], 3:[7,8,9], 4:[10,11,12] };
 const MAAND_NAMEN = ['','Januari','Februari','Maart','April','Mei','Juni','Juli','Augustus','September','Oktober','November','December'];
 const MAAND_KORT  = ['','jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
 
-function openExportModal(type) {
+function openExportModal(type, voorkeur) {
   exportType    = type;
-  exportMaanden = new Set();
+  exportMaanden = new Set(voorkeur && voorkeur.maanden ? voorkeur.maanden : []);
 
   document.getElementById('exportModalTitle').textContent =
     type === 'boekhouding' ? 'Facturen & uitgaven naar Excel'
@@ -7052,7 +7079,8 @@ function openExportModal(type) {
   const sel = document.getElementById('exportJaar');
   sel.innerHTML = '<option value="">Alle jaren</option>' +
     years.map(y=>`<option value="${y}">${y}</option>`).join('');
-  if (type === 'boekhouding') { const nu = new Date().getFullYear(); if (years.includes(nu)) sel.value = nu; else if (years.length) sel.value = years[0]; }
+  if (type === 'boekhouding' && voorkeur && voorkeur.jaar !== undefined && (voorkeur.jaar === '' ? voorkeur.maanden : years.includes(+voorkeur.jaar))) sel.value = voorkeur.jaar;
+  else if (type === 'boekhouding') { const nu = new Date().getFullYear(); if (years.includes(nu)) sel.value = nu; else if (years.length) sel.value = years[0]; }
   else if (type === 'facturen' && factuurYear !== 'all') sel.value = factuurYear;
   else if (type === 'omzet' && resultaatYear !== 'all') sel.value = resultaatYear;
   else if (type === 'btw') {
@@ -7061,7 +7089,7 @@ function openExportModal(type) {
   }
 
   renderMaandGrid();
-  renderQBtns(0);
+  renderQBtns(exportMaanden.size ? ([1,2,3,4].find(q => exportMaanden.size === 3 && Q_MONTHS[q].every(x => exportMaanden.has(x))) || -1) : 0);
   updateExportPreview();
   document.getElementById('exportModal').classList.add('open');
 }
