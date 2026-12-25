@@ -2658,6 +2658,7 @@ create policy "Eigen data" on public.app_data
           <button onclick="bankSelectAll(false)" style="background:none;border:none;font-size:12px;color:var(--text3);cursor:pointer;font-family:var(--font);padding:0">Geen</button>
         </div>
       </div>
+      <div id="bankVanafRij" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;background:var(--bg2);border-radius:var(--r);padding:8px 12px;margin-bottom:8px;font-size:12.5px;color:var(--text2)"></div>
       <div id="bankTransacties" style="max-height:60vh;overflow-y:auto;overflow-x:hidden;border:1px solid var(--border);border-radius:var(--rl)"></div>
     </div>
 
@@ -2699,7 +2700,7 @@ create policy "Eigen data" on public.app_data
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 // ── Diagnose: versielabel + zichtbare JS-fouten ──
-window.CKL_VERSIE='25-12e online · bon koppelen + bonnen in de cloud';
+window.CKL_VERSIE='25-12f online · MT940 van ABN AMRO goed inlezen';
 window._cklFouten=[];
 window.addEventListener('error',e=>{window._cklFouten.push((e.message||'')+' @'+(e.lineno||'?'));cklDiagToon();});
 window.addEventListener('unhandledrejection',e=>{window._cklFouten.push('Promise: '+((e.reason&&e.reason.message)||e.reason));cklDiagToon();});
@@ -8197,7 +8198,7 @@ function bankDoelChg() {
   bankDoel = sel ? sel.value : null;
   bankDoelHint();
   // Facturen en dubbelcheck horen bij het doelbedrijf: opnieuw matchen.
-  if (bankRuw.length) renderBankTxs(bankRuw);
+  if (bankAlleTx && bankAlleTx.length) bankMetVanaf(bankAlleTx); else if (bankRuw.length) renderBankTxs(bankRuw);
 }
 
 // Kenmerk voor deduplicatie: datum + bedrag + omschrijving/referentie
@@ -8255,8 +8256,8 @@ function autoCategorie(omschr) {
   if (/VERZEKER|ACHMEA|CENTRAAL BEHEER|AOV|WGA/.test(s)) return 'Verzekering';
   if (/HUUR/.test(s))                                     return 'Huur';
   if (/SALARIS|LOON|SALAR/.test(s))                       return 'Personeelskosten';
-  if (/KPN|ZIGGO|VODAFONE|T-MOBILE|TELE2|XS4ALL|APPLE PAY|GOOGLE|MICROSOFT|SPOTIFY|ADOBE|DROPBOX/.test(s)) return 'Abonnement';
-  if (/PARKEER|PARKING|NS |TREIN|TAXI|UBER|OV-|BRANDSTOF|SHELL|BP |ESSO/.test(s)) return 'Reiskosten';
+  if (/PARKEER|PARKING|Q-PARK|INTERPARKING|\bNS\b|NS |TREIN|TAXI|UBER|OV-|OVPAY|BRANDSTOF|SHELL|\bBP\b|BP |ESSO|\bTOTAL\b|TAMOIL|TINQ|TANGO|\bAVIA\b|\bGULF\b|CARWASH/.test(s)) return 'Reiskosten';
+  if (/KPN|ZIGGO|VODAFONE|T-MOBILE|TELE2|XS4ALL|APPLE\.COM|ITUNES|GOOGLE|MICROSOFT|SPOTIFY|ADOBE|DROPBOX/.test(s)) return 'Abonnement';
   if (/SEPA INCASSO/.test(s))  return 'Abonnement';
   if (/KANTOOR|OFFICE|STAPL|HORNBACH|GAMMA|PRAXIS/.test(s)) return 'Kantoorkosten';
   if (/INVOICE|FACTUUR|FACTUURNR|FACTNR|\bNOTA\b/.test(s)) return 'Leveranciersfactuur';
@@ -8285,6 +8286,7 @@ function setBankFormat(fmt) {
   document.getElementById('bankAccountInfo').style.display='none';
   document.getElementById('bankImportBtn').style.display  ='none';
   bankParsed=[]; bankMatches=[];
+  bankAlleTx = null; const vr = document.getElementById('bankVanafRij'); if (vr) vr.style.display = 'none';
 }
 
 function parseBank() {
@@ -8330,7 +8332,7 @@ function parseMT940File(raw) {
   let curAcct=acct||'', curStmt='', seq=0;
   const flush=()=>{
     if(!f61) return;
-    const t=parseMT940Tx(f61,f86.join(' ').trim());
+    const t=parseMT940Tx(f61,mt940Plak(f86));
     if(t){
       seq++;
       // Stabiel transactie-ID: rekening | afschriftnr | volgnr | datum | bedrag
@@ -8348,8 +8350,8 @@ function parseMT940File(raw) {
     if(/^:25:/.test(l)) curAcct=l.slice(4).trim();
     if(/^:28C?:/.test(l)) { curStmt=l.replace(/^:28C?:/,'').trim(); seq=0; }
     if(l.startsWith(':61:'))       {flush();f61=l.slice(4);f86=[];}
-    else if(l.startsWith(':86:'))  {f86=[l.slice(4)];}
-    else if(f86.length&&!isTag)    {f86.push(l);}
+    else if(l.startsWith(':86:'))  {f86=[raw.replace(/^\s*:86:/,'').replace(/\s+$/,'')];}
+    else if(f86.length&&!isTag)    {f86.push(raw.replace(/\s+$/,''));}
     else if(isTag)                 {flush();}
   }
   flush();
@@ -8359,7 +8361,11 @@ function parseMT940File(raw) {
     el.innerHTML='Geen transacties gevonden. Controleer of dit een geldig MT940-bestand is.';
     return;
   }
-  renderBankTxs(txs);
+  bankMetVanaf(txs);
+}
+// :86:-regels samenvoegen. Een volle regel (65 tekens) loopt door in de volgende (woord afgebroken), dus zonder spatie.
+function mt940Plak(regels){
+  return (regels||[]).reduce((s, r, i) => i === 0 ? r : s + ((regels[i-1]||'').length >= 65 ? '' : ' ') + r, '').replace(/\s+/g, ' ').trim();
 }
 
 function parseMT940Balance(s){
@@ -8381,11 +8387,40 @@ function parseMT940Tx(f61,f86){
   const bref=(m[7]||'').trim();
   const{naam,remi,iban}=parseMT940F86(f86);
   const omschr=[naam,remi||ref61||bref].filter(Boolean).join(' — ').slice(0,100)||f86.slice(0,100);
-  return{datum,credit,bedrag:credit?bedrag:-bedrag,omschr,naam:naam||'',remi:remi||ref61||'',iban:iban||''};
+  return{datum,credit,bedrag:credit?bedrag:-bedrag,omschr,naam:naam||'',remi:remi||ref61||'',iban:iban||'',ruw:String(f86||'').slice(0,300)};
 }
 
+// Hoofdletters uit de bank netjes maken: "ALBERT HEIJN" → "Albert Heijn", "K.H. CHEUNG" → "K.H. Cheung"
+const MT940_HOUD = new Set(['BV','B.V.','NV','N.V.','VOF','V.O.F.','ABN','AMRO','ING','KPN','BP','NS','OV','ICS','UK','LTD','AH','HEMA','IKEA','ANWB','CZ','VGZ','KLM','DHL','UPS','PVV','IB','BTW','ZVW','NL','AFC','KSV','WTC','VWPFS','MSP','DL','HC','PC']);
+function mt940Naam(x){
+  x = String(x||'').replace(/\s+/g,' ').trim();
+  if (!x || /[a-z]/.test(x)) return x;
+  return x.split(' ').map(w => (MT940_HOUD.has(w) || /^[^AEIOUY0-9]{2,4}$/.test(w)) ? w : w.toLowerCase().replace(/(^|[-'’(&.\/*])([a-zà-ÿ])/g, (m,a,b) => a + b.toUpperCase())).join(' ');
+}
+// ABN AMRO zet de omschrijving als "SEPA OVERBOEKING IBAN: … BIC: … NAAM: … OMSCHRIJVING: …" of "BEA, APPLE PAY <winkel> NR:…, dd.mm.jj/uu:mm <plaats>"
+function mt940AbnVrij(s){
+  const tekst = String(s||'').replace(/\s+/g,' ').trim();
+  const re = /(?:^|\s)(NAAM|IBAN|BIC|OMSCHRIJVING|KENMERK|MACHTIGING|INCASSANT|BETALINGSKENM\.?|KAARTNUMMER)\s*:\s*/g, pos = []; let m;
+  while ((m = re.exec(tekst)) !== null) pos.push({ k: m[1].replace(/\.$/,''), van: m.index, start: re.lastIndex });
+  const v = {}; pos.forEach((p,i) => { v[p.k] = tekst.slice(p.start, i+1 < pos.length ? pos[i+1].van : tekst.length).trim(); });
+  const kop = (pos.length ? tekst.slice(0, pos[0].van) : tekst).trim();
+  const kaart = kop.match(/^(BEA|GEA|ECOM)\s*,\s*(APPLE PAY|GOOGLE PAY|BETAALPAS|CONTACTLOOS|GARMIN PAY|FITBIT PAY)?\s*(.*?)\s*NR:\s*[^\s,]+\s*,?\s*(\d{2})\.(\d{2})\.(\d{2})\s*\/\s*(\d{2}[:.]\d{2})\s*(.*)$/i);
+  if (kaart) {
+    const MND = ['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
+    const geld = kaart[1].toUpperCase() === 'GEA';
+    const winkel = kaart[3].replace(/^(CCV|BCK|C&M|SUMUP|ZETTLE|IZ|SQ|PAY\.NL|MSP|SP)\s*[*_]\s*/i, '').replace(/\s+(LOC\s+)?\d{3,5}$/i, '').trim();
+    const plaats = mt940Naam(kaart[8]||'').replace(/^Www\./i,'www.');
+    const wijze = geld ? 'Geldopname' : (kaart[2] ? mt940Naam(kaart[2]).replace('Betaalpas','Pinpas') : 'Pin');
+    return { naam: geld ? 'Geldopname' : mt940Naam(winkel), remi: (kaart[1].toUpperCase() === 'ECOM' ? 'Online · ' : '') + wijze + ' · ' + (+kaart[4]) + ' ' + MND[(+kaart[5])-1] + ' ' + kaart[7].replace('.', ':') + (plaats ? ' · ' + plaats : ''), iban: '' };
+  }
+  const bank = kop.match(/^(ABN AMRO BANK N\.?V\.?)\s*(.*)$/i);
+  if (bank && !v.NAAM) return { naam: 'ABN AMRO Bank', remi: mt940Naam(bank[2]).slice(0, 80) || 'Bankkosten', iban: '' };
+  const kenmerk = /^(NOTPROVIDED|NONREF)$/i.test(v.KENMERK||'') ? '' : (v.KENMERK||'');
+  return { naam: mt940Naam(v.NAAM||''), remi: v.OMSCHRIJVING || kenmerk || '', iban: (v.IBAN||'').replace(/\s/g,'').toUpperCase() };
+}
 function parseMT940F86(s){
   if(!s) return{};
+  if(!/\/(TRTP|NAME|NAAM|IBAN|REMI|EREF|CNTP|SVWZ|ORDP|BENM)\//.test(s) && /(^|\s)(NAAM|IBAN|OMSCHRIJVING|KENMERK|INCASSANT)\s*:|^(BEA|GEA|ECOM)\s*,|^ABN AMRO BANK/i.test(s)) return mt940AbnVrij(s);
   const tags={},re=/\/([A-Z]{2,8})\//g,pos=[];
   let m;
   while((m=re.exec(s))!==null) pos.push({tag:m[1],start:m.index+m[0].length});
@@ -8393,10 +8428,11 @@ function parseMT940F86(s){
     const end=i+1<pos.length?pos[i+1].start-pos[i+1].tag.length-2:s.length;
     tags[p.tag]=s.slice(p.start,end).trim();
   });
+  const leeg = x => /^(NOTPROVIDED|NONREF)$/i.test(String(x||'').trim()) ? '' : (x||'');
   return{
     // NAME = ING/ABN, NAAM = Nederlandse variant, CNTP = Rabobank (IBAN/BIC/naam)
-    naam:tags.NAME||tags.NAAM||(tags.CNTP||'').split('/')[2]||(tags.ORDP||'').split('/')[1]||(tags.BENM||'').split('/')[1]||'',
-    remi:tags.REMI||tags.EREF||tags.SVWZ||tags.KENMERK||tags.USTD||'',
+    naam:mt940Naam(tags.NAME||tags.NAAM||(tags.CNTP||'').split('/')[2]||(tags.ORDP||'').split('/')[1]||(tags.BENM||'').split('/')[1]||''),
+    remi:leeg(tags.REMI)||leeg(tags.EREF)||leeg(tags.SVWZ)||leeg(tags.KENMERK)||leeg(tags.USTD)||'',
     iban:((tags.IBAN||'').split('/')[0]||(tags.CNTP||'').split('/')[0]||'').replace(/\s/g,'').toUpperCase(),
   };
 }
@@ -8432,7 +8468,7 @@ function parseBankCSVFile(raw){
     el.textContent='Geen transacties gevonden in dit CSV-bestand.';
     return;
   }
-  renderBankTxs(txs);
+  bankMetVanaf(txs);
 }
 
 // ── AUTO-MATCH (inkomend → factuur) ──────────────────────────────────
@@ -8458,12 +8494,51 @@ function autoMatchTx(tx){
 }
 
 // ── RENDER ────────────────────────────────────────────────────────────
+// ── Alleen transacties vanaf een datum tonen (standaard: de dag na de laatst ingelezen banktransactie) ──
+let bankAlleTx = null, bankVanaf = '';
+function bankLaatstIngelezen(d){
+  const S = (d && d.settings) || {}, data_ = [];
+  Object.values(S.bankTx || {}).forEach(t => t && t.d && data_.push(t.d));
+  (d.uitgaven || []).forEach(u => u.bankTxId && u.datum && data_.push(u.datum));
+  (S.prive || []).forEach(p => p.bankTxId && p.datum && data_.push(p.datum));
+  (d.facturen || []).forEach(f => f.betaalTxId && f.betaaldDatum && data_.push(f.betaaldDatum));
+  return data_.sort().pop() || '';
+}
+function bankMetVanaf(txs){
+  bankAlleTx = txs;
+  const laatst = bankLaatstIngelezen(bankDoelData());
+  const eerste = txs.map(t => t.datum).sort()[0] || '';
+  bankVanaf = '';
+  if (laatst && laatst >= eerste) { const d = new Date(laatst + 'T12:00:00'); d.setDate(d.getDate() + 1); bankVanaf = d.toISOString().slice(0, 10); }
+  bankToonVanaf();
+}
+function bankToonVanaf(){
+  const alle = bankAlleTx || [], lijst = bankVanaf ? alle.filter(t => t.datum >= bankVanaf) : alle, weg = alle.length - lijst.length;
+  const laatst = bankLaatstIngelezen(bankDoelData());
+  const rij = document.getElementById('bankVanafRij');
+  if (rij) {
+    rij.style.display = alle.length ? 'flex' : 'none';
+    rij.innerHTML = '<label style="display:flex;align-items:center;gap:6px;font-weight:600;color:var(--text)">Vanaf <input type="date" id="bankVanafDatum" value="' + bankVanaf + '" onchange="bankVanaf=this.value;bankToonVanaf()" style="font-size:12.5px;padding:4px 8px;width:auto"></label>'
+      + '<span>' + lijst.length + ' van ' + alle.length + ' transacties' + (weg ? ' · ' + weg + ' eerdere verborgen' + (laatst ? ' (ingelezen t/m ' + fmtDatumNL(laatst) + ')' : '') : '') + '</span>'
+      + (bankVanaf ? '<button type="button" onclick="bankVanaf=\'\';bankToonVanaf()" style="margin-left:auto;background:none;border:none;color:var(--blue);font-weight:600;cursor:pointer;font-family:var(--font);font-size:12.5px;padding:0">Alles tonen</button>' : '');
+  }
+  if (!lijst.length) {
+    document.getElementById('bankPreview').style.display = 'block';
+    document.getElementById('bankTransacties').innerHTML = '<div style="padding:22px;text-align:center;color:var(--text3);font-size:13px">Geen transacties vanaf deze datum.</div>';
+    document.getElementById('bankImportBtn').style.display = 'none';
+    return;
+  }
+  renderBankTxs(lijst);
+}
 function renderBankTxs(txs){
   bankRuw=txs;
   const doelData=bankDoelData();
-  bankParsed=txs.map(t=>{ const ps=priveIbanSoort(t.iban);
+  const eigenNaam=String(((doelData.settings||{}).bedrijf)||'').trim().toUpperCase();
+  bankParsed=txs.map(t=>{ let ps=priveIbanSoort(t.iban);
+    const nmT=String(t.naam||'').toUpperCase().replace(/\s+/g,' ').trim();
+    if(!ps && t.iban && eigenNaam.length>=2 && (nmT===eigenNaam || nmT.startsWith(eigenNaam+' '))) ps='intern';
     const pv = ps==='prive' ? (t.credit?'__prive_st':'__prive_op') : ps==='intern' ? '__intern' : '';
-    return {...t, priveAuto:pv, autoMatch:(t.credit&&!pv)?autoMatchTx(t):null, autoCateg:!t.credit?(pv||autoCategorie((t.naam||'')+' '+(t.omschr||''))):''}; });
+    return {...t, priveAuto:pv, autoMatch:(t.credit&&!pv)?autoMatchTx(t):null, autoCateg:!t.credit?(pv||autoCategorie((t.naam||'')+' '+(t.omschr||'')+' '+(/^(BEA|GEA),/.test(t.ruw||'')?'':(t.ruw||'')))):''}; });
 
   const noInvoices=doelData.facturen.length===0;
   const unpaid=doelData.facturen.filter(f=>f.status!=='paid').sort((a,b)=>new Date(b.datum)-new Date(a.datum));
