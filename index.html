@@ -249,7 +249,8 @@ tbody tr:hover{background:var(--bg2)}
   /* Uitgaven als kaartjes */
   .uit-tbl thead{display:none}
   .uit-tbl,.uit-tbl tbody{display:block;width:100%}
-  .uit-tbl tbody tr{display:grid;grid-template-columns:1fr auto;grid-template-areas:"oms tot" "lev status" "dat act";gap:3px 12px;padding:12px 14px;border-bottom:1px solid var(--border);align-items:center}
+  .uit-tbl tbody tr{display:grid;grid-template-columns:1fr auto auto;grid-template-areas:"oms oms tot" "lev lev status" "dat bon act";gap:3px 12px;padding:12px 14px;border-bottom:1px solid var(--border);align-items:center}
+  .uit-tbl td.u-bon{grid-area:bon;justify-self:end}
   .uit-tbl tbody td{padding:0!important;border:none!important;min-width:0}
   .uit-tbl td.u-oms{grid-area:oms;font-size:14px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   .uit-tbl td.u-tot{grid-area:tot;font-size:15px}
@@ -678,6 +679,17 @@ mark.zk-m{background:none;color:var(--acc);font-weight:800}
 .mnd-chip .mnd-n{font-size:10px;font-weight:700;padding:0 5px;border-radius:9px;background:var(--bg3)}
 .mnd-chip.aan .mnd-n{background:rgba(21,88,214,.15)}
 .mnd-sep{flex:none;width:1px;height:20px;background:var(--border2);margin:0 3px}
+#uKoppel{background:var(--blue-l);border:1px solid var(--blue-l2,var(--border));border-radius:10px;padding:10px 12px;margin:-6px 0 16px;font-size:12.5px;color:var(--blue-t)}
+#uKoppel .k-titel{font-weight:700;margin-bottom:4px}
+#uKoppel .k-sub{font-size:11.5px;opacity:.85;margin-bottom:4px}
+#uKoppel .k-rij{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid rgba(0,0,0,.07)}
+#uKoppel .k-oms{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
+#uKoppel .k-dat{color:var(--text3);white-space:nowrap;font-size:12px}
+#uKoppel .k-bedrag{font-weight:700;white-space:nowrap;color:var(--text)}
+#uKoppel.vast{background:var(--green-l);color:var(--green-t);border-color:transparent}
+.bon-knop{border:1px solid var(--border2);background:var(--bg);border-radius:8px;min-width:30px;height:28px;padding:0 8px;cursor:pointer;font-size:13px;line-height:1;color:var(--text3);font-family:var(--font)}
+.bon-knop:hover{border-color:var(--acc,var(--blue));color:var(--acc,var(--blue))}
+.bon-knop.met{background:var(--green-l);border-color:transparent;color:var(--green-t)}
 #uScanPaneel{display:flex;gap:12px;align-items:flex-start;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin:-6px 0 16px}
 #uScanPaneel .scan-thumb{width:58px;height:78px;object-fit:cover;border-radius:6px;border:1px solid var(--border2);cursor:zoom-in;flex:none;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--text3)}
 #uScanPaneel .scan-body{flex:1;min-width:0}
@@ -1646,6 +1658,7 @@ window.addEventListener('keydown',function(e){var c=document.documentElement.cla
   <div class="modal" style="max-width:580px">
     <h2 id="uitgaveModalTitle">Nieuwe uitgave</h2>
     <div id="uScanPaneel" style="display:none"></div>
+    <div id="uKoppel" style="display:none"></div>
     <div class="form-grid" style="margin-bottom:12px">
       <div class="field"><label>Datum *</label><input type="date" id="uDatum" /></div>
       <div class="field"><label>Categorie</label>
@@ -1704,6 +1717,7 @@ window.addEventListener('keydown',function(e){var c=document.documentElement.cla
       <label>Bijlage (bonnetje of factuur; foto's worden automatisch verkleind)</label>
       <input type="file" id="uBijlage" accept="image/*,application/pdf" onchange="handleUitgaveBijlage()" style="font-size:13px" />
       <div id="uBijlagePreview" style="margin-top:6px;font-size:12px;color:var(--text3)"></div>
+      <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text2);margin-top:8px;cursor:pointer;font-weight:500"><input type="checkbox" id="uGeenBon" style="width:15px;height:15px;margin:0;accent-color:var(--blue)"> Geen bon nodig (bijv. bankkosten of een overboeking)</label>
     </div>
     <div id="uHistorie" style="display:none;margin-bottom:14px"></div>
     <div class="modal-actions">
@@ -2685,7 +2699,7 @@ create policy "Eigen data" on public.app_data
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 // ── Diagnose: versielabel + zichtbare JS-fouten ──
-window.CKL_VERSIE='25-12d online · maanden kiezen bij uitgaven';
+window.CKL_VERSIE='25-12e online · bon koppelen + bonnen in de cloud';
 window._cklFouten=[];
 window.addEventListener('error',e=>{window._cklFouten.push((e.message||'')+' @'+(e.lineno||'?'));cklDiagToon();});
 window.addEventListener('unhandledrejection',e=>{window._cklFouten.push('Promise: '+((e.reason&&e.reason.message)||e.reason));cklDiagToon();});
@@ -4140,6 +4154,7 @@ async function bonScan(file, behoud){
   bonVulIn(A,false);
   bonLaatste={beeld, isPdf, A, ocr:tekst, aiFout};
   bonPaneel({fase:'klaar', ...bonLaatste});
+  uKoppelRender();
 }
 function bonLeesBijlage(){ if(bonLaatsteBestand) bonScan(bonLaatsteBestand,true); }
 function bonVulIn(A,overschrijf){
@@ -4170,9 +4185,9 @@ function bonMarkeer(id,aan){ const el=document.getElementById(id); if(!el) retur
   if(aan&&!el._scanUit){ el._scanUit=()=>el.classList.remove('scan-twijfel'); el.addEventListener('input',el._scanUit); el.addEventListener('change',el._scanUit); } }
 function bonMarkeringenWeg(){ document.querySelectorAll('#uitgaveModal .scan-twijfel').forEach(e=>e.classList.remove('scan-twijfel')); }
 function bonKiesTotaal(v){ const $=id=>document.getElementById(id); $('uTotaal').value=fmt(v); uitgLaatst='totaal'; calcUitgaveTotaal(); $('uTotaal').classList.remove('scan-twijfel');
-  document.querySelectorAll('#uScanPaneel .scan-chip[data-t]').forEach(c=>c.classList.toggle('on',+c.dataset.t===v)); }
+  document.querySelectorAll('#uScanPaneel .scan-chip[data-t]').forEach(c=>c.classList.toggle('on',+c.dataset.t===v)); uKoppelRender(); }
 function bonKiesDatum(d){ const e=document.getElementById('uDatum'); e.value=d; e.classList.remove('scan-twijfel');
-  document.querySelectorAll('#uScanPaneel .scan-chip[data-d]').forEach(c=>c.classList.toggle('on',c.dataset.d===d)); }
+  document.querySelectorAll('#uScanPaneel .scan-chip[data-d]').forEach(c=>c.classList.toggle('on',c.dataset.d===d)); uKoppelRender(); }
 function bonPaneel(o){
   const el=document.getElementById('uScanPaneel'); if(!el) return;
   if(!o){ el.style.display='none'; el.innerHTML=''; return; }
@@ -4288,7 +4303,9 @@ function renderBonAiInstelling(){
   el.innerHTML='<div class="field" style="max-width:360px;margin-bottom:10px"><label for="bonAiModus">Bonnen lezen met AI</label><select id="bonAiModus" onchange="bonAiZetModus(this.value)">'
     +[['twijfel','Alleen als de app twijfelt (aanbevolen)'],['altijd','Altijd'],['uit','Nooit — alleen op dit apparaat lezen']].map(([v,l])=>'<option value="'+v+'"'+(v===m?' selected':'')+'>'+l+'</option>').join('')+'</select></div>'
     +'<div style="font-size:12px;color:var(--text3);line-height:1.5">Bij AI-lezen gaat de foto van de bon naar Claude (Anthropic) en kost het minder dan een tiende cent per bon. Zonder AI leest de app de bon op je eigen apparaat. Deze keuze geldt voor dit apparaat.</div>'
-    +'<div class="btn-row" style="margin-top:10px"><button type="button" class="btn secondary" onclick="bonAiTest()">AI-verbinding testen</button><span id="bonAiTestUit" style="font-size:12.5px;align-self:center"></span></div>';
+    +'<div class="btn-row" style="margin-top:10px"><button type="button" class="btn secondary" onclick="bonAiTest()">AI-verbinding testen</button><span id="bonAiTestUit" style="font-size:12.5px;align-self:center"></span></div>'
+    +'<div style="border-top:1px solid var(--border);margin-top:14px;padding-top:12px"><div style="font-size:13px;font-weight:600;margin-bottom:4px">Opslag van bonnen</div><div id="bijlStatus"></div></div>';
+  try { renderBijlInstelling(); } catch(e) {}
 }
 async function bonAiTest(){
   const uit=document.getElementById('bonAiTestUit'); if(uit) uit.textContent='Bezig…';
@@ -4433,6 +4450,7 @@ function switchCompany(co) {
         localStorage.setItem(COMPANIES[co].storageKey, JSON.stringify(cd));
         if (typeof renderAll==='function') renderAll();
         if (typeof populateContactSelect==='function') populateContactSelect();
+        setTimeout(() => { try { bijlagenNaarCloud(true); } catch(e) {} }, 1500);
       }).catch(()=>{});
     }
   } catch(e) {}
@@ -6206,7 +6224,9 @@ function uitPeriodeRender(u) {
   balk.innerHTML = '<button type="button" class="mnd-chip' + (uitgaveMaanden.size ? '' : ' aan') + '" onclick="uitMaandKies(0)">Alle maanden</button><span class="mnd-sep"></span>'
     + [1,2,3,4].map(q => '<button type="button" class="mnd-chip' + (qAan(q) ? ' aan' : '') + '" onclick="uitMaandKies(\'q' + q + '\')">Q' + q + '</button>').join('') + '<span class="mnd-sep"></span>'
     + [1,2,3,4,5,6,7,8,9,10,11,12].map(m => { const n = tel(m), aan = uitgaveMaanden.has(m);
-        return '<button type="button" class="mnd-chip' + (aan ? ' aan' : '') + (n ? '' : ' leeg') + '" onclick="uitMaandKies(' + m + ')" aria-pressed="' + aan + '">' + kort[m] + (n ? '<span class="mnd-n">' + n + '</span>' : '') + '</button>'; }).join('');
+        return '<button type="button" class="mnd-chip' + (aan ? ' aan' : '') + (n ? '' : ' leeg') + '" onclick="uitMaandKies(' + m + ')" aria-pressed="' + aan + '">' + kort[m] + (n ? '<span class="mnd-n">' + n + '</span>' : '') + '</button>'; }).join('')
+    + (() => { const nZ = u.filter(x => uitInPeriode(x.datum) && uBonStatus(x) === 'zonder').length, aanZ = !!(uitFilter.bon && uitFilter.bon.sel && uitFilter.bon.sel.length === 1 && uitFilter.bon.sel[0] === 'zonder');
+        return '<span class="mnd-sep"></span><button type="button" class="mnd-chip' + (aanZ ? ' aan' : '') + '" onclick="uitZonderBon()" aria-pressed="' + aanZ + '" title="Alleen uitgaven zonder bon tonen">Zonder bon<span class="mnd-n">' + nZ + '</span></button>'; })();
   balk.scrollLeft = sl;
   const eerste = balk.querySelector('.mnd-chip.aan[aria-pressed]');
   if (eerste && balk.scrollWidth > balk.clientWidth && (eerste.offsetLeft < balk.scrollLeft || eerste.offsetLeft + eerste.offsetWidth > balk.scrollLeft + balk.clientWidth)) balk.scrollLeft = Math.max(0, eerste.offsetLeft - 60);
@@ -6297,17 +6317,18 @@ function renderUitgaven() {
           <td class="u-vb" style="text-align:center"><button type="button" class="vb-tgl${vbAan(u)?' on':''}" onclick="toggleVoorbelasting('${u.id}')" title="${vbAan(u)?'Voorbelasting aftrekbaar — klik om uit te zetten':'Niet aftrekbaar — klik om aan te zetten'}">${vbAan(u)?'✓':'—'}</button></td>
           <td class="u-tot num" style="font-weight:600">€${fmt(u.totaal)}</td>
           <td class="u-status"><span class="badge ${u.status==='betaald'?'paid':'overdue'}">${u.status==='betaald'?'Betaald':'Onbetaald'}</span></td>
+          <td class="u-bon" style="text-align:center">${uBonCel(u)}</td>
           <td class="u-act"><div class="tbl-actions">
             <button class="act-btn" onclick="editUitgave('${u.id}')">Bewerken</button>
             <button class="act-btn danger" onclick="deleteUitgave('${u.id}')">Verwijder</button>
           </div></td>
         </tr>`;
       }).join('') + (meer > 0
-        ? `<tr class="u-meer"><td colspan="10" style="text-align:center;padding:16px"><button class="btn secondary" style="font-size:13px;padding:9px 18px" onclick="window._uitToon+=100;renderUitgaven()">Toon meer (${sorted.length} van ${sortedAlle.length})</button> <button class="btn secondary" style="font-size:13px;padding:9px 18px;margin-left:6px" onclick="window._uitToon=1e9;renderUitgaven()">Toon alles</button></td></tr>`
+        ? `<tr class="u-meer"><td colspan="11" style="text-align:center;padding:16px"><button class="btn secondary" style="font-size:13px;padding:9px 18px" onclick="window._uitToon+=100;renderUitgaven()">Toon meer (${sorted.length} van ${sortedAlle.length})</button> <button class="btn secondary" style="font-size:13px;padding:9px 18px;margin-left:6px" onclick="window._uitToon=1e9;renderUitgaven()">Toon alles</button></td></tr>`
         : '')
     : (u.length
-        ? '<tr><td colspan="10" style="text-align:center;color:var(--text3);padding:24px">Geen uitgaven voor deze filters. <a href="#" onclick="uitFilterWisAlles();return false" style="color:var(--blue)">Filters wissen</a></td></tr>'
-        : '<tr><td colspan="10" style="text-align:center;color:var(--text3);padding:24px">Nog geen uitgaven. Klik op "+ Nieuwe uitgave".</td></tr>');
+        ? '<tr><td colspan="11" style="text-align:center;color:var(--text3);padding:24px">Geen uitgaven voor deze filters. <a href="#" onclick="uitFilterWisAlles();return false" style="color:var(--blue)">Filters wissen</a></td></tr>'
+        : '<tr><td colspan="11" style="text-align:center;color:var(--text3);padding:24px">Nog geen uitgaven. Klik op "+ Nieuwe uitgave".</td></tr>');
 }
 
 // ─── UITGAVEN: KOLOM-DROPDOWNS (sorteren + filteren) ─────────────────
@@ -6322,7 +6343,22 @@ const UIT_COLS={
   voorbelasting:{label:'Voorbel.',   type:'list',  get:u=>vbAan(u)?'ja':'nee', fmt:v=>v==='ja'?'✓ Aftrekbaar':'— Niet aftrekbaar', sort:u=>vbAan(u)?1:0, center:true},
   totaal:      {label:'Totaal',      type:'range', get:u=>+u.totaal||0,    sort:u=>+u.totaal||0,    right:true},
   status:      {label:'Status',      type:'list',  get:u=>u.status||'', fmt:v=>v==='betaald'?'Betaald':v==='onbetaald'?'Onbetaald':(v||'(leeg)'), sort:u=>u.status||''},
+  bon:         {label:'Bon',         type:'list',  get:u=>uBonStatus(u), fmt:v=>({met:'📎 Met bon',zonder:'Zonder bon',nvt:'Niet nodig'})[v]||v, sort:u=>({zonder:0,nvt:1,met:2})[uBonStatus(u)], center:true},
 };
+// Bon-status van een uitgave: 'met' (bijlage), 'nvt' (belastingpost of 'geen bon nodig') of 'zonder'
+function uBonStatus(u){ return u.bijlage ? 'met' : ((u.geenBon || (typeof uitgBelastingSoort==='function' && uitgBelastingSoort(u))) ? 'nvt' : 'zonder'); }
+function uBonCel(u){
+  const s=uBonStatus(u), id=uitEsc(u.id);
+  if(s==='met') return '<button type="button" class="bon-knop met" onclick="viewBijlage(\''+id+'\')" title="Bon bekijken'+(u.bijlage.pad?' (staat in de cloud)':'')+'" aria-label="Bon bekijken">📎</button>';
+  if(s==='nvt') return '<span style="color:var(--text3)" title="Geen bon nodig">—</span>';
+  return '<button type="button" class="bon-knop" onclick="uitBonToevoegen(\''+id+'\')" title="Bon toevoegen" aria-label="Bon toevoegen">+</button>';
+}
+function uitZonderBon(){
+  const aan = uitFilter.bon && uitFilter.bon.sel && uitFilter.bon.sel.length===1 && uitFilter.bon.sel[0]==='zonder';
+  if (aan) delete uitFilter.bon; else uitFilter.bon = {sel:['zonder']};
+  if (typeof sluitUitFilter==='function') sluitUitFilter();
+  renderUitgaven();
+}
 let uitFilter={};                       // col -> {sel:[...]} | {q:''} | {min,max}
 let uitSort={col:'datum',dir:'desc'};
 let uitPopCol=null;
@@ -6391,7 +6427,7 @@ function openUitFilter(col,btn,ev){
   pop.onclick=e=>e.stopPropagation();
   let body='';
   if(c.type==='list'){
-    const basis=(data.uitgaven||[]).filter(u=>uitPasst(u,col));
+    const basis=(data.uitgaven||[]).filter(u=>(typeof uitInPeriode!=='function'||uitInPeriode(u.datum))&&uitPasst(u,col));
     const tel={};
     basis.forEach(u=>{const v=c.get(u);tel[v]=(tel[v]||0)+1;});
     (f.sel||[]).forEach(v=>{if(!(v in tel)) tel[v]=0;});
@@ -6653,6 +6689,8 @@ function newUitgave() {
   document.getElementById('uBtwBedrag').value    = '';
   uitgLaatst = 'excl'; uitgOrig = null;
   if (typeof bonPaneel==='function') { bonScanNr++; bonPaneel(null); bonMarkeringenWeg(); bonLaatsteBestand=null; }
+  uitKoppelId = null; uBijlageWeg = false; uKoppelLuister();
+  document.getElementById('uGeenBon').checked = false;
   calcUitgaveTotaal();
   document.getElementById('uRef').value          = '';
   document.getElementById('uStatus').value       = 'betaald';
@@ -6677,6 +6715,9 @@ function editUitgave(id) {
   document.getElementById('uBtwBedrag').value    = u.btwPct==='gemengd' ? fmt(+u.btwBedrag||0) : '';
   uitgLaatst = 'orig'; uitgOrig = { excl:+u.excl||0, btwBedrag:+u.btwBedrag||0, totaal:+u.totaal||0 };
   if (typeof bonPaneel==='function') { bonScanNr++; bonPaneel(null); bonMarkeringenWeg(); bonLaatsteBestand=null; }
+  uitKoppelId = null; uBijlageWeg = false; uKoppelRender();
+  document.getElementById('uGeenBon').checked = !!u.geenBon;
+  uBijlageToonBestaand(u);
   document.getElementById('uRef').value          = u.ref||'';
   document.getElementById('uStatus').value       = u.status||'betaald';
   document.getElementById('uNotitie').value      = u.notitie||'';
@@ -6688,7 +6729,8 @@ function editUitgave(id) {
 
 function closeUitgaveModal() {
   document.getElementById('uitgaveModal').classList.remove('open');
-  currentBijlageData = null;
+  currentBijlageData = null; uitKoppelId = null; uBijlageWeg = false;
+  const kv = document.getElementById('uKoppel'); if (kv) { kv.style.display = 'none'; kv.innerHTML = ''; }
   if (typeof bonPaneel==='function') { bonScanNr++; bonPaneel(null); bonMarkeringenWeg(); bonLaatsteBestand=null; }
   const bp = document.getElementById('uBijlagePreview'); if(bp) bp.innerHTML='';
   const bf = document.getElementById('uBijlage'); if(bf) bf.value='';
@@ -6710,6 +6752,7 @@ function calcUitgaveTotaal() {
     eT.value = totaal > 0 ? fmt(totaal) : '';
   }
   if (document.getElementById('uVbHint')) uVbHint();
+  if (typeof uKoppelRender === 'function') uKoppelRender();
 }
 
 function saveUitgave() {
@@ -6746,20 +6789,135 @@ function saveUitgave() {
     status:       document.getElementById('uStatus').value,
     notitie:      document.getElementById('uNotitie').value.trim(),
     voorbelasting: document.getElementById('uVoorbelasting').checked,
+    geenBon:      document.getElementById('uGeenBon').checked || undefined,
   };
   if (currentBijlageData) u.bijlage = currentBijlageData;
   if (!data.uitgaven) data.uitgaven = [];
+  // Bon hoort bij een betaling die al in de uitgaven staat (bankimport): daaraan koppelen, geen nieuwe uitgave
+  if (!editUitgaveId && uitKoppelId) {
+    const idx = data.uitgaven.findIndex(x=>x.id===uitKoppelId), oud = data.uitgaven[idx];
+    if (oud) {
+      const nieuw = { ...oud };
+      if (u.bijlage) { nieuw.bijlage = u.bijlage; delete nieuw.geenBon; }
+      if (Math.abs((+oud.totaal||0) - totaal) <= 0.011) {  // zelfde bedrag: BTW-verdeling van de bon overnemen, bankbedrag blijft
+        nieuw.btwPct = pct; nieuw.btwBedrag = btwBedrag; nieuw.excl = +((+oud.totaal||0) - btwBedrag).toFixed(2);
+      }
+      if (u.leverancier) nieuw.leverancier = u.leverancier;
+      if (u.categorie) nieuw.categorie = u.categorie;
+      nieuw.voorbelasting = u.voorbelasting;
+      if (!oud.ref && u.ref) nieuw.ref = u.ref;
+      const extra = [u.notitie && u.notitie !== oud.notitie ? u.notitie : '', u.datum !== oud.datum ? 'Datum op bon: ' + fmtDatumNL(u.datum) : ''].filter(Boolean);
+      if (extra.length) nieuw.notitie = [oud.notitie].concat(extra).filter(Boolean).join(' · ');
+      const w = auditDiff(oud, nieuw, AUDIT_VELDEN_U); if (u.bijlage) w.bon = [null, u.bijlage.name || 'bon'];
+      logRec(nieuw, 'gewijzigd', 'bon gekoppeld', w);
+      data.uitgaven[idx] = nieuw;
+      save(); closeUitgaveModal(); renderUitgaven();
+      showToast('🔗 Bon gekoppeld aan de bestaande uitgave van ' + fmtDatumNL(oud.datum) + ' — er is geen nieuwe uitgave bijgekomen', 'success', null, 5000);
+      if (nieuw.bijlage && nieuw.bijlage.data) setTimeout(() => bijlagenNaarCloud(true), 400);
+      return;
+    }
+  }
   if (editUitgaveId) {
     const idx = data.uitgaven.findIndex(x=>x.id===editUitgaveId);
     const oud = data.uitgaven[idx];
     const nieuw = { ...oud, ...u };
-    logRec(nieuw, 'gewijzigd', 'handmatig', auditDiff(oud, nieuw, AUDIT_VELDEN_U));
+    if (uBijlageWeg && !currentBijlageData) delete nieuw.bijlage;
+    if (!nieuw.geenBon) delete nieuw.geenBon;
+    const w = auditDiff(oud, nieuw, AUDIT_VELDEN_U);
+    if ((oud.bijlage && oud.bijlage.name) !== (nieuw.bijlage && nieuw.bijlage.name) || (!!oud.bijlage) !== (!!nieuw.bijlage)) w.bon = [oud.bijlage ? oud.bijlage.name || 'bon' : null, nieuw.bijlage ? nieuw.bijlage.name || 'bon' : null];
+    logRec(nieuw, 'gewijzigd', 'handmatig', w);
     data.uitgaven[idx] = nieuw;
   } else {
+    if (!u.geenBon) delete u.geenBon;
     logRec(u, 'aangemaakt', 'handmatig');
     data.uitgaven.push(u);
   }
+  const metInline = !!(currentBijlageData && currentBijlageData.data);
   save(); closeUitgaveModal(); renderUitgaven();
+  if (metInline) setTimeout(() => bijlagenNaarCloud(true), 400);
+}
+
+// ── Bon koppelen aan een uitgave die al bestaat (bijv. uit de bankimport) ──
+let uitKoppelId = null, uBijlageWeg = false;
+function uKoppelLuister(){
+  if (window._uKoppelLuister) return; window._uKoppelLuister = 1;
+  ['uDatum','uTotaal'].forEach(id => { const el = document.getElementById(id); if (el) { el.addEventListener('input', () => uKoppelRender()); el.addEventListener('change', () => uKoppelRender()); } });
+}
+function uKoppelKandidaten(){
+  if (editUitgaveId || !currentBijlageData) return [];
+  const T = uParseBedrag(document.getElementById('uTotaal').value), D = document.getElementById('uDatum').value;
+  if (!(T > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(D||'')) return [];
+  const d0 = Date.parse(D), lev = String(document.getElementById('uLeverancier').value||'').toUpperCase().split(/[^A-Z0-9À-ÿ]+/).filter(w => w.length >= 3);
+  return (data.uitgaven||[]).filter(u => !u.bijlage && !(typeof uitgBelastingSoort==='function' && uitgBelastingSoort(u)) && Math.abs((+u.totaal||0) - T) <= 0.011 && /^\d{4}-\d{2}-\d{2}/.test(u.datum||''))
+    .map(u => { const dd = Math.round((Date.parse(u.datum.slice(0,10)) - d0) / 864e5), tekst = ((u.omschrijving||'') + ' ' + (u.leverancier||'')).toUpperCase();
+      return { u, dd, naam: lev.some(w => tekst.includes(w)) ? 1 : 0 }; })
+    .filter(x => x.dd >= -4 && x.dd <= 10)
+    .sort((a,b) => (b.naam - a.naam) || (Math.abs(a.dd) - Math.abs(b.dd)))
+    .slice(0, 3);
+}
+function uKoppelRender(){
+  const el = document.getElementById('uKoppel'); if (!el) return;
+  const modalOpen = document.getElementById('uitgaveModal')?.classList.contains('open');
+  if (!modalOpen || editUitgaveId) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  const rij = (u, knop) => '<div class="k-rij"><span class="k-dat">' + fmtDatumNL(u.datum) + '</span><span class="k-oms" title="' + uitEsc(u.omschrijving) + '">' + uitEsc(u.omschrijving||u.leverancier||'—') + '</span><span class="k-bedrag">€' + fmt(u.totaal) + '</span>' + knop + '</div>';
+  if (uitKoppelId) {
+    const u = (data.uitgaven||[]).find(x => x.id === uitKoppelId);
+    if (u) {
+      el.className = 'vast'; el.style.display = '';
+      el.innerHTML = '<div class="k-titel">🔗 Wordt gekoppeld aan een bestaande uitgave</div>'
+        + '<div class="k-sub">Bij opslaan komt de bon (met de BTW van de bon) bij deze betaling. Datum, bedrag en omschrijving van de bank blijven staan; er komt geen nieuwe uitgave bij.</div>'
+        + rij(u, '<button type="button" class="act-btn" onclick="uKoppelKies(null)">Niet koppelen</button>');
+      return;
+    }
+    uitKoppelId = null;
+  }
+  const K = uKoppelKandidaten();
+  if (!K.length) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  el.className = ''; el.style.display = '';
+  el.innerHTML = '<div class="k-titel">🔗 Staat deze betaling al in je uitgaven?</div>'
+    + '<div class="k-sub">' + (K.length === 1 ? 'Deze betaling zonder bon heeft hetzelfde bedrag' : 'Deze betalingen zonder bon hebben hetzelfde bedrag') + '. Koppel de bon eraan om een dubbele uitgave te voorkomen.</div>'
+    + K.map(x => rij(x.u, '<button type="button" class="act-btn" style="font-weight:700" onclick="uKoppelKies(\'' + uitEsc(x.u.id) + '\')">Koppelen</button>')).join('');
+}
+function uKoppelKies(id){
+  uitKoppelId = id || null;
+  if (uitKoppelId) {
+    const u = (data.uitgaven||[]).find(x => x.id === uitKoppelId);
+    if (u) {
+      const cat = document.getElementById('uCategorie');
+      if (u.categorie && !(typeof bonGevuld !== 'undefined' && bonGevuld && bonGevuld.uCategorie != null) && [...cat.options].some(o => o.value === u.categorie)) cat.value = u.categorie;
+      document.getElementById('uVoorbelasting').checked = vbAan(u); if (typeof uVbHint === 'function') uVbHint();
+    }
+  }
+  uKoppelRender();
+}
+function uBijlageToonBestaand(u){
+  const bp = document.getElementById('uBijlagePreview'); if (!bp) return;
+  if (!u || !u.bijlage) { bp.innerHTML = ''; return; }
+  if (uBijlageWeg) { bp.innerHTML = '<span style="color:var(--amber-t)">De bon wordt verwijderd bij opslaan.</span> <button type="button" class="act-btn" onclick="uBijlageWeg=false;uBijlageToonBestaand(data.uitgaven.find(x=>x.id===editUitgaveId))">Ongedaan maken</button>'; return; }
+  bp.innerHTML = '<span class="bijlage-pill" onclick="viewBijlage(\'' + uitEsc(u.id) + '\')" title="Bekijken">📎 ' + uitEsc(u.bijlage.name||'bon') + (u.bijlage.pad ? ' · ☁ in de cloud' : '') + '</span> '
+    + '<button type="button" class="act-btn" onclick="viewBijlage(\'' + uitEsc(u.id) + '\')">Bekijken</button> '
+    + '<button type="button" class="act-btn danger" onclick="uBijlageWeg=true;uBijlageToonBestaand(data.uitgaven.find(x=>x.id===editUitgaveId))">Verwijderen</button>'
+    + '<div style="margin-top:4px">Kies hieronder een ander bestand om de bon te vervangen.</div>';
+}
+// Bon direct toevoegen aan een bestaande uitgave (knop + in de lijst)
+function uitBonToevoegen(id){
+  let inp = document.getElementById('uitBonInput');
+  if (!inp) { inp = document.createElement('input'); inp.type = 'file'; inp.id = 'uitBonInput'; inp.accept = 'image/*,application/pdf'; inp.style.display = 'none'; document.body.appendChild(inp); }
+  inp.onchange = () => { const f = inp.files[0]; inp.value = ''; if (f) uitBonKoppel(id, f); };
+  inp.click();
+}
+async function uitBonKoppel(id, file){
+  const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name||'');
+  if (isPdf && file.size > 512000) { appMelding('Deze pdf is te groot (max 500KB).'); return; }
+  if (!isPdf && !/^image\//.test(file.type)) { appMelding('Kies een foto (jpg/png) of een pdf.'); return; }
+  let d; try { d = await bonVerkleinen(file); } catch(e) { appMelding('Deze foto kon niet worden gelezen. Probeer een jpg of png.'); return; }
+  const u = (data.uitgaven||[]).find(x => x.id === id); if (!u) return;
+  u.bijlage = { name: file.name || 'bon', type: isPdf ? 'application/pdf' : (String(d).startsWith('data:image/jpeg') ? 'image/jpeg' : file.type), data: d };
+  delete u.geenBon;
+  logRec(u, 'gewijzigd', 'bon toegevoegd', { bon: [null, u.bijlage.name] });
+  save(); renderUitgaven();
+  showToast('📎 Bon toegevoegd aan "' + String(u.omschrijving||'').replace(/\s+/g,' ').trim().slice(0,40) + '"', 'success');
+  setTimeout(() => bijlagenNaarCloud(true), 300);
 }
 
 function deleteUitgave(id) {
@@ -9970,7 +10128,7 @@ async function downloadJaararchief(jaar) {
   const css = [...document.querySelectorAll('style')].map(x => x.textContent).join('\n');
   const pagina = (titel, body) => '<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>' + titel + '</title><style>' + css + '</style>'
     + '<style>body{background:#fff;padding:24px;max-width:900px;margin:0 auto}#invoicePreview{display:block!important;position:static!important;visibility:visible!important}</style></head><body>' + body + '</body></html>';
-  const origData = data, origCo = currentCompany, samenvatting = [], volledig = {};
+  const origData = data, origCo = currentCompany, samenvatting = [], volledig = {}, bonTaken = []; let bonMist = 0;
   try {
     for (const [co, cfg] of Object.entries(COMPANIES)) {
       const d = JSON.parse(localStorage.getItem(cfg.storageKey) || 'null'); if (!d) continue;
@@ -9987,22 +10145,36 @@ async function downloadJaararchief(jaar) {
       F.forEach(f => zip.file(map + '/facturen/' + veiligeNaam(f.nr) + '.html', pagina((f.isCreditnota ? 'Creditnota ' : 'Factuur ') + f.nr, '<div id="invoicePreview"><div id="invContent">' + buildInvHTML(f) + '</div></div>')));
       try { zip.file(map + '/Jaarverslag_' + jaar + '.html', pagina('Jaarverslag ' + jaar, buildJaarverslagHTML(jaar))); } catch(e) { console.warn('Jaarverslag', e); }
       try { zip.file(map + '/BTW_' + jaar + '.html', pagina('BTW ' + jaar, buildJvBtwHTML(jaar))); } catch(e) { console.warn('BTW', e); }
+      bonTaken.push({ map, label: cfg.label || co, U: U.filter(x => x.bijlage) });
       samenvatting.push((cfg.label || co) + ': ' + F.length + ' facturen, ' + U.length + ' uitgaven');
     }
   } finally { data = origData; currentCompany = origCo; }
   if (!samenvatting.length) { appMelding('Geen facturen of uitgaven gevonden in ' + jaar + '.'); return; }
+  // Bonnen pas ophalen nadat de gegevens van het huidige bedrijf terug zijn (ophalen uit de cloud kan even duren)
+  for (const t of bonTaken) {
+    let nBon = 0; const namen = {};
+    for (const u of t.U) {
+      try { const blob = await bijlageBlob(u.bijlage); if (!blob) continue;
+        let nm = u.datum + '_' + veiligeNaam(String(u.leverancier || u.omschrijving || 'bon').slice(0, 40)).replace(/\s+/g, '_');
+        if (namen[nm]) nm += '_' + (++namen[nm]); else namen[nm] = 1;
+        zip.file(t.map + '/bonnen/' + nm + '.' + bijlExt(u.bijlage.type || blob.type), blob); nBon++;
+      } catch(e) { bonMist++; }
+    }
+    if (nBon) { const i = samenvatting.findIndex(s => s.indexOf(t.label + ':') === 0); if (i >= 0) samenvatting[i] += ', ' + nBon + ' bonnen'; }
+  }
   volledig._meta = { exportedAt: new Date().toISOString(), version: 9, companies: Object.keys(volledig) };
   zip.file('Volledige_backup.json', JSON.stringify(volledig, null, 2));
   zip.file('LEESMIJ.txt', 'Jaararchief ' + jaar + ' — gemaakt op ' + new Date().toLocaleString('nl-NL') + '\r\n\r\n'
     + samenvatting.join('\r\n') + '\r\n\r\n'
-    + 'Inhoud per bedrijf:\r\n- Overzicht_' + jaar + '.xlsx: alle facturen en uitgaven van dit jaar\r\n- facturen/: elke factuur als webpagina (openen in de browser, afdrukken als PDF)\r\n- Jaarverslag en BTW-overzicht\r\n\r\n'
+    + 'Inhoud per bedrijf:\r\n- Overzicht_' + jaar + '.xlsx: alle facturen en uitgaven van dit jaar\r\n- facturen/: elke factuur als webpagina (openen in de browser, afdrukken als PDF)\r\n- bonnen/: de bonnen en bijlagen van de uitgaven (bestandsnaam = datum + leverancier)\r\n- Jaarverslag en BTW-overzicht\r\n\r\n'
+    + (bonMist ? 'Let op: ' + bonMist + ' bon(nen) konden niet uit de cloud worden gehaald (geen internet of niet ingelogd).\r\n\r\n' : '')
     + 'Volledige_backup.json: alle gegevens van alle jaren; terug te zetten via Instellingen > Herstel van backup.\r\n\r\n'
     + 'Bewaar dit archief minimaal 7 jaar (fiscale bewaarplicht), bij voorkeur op twee plekken en versleuteld.\r\n');
   const blob = await zip.generateAsync({ type:'blob', compression:'DEFLATE' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'CKL_jaararchief_' + jaar + '.zip';
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
   try { localStorage.setItem('ckl_laatste_backup', new Date().toISOString()); } catch(e) {}
-  if (typeof showToast === 'function') showToast('Jaararchief ' + jaar + ' gedownload — ' + samenvatting.join(' · '), 'success', null, 8000);
+  if (typeof showToast === 'function') showToast('Jaararchief ' + jaar + ' gedownload — ' + samenvatting.join(' · ') + (bonMist ? ' — ⚠ ' + bonMist + ' bon(nen) niet opgehaald' : ''), bonMist ? 'warning' : 'success', null, 8000);
   return { jaar, samenvatting, bestanden: Object.keys(zip.files).length };
 }
 
@@ -11905,28 +12077,114 @@ async function handleUitgaveBijlage() {
   const kb = Math.round(String(d).length * 0.75 / 1024);
   prev.innerHTML = '<span class="bijlage-pill">📎 ' + uitEsc(file.name) + ' (' + kb + 'KB' + (file.size > 512000 ? ', automatisch verkleind' : '') + ')</span>'
     + (!editUitgaveId && typeof bonScan==='function' ? ' <button type="button" class="act-btn" onclick="bonLeesBijlage()" title="Bedrag, datum en leverancier uit deze bon halen">📷 Gegevens uitlezen</button>' : '');
-  bonLaatsteBestand = file;
+  bonLaatsteBestand = file; uBijlageWeg = false;
+  uKoppelRender();
 }
 
-function viewBijlage(uitgaveId) {
+// ─── BONNEN IN DE CLOUD (Supabase Storage) ───────────────────────────
+// Een bijlage is {name,type,data} zolang hij alleen op dit apparaat staat, en {name,type,pad,kb}
+// zodra hij in de privé-opslag 'bijlagen' staat (map per gebruiker). Pas na een geslaagde upload
+// gaat de foto uit de databundel; een kopie blijft in de cache van dit apparaat (IndexedDB).
+const BIJL_BUCKET = 'bijlagen';
+let _bijlBezig = false, _bijlFout = null, _bijlDbP = null;
+function bijlKanCloud(){ return typeof _sb !== 'undefined' && !!_sb && typeof _sbUser !== 'undefined' && !!_sbUser && !!_sb.storage; }
+function bijlDb(){
+  return _bijlDbP || (_bijlDbP = new Promise((res, rej) => { try { const r = indexedDB.open('ckl_bijlagen', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('b'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch(e) { rej(e); } }));
+}
+async function bijlCacheGet(pad){ try { const db = await bijlDb(); return await new Promise(res => { const q = db.transaction('b').objectStore('b').get(pad); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); } catch(e) { return null; } }
+async function bijlCachePut(pad, blob){ try { const db = await bijlDb(); await new Promise(res => { const tx = db.transaction('b', 'readwrite'); tx.objectStore('b').put(blob, pad); tx.oncomplete = res; tx.onerror = res; tx.onabort = res; }); } catch(e) {} }
+function dataUrlNaarBlob(d){
+  const s = String(d||''), i = s.indexOf(','), kop = s.slice(0, i), b64 = s.slice(i + 1), bin = atob(b64), u = new Uint8Array(bin.length);
+  for (let k = 0; k < bin.length; k++) u[k] = bin.charCodeAt(k);
+  return new Blob([u], { type: (kop.match(/data:([^;,]+)/)||[])[1] || 'application/octet-stream' });
+}
+const bijlExt = t => t === 'application/pdf' ? 'pdf' : t === 'image/png' ? 'png' : t === 'image/webp' ? 'webp' : 'jpg';
+async function bijlHash(blob){ const h = await crypto.subtle.digest('SHA-256', await blob.arrayBuffer()); return [...new Uint8Array(h)].slice(0, 8).map(b => b.toString(16).padStart(2, '0')).join(''); }
+// Blob van een bijlage: uit de databundel, de cache van dit apparaat of de cloud
+async function bijlageBlob(b){
+  if (!b) return null;
+  if (b.data) return dataUrlNaarBlob(b.data);
+  if (!b.pad) return null;
+  const c = await bijlCacheGet(b.pad); if (c) return c;
+  if (!bijlKanCloud()) throw new Error(navigator.onLine ? 'Log in op de cloud om deze bon te bekijken.' : 'Geen internet — deze bon staat in de cloud. Maak verbinding om hem te bekijken.');
+  const { data: blob, error } = await _sb.storage.from(BIJL_BUCKET).download(b.pad);
+  if (error || !blob) throw new Error('De bon kon niet uit de cloud worden gehaald' + (error && error.message ? ' (' + error.message + ')' : '') + '.');
+  bijlCachePut(b.pad, blob);
+  return blob;
+}
+async function bijlageUpload(b, co, uid){
+  const blob = dataUrlNaarBlob(b.data), type = b.type || blob.type || 'image/jpeg';
+  const pad = _sbUser.id + '/' + co + '/' + String(uid).replace(/[^\w.\-]+/g, '_') + '-' + await bijlHash(blob) + '.' + bijlExt(type);
+  const { error } = await _sb.storage.from(BIJL_BUCKET).upload(pad, blob, { contentType: type, upsert: true, cacheControl: '31536000' });
+  if (error) throw error;
+  await bijlCachePut(pad, blob);
+  return { name: b.name || ('bon.' + bijlExt(type)), type, pad, kb: Math.round(blob.size / 1024) };
+}
+// Verplaats alle bonnen die nog in de databundel staan naar de cloud (huidige bedrijf)
+async function bijlagenNaarCloud(stil){
+  if (_bijlBezig || !bijlKanCloud() || !navigator.onLine) return { gedaan: 0 };
+  const co = currentCompany, lijst = (data.uitgaven||[]).filter(u => u.bijlage && u.bijlage.data).map(u => ({ id: u.id, b: u.bijlage }));
+  if (!lijst.length) { _bijlFout = null; return { gedaan: 0 }; }
+  _bijlBezig = true; let gedaan = 0, fout = null, sindsSave = 0;
+  try {
+    for (const { id, b } of lijst) {
+      if (co !== currentCompany) break;
+      let nieuw; try { nieuw = await bijlageUpload(b, co, id); } catch(e) { fout = e; break; }
+      if (co !== currentCompany) break;
+      const u = (data.uitgaven||[]).find(x => x.id === id);
+      if (u && u.bijlage && u.bijlage.data === b.data) { u.bijlage = nieuw; gedaan++; sindsSave++; }
+      if (sindsSave >= 10) { save(); sindsSave = 0; }
+    }
+    if (sindsSave) save();
+  } finally { _bijlBezig = false; }
+  _bijlFout = fout ? (fout.message || String(fout)) : null;
+  if (fout) console.warn('Bonnen naar de cloud:', fout);
+  if (gedaan && !stil && typeof showToast === 'function') showToast('☁ ' + gedaan + ' bon' + (gedaan === 1 ? '' : 'nen') + ' in de cloud gezet', 'success');
+  try { renderBijlInstelling(); } catch(e) {}
+  try { if (gedaan && document.getElementById('page-uitgaven')?.classList.contains('active')) renderUitgaven(); } catch(e) {}
+  return { gedaan, fout: _bijlFout };
+}
+window.addEventListener('online', () => setTimeout(() => { try { bijlagenNaarCloud(true); } catch(e) {} }, 2000));
+setInterval(() => { try { if (!_bijlBezig && (data.uitgaven||[]).some(u => u.bijlage && u.bijlage.data)) bijlagenNaarCloud(true); } catch(e) {} }, 120000);
+function renderBijlInstelling(){
+  const el = document.getElementById('bijlStatus'); if (!el) return;
+  const U = data.uitgaven || [], cloud = U.filter(u => u.bijlage && u.bijlage.pad).length, lok = U.filter(u => u.bijlage && u.bijlage.data).length;
+  el.innerHTML = '<div style="font-size:12.5px;color:var(--text2);line-height:1.6">☁ <strong>' + cloud + '</strong> bon' + (cloud === 1 ? '' : 'nen') + ' veilig in de cloud'
+    + (lok ? ' · <strong>' + lok + '</strong> nog alleen op dit apparaat' : '') + '</div>'
+    + (lok ? '<div class="btn-row" style="margin-top:8px"><button type="button" class="btn secondary" onclick="bijlagenNaarCloud(false)">Nu naar de cloud</button>' + (_bijlBezig ? '<span style="font-size:12.5px;align-self:center">Bezig…</span>' : '') + '</div>' : '')
+    + (_bijlFout ? '<div style="font-size:12px;color:var(--amber-t);margin-top:6px">⚠ Uploaden lukte nog niet: ' + uitEsc(_bijlFout) + '</div>' : '')
+    + '<div style="font-size:12px;color:var(--text3);margin-top:6px;line-height:1.5">Bonnen staan in je eigen afgeschermde opslag bij Supabase en zijn alleen met jouw login te openen. Het jaararchief (Instellingen → Backup) bevat ook alle bonnen van dat jaar.</div>';
+}
+
+async function viewBijlage(uitgaveId) {
   const u = (data.uitgaven||[]).find(x=>x.id===uitgaveId);
   if (!u?.bijlage) return;
   const modal = document.getElementById('bijlageModal');
   const content = document.getElementById('bijlageContent');
-  modal._bijlage = u.bijlage;
-  if (u.bijlage.type === 'application/pdf') {
-    content.innerHTML = `<p style="color:var(--text2);font-size:13px">PDF: ${u.bijlage.name}</p><p style="font-size:12px;color:var(--text3)">Download om te openen in je PDF-viewer.</p>`;
-  } else {
-    content.innerHTML = `<img src="${u.bijlage.data}" alt="${u.bijlage.name}" style="max-width:100%;max-height:400px;border-radius:var(--r);box-shadow:var(--shadow)" />`;
-  }
+  const b = u.bijlage;
+  if (modal._url) { try { URL.revokeObjectURL(modal._url); } catch(e) {} modal._url = null; }
+  modal._bijlage = b;
+  content.innerHTML = '<p style="color:var(--text3);font-size:13px">⏳ Bon laden…</p>';
   modal.classList.add('open');
+  let blob;
+  try { blob = await bijlageBlob(b); } catch(e) { if (modal._bijlage === b) content.innerHTML = '<p style="color:var(--amber-t);font-size:13px">⚠ ' + uitEsc(e.message) + '</p>'; return; }
+  if (modal._bijlage !== b || !blob) return;
+  modal._url = URL.createObjectURL(blob);
+  const naam = uitEsc(b.name || 'bon');
+  if ((b.type || blob.type) === 'application/pdf') {
+    content.innerHTML = '<p style="color:var(--text2);font-size:13px">PDF: ' + naam + '</p><p style="font-size:13px"><a href="' + modal._url + '" target="_blank" rel="noopener" style="color:var(--blue);font-weight:600">Openen in een nieuw tabblad</a></p>';
+  } else {
+    content.innerHTML = '<img src="' + modal._url + '" alt="' + naam + '" style="max-width:100%;max-height:70vh;border-radius:var(--r);box-shadow:var(--shadow)" />';
+  }
+  if (b.pad) content.insertAdjacentHTML('beforeend', '<div style="font-size:11.5px;color:var(--text3);margin-top:8px">☁ Staat in de cloud</div>');
 }
 
 function downloadBijlage() {
-  const b = document.getElementById('bijlageModal')._bijlage;
-  if (!b) return;
+  const m = document.getElementById('bijlageModal'), b = m._bijlage;
+  if (!b || !m._url) return;
   const a = document.createElement('a');
-  a.href = b.data; a.download = b.name; a.click();
+  a.href = m._url; a.download = b.name || ('bon.' + bijlExt(b.type)); document.body.appendChild(a); a.click(); a.remove();
 }
 
 // ─── OFFERTES ─────────────────────────────────────────────────────────
@@ -14386,6 +14644,7 @@ async function _sbInit() {
           if (typeof populateContactSelect === 'function') populateContactSelect();
           _toast('✓ ' + cloudData.facturen.length + ' facturen geladen!', 'success');
           _sbStartPoll();
+          setTimeout(() => { try { bijlagenNaarCloud(true); } catch(e) {} }, 4000);
         } else {
           _toast('⚠ Geen facturen gevonden in cloud', 'warning');
         }
