@@ -1541,9 +1541,9 @@ window.addEventListener('keydown',function(e){var c=document.documentElement.cla
       <div id="factuurTabs" style="display:flex;gap:4px;flex-wrap:wrap"></div>
     </div>
     <div style="display:flex;gap:8px;align-items:center">
-      <button onclick="openExportModal('facturen')" style="background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);padding:7px 14px;font-size:13px;font-weight:600;color:var(--text2);cursor:pointer;font-family:var(--font);display:flex;align-items:center;gap:6px;white-space:nowrap">
+      <button title="Facturen en uitgaven in één Excel-bestand" onclick="openExportModal('boekhouding')" style="background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);padding:7px 14px;font-size:13px;font-weight:600;color:var(--text2);cursor:pointer;font-family:var(--font);display:flex;align-items:center;gap:6px;white-space:nowrap">
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><rect x="2" y="1" width="10" height="12" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M5 6l4 4M9 6l-4 4" stroke="#1D9E75" stroke-width="1.4" stroke-linecap="round"/><path d="M4 3h6M4 10h6" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity=".3"/></svg>
-        Exporteer XLSX
+        Naar Excel
       </button>
       <button class="nav-new" onclick="newFactuur()" title="Nieuwe factuur (N)">+ Nieuwe factuur</button>
     </div>
@@ -1597,6 +1597,7 @@ window.addEventListener('keydown',function(e){var c=document.documentElement.cla
       <button class="btn secondary" style="font-size:12px;padding:7px 14px" onclick="bonScanStart()" title="Foto of pdf van een bon of inkoopfactuur uitlezen">📷 Bonnetje scannen</button>
       <button class="btn secondary" style="font-size:12px;padding:7px 14px" onclick="openAuditLog()">🕘 Wijzigingslog</button>
       <button class="btn secondary" style="font-size:12px;padding:7px 14px" onclick="openDupScan()">🔍 Scan op duplicaten</button>
+      <button class="btn secondary" style="font-size:12px;padding:7px 14px" onclick="openExportModal('boekhouding')" title="Facturen en uitgaven in één Excel-bestand">📊 Naar Excel</button>
       <button class="nav-new" onclick="newUitgave()">+ Nieuwe uitgave</button>
     </div>
   </div>
@@ -2675,7 +2676,7 @@ create policy "Eigen data" on public.app_data
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 // ── Diagnose: versielabel + zichtbare JS-fouten ──
-window.CKL_VERSIE='18-12b online · bonnen lezen met AI';
+window.CKL_VERSIE='25-12 online · facturen en uitgaven naar Excel';
 window._cklFouten=[];
 window.addEventListener('error',e=>{window._cklFouten.push((e.message||'')+' @'+(e.lineno||'?'));cklDiagToon();});
 window.addEventListener('unhandledrejection',e=>{window._cklFouten.push('Promise: '+((e.reason&&e.reason.message)||e.reason));cklDiagToon();});
@@ -7035,7 +7036,8 @@ function openExportModal(type) {
   exportMaanden = new Set();
 
   document.getElementById('exportModalTitle').textContent =
-    type === 'facturen' ? 'Exporteer facturen als XLSX'
+    type === 'boekhouding' ? 'Facturen & uitgaven naar Excel'
+    : type === 'facturen' ? 'Exporteer facturen als XLSX'
     : type === 'btw'    ? 'Inkomsten & BTW gescheiden (XLSX)'
     : 'Exporteer omzetoverzicht als XLSX';
   document.getElementById('exportStelselWrap').style.display = type === 'btw' ? '' : 'none';
@@ -7050,7 +7052,8 @@ function openExportModal(type) {
   const sel = document.getElementById('exportJaar');
   sel.innerHTML = '<option value="">Alle jaren</option>' +
     years.map(y=>`<option value="${y}">${y}</option>`).join('');
-  if (type === 'facturen' && factuurYear !== 'all') sel.value = factuurYear;
+  if (type === 'boekhouding') { const nu = new Date().getFullYear(); if (years.includes(nu)) sel.value = nu; else if (years.length) sel.value = years[0]; }
+  else if (type === 'facturen' && factuurYear !== 'all') sel.value = factuurYear;
   else if (type === 'omzet' && resultaatYear !== 'all') sel.value = resultaatYear;
   else if (type === 'btw') {
     const by = document.getElementById('btwYearSelect')?.value;
@@ -7142,6 +7145,19 @@ function updateExportPreview() {
       ? maanden.map(m=>MAAND_NAMEN[m]).join(', ')
       : 'Alle jaren';
 
+  if (exportType === 'boekhouding') {
+    const tel = facts.filter(f => !f.isOfferte), omz = tel.filter(f => f.status !== 'draft');
+    document.getElementById('exportPreview').innerHTML = `
+    <div style="font-weight:600;color:var(--text);margin-bottom:8px">📊 ${periodeLabel}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
+      <span style="color:var(--text3)">Facturen:</span><span style="font-weight:600;color:var(--text)">${tel.length}</span>
+      <span style="color:var(--text3)">Omzet excl. BTW:</span><span style="font-weight:600;color:var(--text)">€${fmt(omz.reduce((s,f)=>s+(+f.subtotaal||0),0))}</span>
+      <span style="color:var(--text3)">Uitgaven:</span><span style="font-weight:600;color:var(--text)">${uitg.length}</span>
+      <span style="color:var(--text3)">Kosten excl. BTW:</span><span style="font-weight:600;color:var(--text)">€${fmt(uitg.reduce((s,u)=>s+(+u.excl||0),0))}</span>
+    </div>
+    <div style="font-size:11.5px;color:var(--text3);margin-top:8px">Je krijgt één Excel-bestand met drie tabbladen: Overzicht (per maand en per categorie), Facturen en Uitgaven.</div>`;
+    return;
+  }
   document.getElementById('exportPreview').innerHTML = `
     <div style="font-weight:600;color:var(--text);margin-bottom:8px">📊 ${periodeLabel}</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
@@ -7158,7 +7174,8 @@ function doExport() {
   const jaar    = document.getElementById('exportJaar').value;
   const maanden = getExportMaanden(); // array of month numbers or null
   closeExportModal();
-  if (exportType === 'facturen') exportFacturenXlsx(jaar, maanden);
+  if (exportType === 'boekhouding') exportBoekhoudingXlsx(jaar, maanden);
+  else if (exportType === 'facturen') exportFacturenXlsx(jaar, maanden);
   else if (exportType === 'btw') exportInkomstenBtwXlsx(jaar, maanden, document.getElementById('exportStelsel').value);
   else exportOmzetXlsx(jaar, maanden);
 }
@@ -9641,6 +9658,170 @@ function updateAutoBackupStatus() {
   el.textContent = last ? `Laatste backup: ${last}` : 'Nog geen backup gemaakt';
 }
 
+// ─── FACTUREN & UITGAVEN NAAR EXCEL ──────────────────────────────────
+// Eén werkmap met drie tabbladen: Overzicht (per maand + per categorie, met formules),
+// Facturen en Uitgaven (echte datums en bedragen, filterknoppen, totaalregel die meefiltert).
+const XLS_EUR = '"€ "#,##0.00;[Red]"€ -"#,##0.00', XLS_DAT = 'dd-mm-yyyy';
+function xlsSerial(s){ if (!s || !/^\d{4}-\d{2}-\d{2}/.test(s)) return null; const [y,m,d] = s.slice(0,10).split('-').map(Number); return (Date.UTC(y,m-1,d) - Date.UTC(1899,11,30)) / 864e5; }
+function xlsKol(c){ return XLSX.utils.encode_col(c); }
+function xlsFactStatus(f){
+  if (f.status === 'paid') return 'Betaald';
+  if (f.status === 'draft') return 'Concept';
+  const vandaag = new Date().toISOString().slice(0,10);
+  if (f.status === 'overdue' || (f.status === 'sent' && f.verval && f.verval < vandaag)) return 'Verlopen';
+  return 'Verzonden';
+}
+// Tabblad met kopregel, gegevens, filter en een totaalregel (SUBTOTAAL telt alleen zichtbare rijen na filteren)
+function xlsTabel(kop, rijen, soort, breedte, totaalKol){
+  const ws = {}, n = rijen.length, C = kop.length;
+  kop.forEach((h, c) => ws[xlsKol(c) + '1'] = { t:'s', v:h });
+  rijen.forEach((rij, i) => rij.forEach((v, c) => {
+    if (v == null || v === '') return;
+    const a = xlsKol(c) + (i + 2), s = soort[c];
+    if (s === 'dat') { const sv = xlsSerial(v); ws[a] = sv != null ? { t:'n', v:sv, z:XLS_DAT } : { t:'s', v:String(v) }; }
+    else if (typeof v === 'number' && isFinite(v)) ws[a] = s === 'eur' ? { t:'n', v:Math.round(v*100)/100, z:XLS_EUR } : { t:'n', v };
+    else ws[a] = { t:'s', v:String(v) };
+  }));
+  const tr = n + 2;
+  ws[xlsKol(totaalKol) + tr] = { t:'s', v:'Totaal' };
+  soort.forEach((s, c) => { if (s !== 'eur') return;
+    const som = rijen.reduce((t, r) => t + (typeof r[c] === 'number' ? Math.round(r[c]*100)/100 : 0), 0);
+    ws[xlsKol(c) + tr] = { t:'n', f:'SUBTOTAL(9,' + xlsKol(c) + '2:' + xlsKol(c) + Math.max(2, n + 1) + ')', v:Math.round(som*100)/100, z:XLS_EUR }; });
+  ws['!ref'] = 'A1:' + xlsKol(C - 1) + tr;
+  ws['!cols'] = breedte.map(w => ({ wch:w }));
+  ws['!autofilter'] = { ref:'A1:' + xlsKol(C - 1) + Math.max(2, n + 1) };
+  ws._kop = C; ws._totaalRij = tr;
+  return ws;
+}
+function xlsBestandsnaam(s){ return String(s).replace(/[^\p{L}\p{N} ._-]+/gu, ' ').replace(/\s+/g, ' ').trim(); }
+async function exportBoekhoudingXlsx(jaar, maanden){
+  if (typeof XLSX === 'undefined') { appMelding('Excel-export is niet beschikbaar (geen internetverbinding?).'); return; }
+  const inPer = d => { if (!d) return false; const y = +d.slice(0,4), m = +d.slice(5,7); return (!jaar || y === +jaar) && (!maanden || maanden.includes(m)); };
+  const F = (data.facturen || []).filter(f => !f.isOfferte && inPer(f.datum))
+    .sort((a,b) => (a.datum||'').localeCompare(b.datum||'') || String(a.nr).localeCompare(String(b.nr), 'nl', { numeric:true }));
+  const U = (data.uitgaven || []).filter(u => inPer(u.datum)).sort((a,b) => (a.datum||'').localeCompare(b.datum||''));
+  if (!F.length && !U.length) { appMelding('Er zijn geen facturen of uitgaven in deze periode.'); return; }
+
+  // ── Facturen ──
+  const fKop = ['Factuurnummer','Datum','Vervaldatum','Klant','Omschrijving','Excl. BTW','BTW','Totaal incl. BTW','Status','Betaald op','Soort'];
+  const fRij = F.map(f => [ String(f.nr||''), f.datum, f.verval||'', f.klantBedrijf||f.klantContact||'',
+    (f.lines||[]).map(l => l.omschrijving).filter(Boolean).join(' | ').slice(0,250),
+    +f.subtotaal||0, +f.btwBedrag||0, +f.totaal||0, xlsFactStatus(f), f.status === 'paid' ? (f.betaaldDatum||'') : '', f.isCreditnota ? 'Creditnota' : 'Factuur' ]);
+  const wsF = xlsTabel(fKop, fRij, [null,'dat','dat',null,null,'eur','eur','eur',null,'dat',null], [16,11,12,28,44,14,12,16,11,11,11], 4);
+
+  // ── Uitgaven ──
+  const uKop = ['Datum','Leverancier','Omschrijving','Categorie','Excl. BTW','BTW %','BTW','Totaal incl. BTW','Aftrekbare BTW','Voorbelasting','Status','Referentie','Bijlage','Notitie'];
+  const uRij = U.map(u => [ u.datum, u.leverancier||'', u.omschrijving||'', u.categorie||'',
+    +u.excl||0, u.btwPct === 'gemengd' ? 'gemengd' : (u.btwPct == null || u.btwPct === '' ? '' : +u.btwPct), +u.btwBedrag||0, +u.totaal||0, vbBtw(u),
+    vbAan(u) ? 'Ja' : 'Nee', u.status === 'betaald' ? 'Betaald' : (u.status === 'open' ? 'Open' : (u.status||'')), u.ref||'', u.bijlage ? 'Ja' : '', (u.notitie||'').slice(0,250) ]);
+  const wsU = xlsTabel(uKop, uRij, ['dat',null,null,null,'eur',null,'eur','eur','eur',null,null,null,null,null], [11,26,36,18,14,8,12,16,14,13,10,16,8,30], 3);
+
+  // ── Overzicht (formules rekenen mee als je in de andere tabbladen iets aanpast) ──
+  const ov = {}, put = (a, c) => { ov[a] = c; };
+  const bedrijf = data.settings?.bedrijf || (typeof COMPANIES !== 'undefined' && COMPANIES[currentCompany]?.label) || currentCompany;
+  const periode = jaar ? (maanden ? maanden.map(m => MAAND_KORT[m]).join(', ') + ' ' + jaar : 'heel ' + jaar) : 'alle jaren';
+  put('A1', { t:'s', v: bedrijf + ' — facturen en uitgaven' });
+  put('A2', { t:'s', v: 'Periode: ' + periode });
+  put('A3', { t:'s', v: 'Gemaakt op ' + new Date().toLocaleDateString('nl-NL') + ' · omzet = facturen op factuurdatum, zonder concepten' });
+  const nF = Math.max(2, F.length + 1), nU = Math.max(2, U.length + 1);
+  const fr = k => 'Facturen!$' + k + '$2:$' + k + '$' + nF, ur = k => 'Uitgaven!$' + k + '$2:$' + k + '$' + nU;
+  // maanden in de periode
+  let mnd = [];
+  if (jaar) (maanden || [1,2,3,4,5,6,7,8,9,10,11,12]).forEach(m => mnd.push([+jaar, m]));
+  else { const s = new Set(); F.forEach(f => s.add(f.datum.slice(0,7))); U.forEach(u => s.add(u.datum.slice(0,7))); mnd = [...s].sort().map(k => [+k.slice(0,4), +k.slice(5,7)]); }
+  const mKop = ['Maand','Omzet excl. BTW','BTW verkoop','Kosten excl. BTW','Aftrekbare BTW','Resultaat excl. BTW','BTW-saldo (te betalen)'];
+  const r0 = 5; mKop.forEach((h, c) => put(xlsKol(c) + r0, { t:'s', v:h }));
+  const inM = (d, y, m) => d && +d.slice(0,4) === y && +d.slice(5,7) === m;
+  const tellen = mnd.map(([y, m]) => {
+    const fm = F.filter(f => inM(f.datum, y, m) && f.status !== 'draft'), um = U.filter(u => inM(u.datum, y, m));
+    const rd = v => Math.round((+v||0)*100)/100; // zelfde afronding als in de cellen
+    return [fm.reduce((s,f) => s + rd(f.subtotaal), 0), fm.reduce((s,f) => s + rd(f.btwBedrag), 0), um.reduce((s,u) => s + rd(u.excl), 0), um.reduce((s,u) => s + rd(vbBtw(u)), 0)];
+  });
+  const r2 = v => Math.round(v*100)/100;
+  mnd.forEach(([y, m], i) => {
+    const r = r0 + 1 + i, d = '">="&DATE(' + y + ',' + m + ',1),', e = '"<"&DATE(' + y + ',' + (m+1) + ',1)';
+    const t = tellen[i];
+    put('A' + r, { t:'s', v: MAAND_KORT[m] + ' ' + y });
+    put('B' + r, { t:'n', f:'SUMIFS(' + fr('F') + ',' + fr('B') + ',' + d + fr('B') + ',' + e + ',' + fr('I') + ',"<>Concept")', v:r2(t[0]), z:XLS_EUR });
+    put('C' + r, { t:'n', f:'SUMIFS(' + fr('G') + ',' + fr('B') + ',' + d + fr('B') + ',' + e + ',' + fr('I') + ',"<>Concept")', v:r2(t[1]), z:XLS_EUR });
+    put('D' + r, { t:'n', f:'SUMIFS(' + ur('E') + ',' + ur('A') + ',' + d + ur('A') + ',' + e + ')', v:r2(t[2]), z:XLS_EUR });
+    put('E' + r, { t:'n', f:'SUMIFS(' + ur('I') + ',' + ur('A') + ',' + d + ur('A') + ',' + e + ')', v:r2(t[3]), z:XLS_EUR });
+    put('F' + r, { t:'n', f:'B' + r + '-D' + r, v:r2(t[0] - t[2]), z:XLS_EUR });
+    put('G' + r, { t:'n', f:'C' + r + '-E' + r, v:r2(t[1] - t[3]), z:XLS_EUR });
+  });
+  const rt = r0 + 1 + mnd.length;
+  put('A' + rt, { t:'s', v:'Totaal' });
+  ['B','C','D','E','F','G'].forEach((k, j) => { const som = tellen.reduce((s, t) => s + [t[0], t[1], t[2], t[3], t[0]-t[2], t[1]-t[3]][j], 0);
+    put(k + rt, { t:'n', f:'SUM(' + k + (r0+1) + ':' + k + Math.max(r0+1, rt-1) + ')', v:r2(som), z:XLS_EUR }); });
+  // openstaand
+  const open = F.filter(f => ['Verzonden','Verlopen'].includes(xlsFactStatus(f)));
+  let r = rt + 2;
+  put('A' + r, { t:'s', v:'Openstaande facturen (incl. BTW)' });
+  put('B' + r, { t:'n', f:'SUMIFS(' + fr('H') + ',' + fr('I') + ',"Verzonden")+SUMIFS(' + fr('H') + ',' + fr('I') + ',"Verlopen")', v:r2(open.reduce((s,f) => s + r2(+f.totaal||0), 0)), z:XLS_EUR });
+  put('C' + r, { t:'s', v: open.length + (open.length === 1 ? ' factuur' : ' facturen') });
+  // per categorie
+  r += 2; const rc = r;
+  ['Kosten per categorie','Aantal','Excl. BTW','BTW','Totaal incl. BTW'].forEach((h, c) => put(xlsKol(c) + r, { t:'s', v:h }));
+  const cats = [...new Set(U.map(u => u.categorie || ''))].sort((a,b) => a.localeCompare(b, 'nl'));
+  cats.forEach(cat => { r++; const uc = U.filter(u => (u.categorie||'') === cat), crit = ur('D') + ',' + (cat ? JSON.stringify(cat) : '""');
+    put('A' + r, { t:'s', v: cat || '(geen categorie)' });
+    put('B' + r, { t:'n', f:'COUNTIFS(' + crit + ')', v:uc.length });
+    put('C' + r, { t:'n', f:'SUMIFS(' + ur('E') + ',' + crit + ')', v:r2(uc.reduce((s,u) => s + r2(+u.excl||0), 0)), z:XLS_EUR });
+    put('D' + r, { t:'n', f:'SUMIFS(' + ur('G') + ',' + crit + ')', v:r2(uc.reduce((s,u) => s + r2(+u.btwBedrag||0), 0)), z:XLS_EUR });
+    put('E' + r, { t:'n', f:'SUMIFS(' + ur('H') + ',' + crit + ')', v:r2(uc.reduce((s,u) => s + r2(+u.totaal||0), 0)), z:XLS_EUR }); });
+  ov['!ref'] = 'A1:G' + Math.max(r, rt);
+  ov['!cols'] = [{wch:30},{wch:16},{wch:14},{wch:16},{wch:15},{wch:18},{wch:20}];
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ov, 'Overzicht');
+  XLSX.utils.book_append_sheet(wb, wsF, 'Facturen');
+  XLSX.utils.book_append_sheet(wb, wsU, 'Uitgaven');
+  const naam = xlsBestandsnaam(bedrijf + ' facturen en uitgaven ' + (jaar ? jaar + (maanden ? ' ' + maanden.map(m => MAAND_KORT[m]).join('-') : '') : 'alle jaren')) + '.xlsx';
+  let uit = XLSX.write(wb, { bookType:'xlsx', type:'array', compression:true });
+  try { uit = await xlsOpmaak(uit, { kopRijen:{ 1:[r0, rc], 2:[1], 3:[1] }, titel:true, totaal:{ 1:[rt], 2:[wsF._totaalRij], 3:[wsU._totaalRij] } }); }
+  catch (e) { console.warn('Excel-opmaak overgeslagen', e); }
+  const blob = new Blob([uit], { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = naam; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  showToast('Excel-bestand gemaakt: ' + F.length + ' facturen en ' + U.length + ' uitgaven', 'success');
+}
+// Vette kopregels, vaste bovenste rij en vette totaalregels toevoegen aan het bestand (de gratis Excel-bibliotheek kan dat zelf niet)
+async function xlsOpmaak(buf, o){
+  const JZ = await laadJSZip(), zip = await JZ.loadAsync(buf);
+  let st = await zip.file('xl/styles.xml').async('string');
+  const fonts = st.match(/<fonts count="(\d+)"/), xfs = st.match(/<cellXfs count="(\d+)"/);
+  if (!fonts || !xfs) return buf;
+  const vet = +fonts[1], groot = vet + 1;
+  st = st.replace(/<fonts count="\d+"([^>]*)>([\s\S]*?)<\/fonts>/, (m, at, inh) => '<fonts count="' + (vet + 2) + '"' + at + '>' + inh
+    + '<font><b/><sz val="12"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font>'
+    + '<font><b/><sz val="14"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font></fonts>');
+  // bestaande celstijlen: vette variant per stijl (zodat bedragen in de totaalregel hun €-opmaak houden)
+  const xfBlok = st.match(/<cellXfs count="\d+">([\s\S]*?)<\/cellXfs>/)[1], xfLijst = xfBlok.match(/<xf\b[^>]*?(\/>|>[\s\S]*?<\/xf>)/g) || [];
+  const basis = xfLijst.length, vetVan = {};
+  const extra = xfLijst.map((x, i) => { vetVan[i] = basis + i; return x.replace(/fontId="\d+"/, 'fontId="' + vet + '"').replace(/<xf\b/, '<xf applyFont="1"').replace(/applyFont="1"([^>]*)applyFont="\d"/, 'applyFont="1"$1'); });
+  const titelXf = basis + xfLijst.length;
+  extra.push('<xf numFmtId="0" fontId="' + groot + '" fillId="0" borderId="0" xfId="0" applyFont="1"/>');
+  st = st.replace(/<cellXfs count="\d+">([\s\S]*?)<\/cellXfs>/, (m, inh) => '<cellXfs count="' + (basis + extra.length) + '">' + inh + extra.join('') + '</cellXfs>');
+  zip.file('xl/styles.xml', st);
+  const vetMaak = (xml, rij) => xml.replace(new RegExp('<c r="([A-Z]+)' + rij + '"([^>]*?)(/?)>', 'g'), (m, col, at, sl) => {
+    const s = at.match(/ s="(\d+)"/), nieuw = vetVan[s ? +s[1] : 0] ?? vetVan[0];
+    return '<c r="' + col + rij + '"' + at.replace(/ s="\d+"/, '') + ' s="' + nieuw + '"' + sl + '>'; });
+  for (const nr of [1, 2, 3]) {
+    const pad = 'xl/worksheets/sheet' + nr + '.xml', f = zip.file(pad); if (!f) continue;
+    let x = await f.async('string');
+    (o.kopRijen[nr] || []).concat(o.totaal[nr] || []).forEach(rij => { x = vetMaak(x, rij); });
+    if (nr === 1 && o.titel) x = x.replace(/<c r="A1"([^>]*?)(\/?)>/, (m, at, sl) => '<c r="A1"' + at.replace(/ s="\d+"/, '') + ' s="' + titelXf + '"' + sl + '>');
+    if (nr > 1) { // bovenste rij vastzetten
+      const pane = '<sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView>';
+      if (/<sheetView\b[^>]*\/>/.test(x)) x = x.replace(/<sheetView\b[^>]*\/>/, pane);
+      else if (!/<sheetViews>/.test(x)) x = x.replace(/(<sheetPr[^>]*\/>|<sheetPr[\s\S]*?<\/sheetPr>)?(<dimension[^>]*\/>)?/, (m) => m + '<sheetViews>' + pane + '</sheetViews>');
+    }
+    zip.file(pad, x);
+  }
+  return await zip.generateAsync({ type:'uint8array', compression:'DEFLATE' });
+}
+
 // ── Jaararchief: één ZIP per boekjaar (Excel-overzicht, facturen als HTML, jaarverslag, BTW, volledige back-up) ──
 function laadJSZip() {
   if (window.JSZip) return Promise.resolve(window.JSZip);
@@ -10768,6 +10949,7 @@ function zoekActies(){
     { ico:'📤', titel:'Nieuwe uitgave', sub:'Uitgave of inkoopfactuur invoeren', zoek:'nieuwe uitgave kosten inkoop', doe:() => newUitgave() },
     { ico:'📷', titel:'Bonnetje scannen', sub:'Foto of pdf laten uitlezen', zoek:'bonnetje scannen foto bon', doe:() => bonScanStart() },
     { ico:'👥', titel:'Nieuw contact', sub:'Klant of leverancier toevoegen', zoek:'nieuw contact klant toevoegen', doe:() => { showPage('contacten', null); openContactModal(); } },
+    { ico:'📊', titel:'Facturen & uitgaven naar Excel', sub:'Kies periode en download', zoek:'excel export xlsx spreadsheet facturen uitgaven downloaden', doe:() => openExportModal('boekhouding') },
     { ico:'💾', titel:'Back-up maken', sub:'Download alle bedrijven', zoek:'backup back-up download', doe:() => downloadBackup() }
   ];
   A.push({ ico:'↪', titel:'Uitloggen', sub:'Afmelden op dit apparaat', zoek:'uitloggen afmelden logout', doe:() => sbUitlogOfIn() });
