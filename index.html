@@ -1592,17 +1592,21 @@ window.addEventListener('keydown',function(e){var c=document.documentElement.cla
 
 <!-- UITGAVEN -->
 <div class="page" id="page-uitgaven">
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px">
-    <div class="section-title" style="margin:0">Uitgaven</div>
-    <div style="display:flex;gap:8px">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <div class="section-title" style="margin:0">Uitgaven</div>
+      <div id="uitJaarTabs" style="display:flex;gap:4px;flex-wrap:wrap"></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn secondary" style="font-size:12px;padding:7px 14px" onclick="bonScanStart()" title="Foto of pdf van een bon of inkoopfactuur uitlezen">📷 Bonnetje scannen</button>
       <button class="btn secondary" style="font-size:12px;padding:7px 14px" onclick="openAuditLog()">🕘 Wijzigingslog</button>
       <button class="btn secondary" style="font-size:12px;padding:7px 14px" onclick="openDupScan()">🔍 Scan op duplicaten</button>
-      <button class="btn secondary" style="font-size:12px;padding:7px 14px" onclick="openExportModal('boekhouding')" title="Facturen en uitgaven in één Excel-bestand">📊 Naar Excel</button>
+      <button class="btn secondary" style="font-size:12px;padding:7px 14px" onclick="openExportModal('boekhouding', uitExportVoorkeur())" title="Facturen en uitgaven in één Excel-bestand">📊 Naar Excel</button>
       <button class="nav-new" onclick="newUitgave()">+ Nieuwe uitgave</button>
     </div>
   </div>
 
+  <div id="uitMaandBalk" class="mnd-balk" role="group" aria-label="Maanden kiezen"></div>
   <!-- KPI strip -->
   <div class="kpi-grid" id="uitgavenKpi" style="margin-bottom:20px"></div>
 
@@ -2681,7 +2685,7 @@ create policy "Eigen data" on public.app_data
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 // ── Diagnose: versielabel + zichtbare JS-fouten ──
-window.CKL_VERSIE='25-12c online · betaal-QR-code op facturen';
+window.CKL_VERSIE='25-12d online · maanden kiezen bij uitgaven';
 window._cklFouten=[];
 window.addEventListener('error',e=>{window._cklFouten.push((e.message||'')+' @'+(e.lineno||'?'));cklDiagToon();});
 window.addEventListener('unhandledrejection',e=>{window._cklFouten.push('Promise: '+((e.reason&&e.reason.message)||e.reason));cklDiagToon();});
@@ -6170,11 +6174,53 @@ function uVbHint() {
          : 'De BTW is niet aftrekbaar en telt als kosten mee.';
 }
 
+// ── Uitgaven: jaar- en maandkeuze (zelfde werking als bij Facturen) ──
+let uitgaveJaar = 'all', uitgaveMaanden = new Set();
+const uitInPeriode = d => { d = d || ''; return (uitgaveJaar === 'all' || d.slice(0,4) === String(uitgaveJaar)) && (!uitgaveMaanden.size || uitgaveMaanden.has(+d.slice(5,7))); };
+function uitPeriodeLabel() {
+  if (uitgaveJaar === 'all' && !uitgaveMaanden.size) return '';
+  const kort = ['','jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
+  const q = [1,2,3,4].find(q => uitgaveMaanden.size === 3 && factQ(q).every(x => uitgaveMaanden.has(x)));
+  const m = uitgaveMaanden.size ? (q ? 'Q' + q : [...uitgaveMaanden].sort((a,b)=>a-b).map(x => kort[x]).join(', ')) : '';
+  return (m + (uitgaveJaar !== 'all' ? ' ' + uitgaveJaar : '')).trim();
+}
+function uitJaarKies(j) { uitgaveJaar = j; window._uitToon = 100; renderUitgaven(); }
+function uitMaandKies(m) {
+  if (m === 0) uitgaveMaanden = new Set();
+  else if (typeof m === 'string' && m[0] === 'q') { const q = factQ(+m.slice(1)), zelfde = uitgaveMaanden.size === 3 && q.every(x => uitgaveMaanden.has(x)); uitgaveMaanden = zelfde ? new Set() : new Set(q); }
+  else if (uitgaveMaanden.has(m)) uitgaveMaanden.delete(m); else uitgaveMaanden.add(m);
+  window._uitToon = 100; renderUitgaven();
+}
+function uitPeriodeRender(u) {
+  const kort = ['','jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
+  const jaren = [...new Set(u.map(x => (x.datum||'').slice(0,4)).filter(j => /^\d{4}$/.test(j)))].sort((a,b) => b-a);
+  if (uitgaveJaar !== 'all' && !jaren.includes(String(uitgaveJaar))) uitgaveJaar = 'all';
+  const tabs = document.getElementById('uitJaarTabs');
+  if (tabs) tabs.innerHTML = ['all', ...jaren].map(j => { const aan = String(j) === String(uitgaveJaar), n = j === 'all' ? u.length : u.filter(x => (x.datum||'').startsWith(j)).length;
+    return '<button type="button" class="mnd-chip' + (aan ? ' aan' : '') + '" onclick="uitJaarKies(\'' + j + '\')">' + (j === 'all' ? 'Alle' : j) + '<span class="mnd-n">' + n + '</span></button>'; }).join('');
+  const balk = document.getElementById('uitMaandBalk'); if (!balk) return;
+  const inJaar = uitgaveJaar === 'all' ? u : u.filter(x => (x.datum||'').startsWith(String(uitgaveJaar)));
+  const tel = m => inJaar.filter(x => +(x.datum||'').slice(5,7) === m).length;
+  const qAan = q => uitgaveMaanden.size === 3 && factQ(q).every(x => uitgaveMaanden.has(x));
+  const sl = balk.scrollLeft;
+  balk.innerHTML = '<button type="button" class="mnd-chip' + (uitgaveMaanden.size ? '' : ' aan') + '" onclick="uitMaandKies(0)">Alle maanden</button><span class="mnd-sep"></span>'
+    + [1,2,3,4].map(q => '<button type="button" class="mnd-chip' + (qAan(q) ? ' aan' : '') + '" onclick="uitMaandKies(\'q' + q + '\')">Q' + q + '</button>').join('') + '<span class="mnd-sep"></span>'
+    + [1,2,3,4,5,6,7,8,9,10,11,12].map(m => { const n = tel(m), aan = uitgaveMaanden.has(m);
+        return '<button type="button" class="mnd-chip' + (aan ? ' aan' : '') + (n ? '' : ' leeg') + '" onclick="uitMaandKies(' + m + ')" aria-pressed="' + aan + '">' + kort[m] + (n ? '<span class="mnd-n">' + n + '</span>' : '') + '</button>'; }).join('');
+  balk.scrollLeft = sl;
+  const eerste = balk.querySelector('.mnd-chip.aan[aria-pressed]');
+  if (eerste && balk.scrollWidth > balk.clientWidth && (eerste.offsetLeft < balk.scrollLeft || eerste.offsetLeft + eerste.offsetWidth > balk.scrollLeft + balk.clientWidth)) balk.scrollLeft = Math.max(0, eerste.offsetLeft - 60);
+}
+function uitExportVoorkeur() {
+  return { jaar: uitgaveJaar !== 'all' ? String(uitgaveJaar) : '', maanden: uitgaveMaanden.size ? [...uitgaveMaanden].sort((a,b)=>a-b) : null };
+}
 function renderUitgaven() {
   if (!data.uitgaven) data.uitgaven = [];
   try { renderUitHead(); } catch(e) { console.warn('Uitgaven-kolomkoppen:', e); }
   migreerBelastingposten();
-  const u = data.uitgaven;
+  const alleU = data.uitgaven;
+  uitPeriodeRender(alleU);
+  const u = alleU.filter(x => uitInPeriode(x.datum)), perLbl = uitPeriodeLabel();
 
   const dupIds = findUitgaveDuplicaten();
   const hasDups = dupIds.size > 0;
@@ -6185,15 +6231,15 @@ function renderUitgaven() {
   const totBtw  = u.filter(x=>x.status==='betaald').reduce((s,x)=>s+vbBtw(x),0);
   const totIncl = u.filter(x=>x.status==='betaald').reduce((s,x)=>s+x.totaal,0);
   const onbet   = u.filter(x=>x.status==='onbetaald').reduce((s,x)=>s+x.totaal,0);
-  const btwOntv = (data.facturen||[]).filter(f=>f.status==='paid').reduce((s,f)=>s+(+f.btwBedrag||0),0);
+  const btwOntv = (data.facturen||[]).filter(f=>f.status==='paid'&&uitInPeriode(f.datum)).reduce((s,f)=>s+(+f.btwBedrag||0),0);
   const btwAfgedragen = u.filter(x=>x.status==='betaald'&&uitgBelastingSoort(x)==='BTW').reduce((s,x)=>s+(+x.totaal||0),0);
   const teBetalen = +(btwOntv - totBtw - btwAfgedragen).toFixed(2);
   document.getElementById('uitgavenKpi').innerHTML = `
-    <div class="kpi red"><div class="klbl">Totale uitgaven</div><div class="kval">€${fmt(totExcl)}</div><div class="ksub">excl. BTW · betaald</div></div>
-    <div class="kpi green"><div class="klbl">Voorbelasting BTW</div><div class="kval">€${fmt(totBtw)}</div><div class="ksub">aftrekbaar</div></div>
+    <div class="kpi red"><div class="klbl">Totale uitgaven</div><div class="kval">€${fmt(totExcl)}</div><div class="ksub">excl. BTW · betaald${perLbl?' · '+perLbl:''}</div></div>
+    <div class="kpi green"><div class="klbl">Voorbelasting BTW</div><div class="kval">€${fmt(totBtw)}</div><div class="ksub">aftrekbaar${perLbl?' · '+perLbl:''}</div></div>
     <div class="kpi ${teBetalen>=0?'red':'green'}" title="BTW op betaalde facturen (€${fmt(btwOntv)}) − voorbelasting (€${fmt(totBtw)}) − al afgedragen BTW aan Belastingdienst (€${fmt(btwAfgedragen)})"><div class="klbl">${teBetalen>=0?'Te betalen belasting':'Terug te vragen BTW'}</div><div class="kval">€${fmt(Math.abs(teBetalen))}</div><div class="ksub">BTW €${fmt(btwOntv)} − voorbelasting${btwAfgedragen?' − afgedragen €'+fmt(btwAfgedragen):''}</div></div>
     <div class="kpi amber"><div class="klbl">Openstaand</div><div class="kval">€${fmt(onbet)}</div><div class="ksub">nog te betalen</div></div>
-    <div class="kpi blue"><div class="klbl">Aantal uitgaven</div><div class="kval">${u.length}</div><div class="ksub">${hasDups ? '<span style="color:var(--red-t);font-weight:700">⚠ '+dupCount+' mogelijke dubbels</span>' : 'totaal'}</div></div>`;
+    <div class="kpi blue"><div class="klbl">Aantal uitgaven</div><div class="kval">${u.length}</div><div class="ksub">${hasDups ? '<span style="color:var(--red-t);font-weight:700">⚠ '+dupCount+' mogelijke dubbels</span>' : (perLbl ? 'in ' + perLbl + ' · van ' + alleU.length : 'totaal')}</div></div>`;
 
   // Duplicaatbanner boven de tabel
   const page = document.getElementById('page-uitgaven');
@@ -6221,6 +6267,12 @@ function renderUitgaven() {
 
   const sortedAlle = uitGefilterd(u);
   renderUitFilterBar(sortedAlle, u.length);
+  if (perLbl && !Object.keys(uitFilter).some(uitFilterActief)) { // periode-melding met totaal, net als bij Facturen
+    const bar = document.getElementById('uitFilterBar'), som = sortedAlle.reduce((s,x)=>s+(+x.totaal||0),0);
+    if (bar) { bar.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--blue-l);border-radius:var(--rl);padding:9px 14px;margin-bottom:12px;font-size:12.5px;color:var(--blue-t)';
+      bar.innerHTML = '🔍 Periode: <strong>' + uitEsc(perLbl) + '</strong> · ' + sortedAlle.length + ' van ' + alleU.length + ' uitgaven · totaal €' + fmt(som)
+        + '<a href="#" onclick="uitgaveJaar=\'all\';uitgaveMaanden=new Set();renderUitgaven();return false" style="margin-left:auto;color:var(--blue);font-weight:600">✕ Wis</a>'; }
+  }
   window._uitToon = window._uitToon || 100;
   const sorted = sortedAlle.slice(0, window._uitToon);
   const meer = sortedAlle.length - sorted.length;
@@ -6412,7 +6464,7 @@ function uitPopToepassen(){
 
 function uitZetSort(col,dir){ uitSort={col,dir}; sluitUitFilter(); renderUitgaven(); }
 function uitFilterWis(col){ delete uitFilter[col]; sluitUitFilter(); renderUitgaven(); }
-function uitFilterWisAlles(){ uitFilter={}; sluitUitFilter(); renderUitgaven(); }
+function uitFilterWisAlles(){ uitFilter={}; uitgaveJaar='all'; uitgaveMaanden=new Set(); sluitUitFilter(); renderUitgaven(); }
 
 document.addEventListener('click',()=>{ if(uitPopCol) sluitUitFilter(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&uitPopCol) sluitUitFilter(); });
