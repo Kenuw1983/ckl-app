@@ -1275,6 +1275,43 @@ html.uitgelogd body > *:not(#loginScherm){visibility:hidden!important}
 .bev-status.uit{background:var(--amber-l);color:var(--amber-t)}
 .bev-status.aan{background:var(--green-l);color:var(--green-t);font-weight:600}
 .bev-rij{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--text2);margin-bottom:12px}
+
+/* ─── Uitgaven: nette omschrijving op twee regels + ⋯-menu ─── */
+.uit-tbl td.u-oms{max-width:0;width:100%;min-width:170px;cursor:pointer}
+@media(min-width:701px){ .uit-tbl th,.uit-tbl td{padding-left:11px!important;padding-right:11px!important} .uit-tbl th:first-child,.uit-tbl td:first-child{padding-left:18px!important} }
+.uit-tbl .u-t1{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.uit-tbl .u-t2{font-size:11.5px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.uit-tbl td.u-oms:hover .u-t1{color:var(--acc,var(--blue))}
+.uit-tbl td.u-act{width:1%}
+.u-menu-knop{min-width:32px;height:28px;padding:0 8px;font-size:16px;line-height:1;letter-spacing:1px}
+/* ─── Tegels: dezelfde rustige stijl als op het dashboard ─── */
+.kpi-grid{gap:12px;margin-bottom:20px}
+.kpi{background:var(--bg);border:1px solid var(--border);border-radius:var(--rl);padding:15px 17px;box-shadow:none;min-width:0}
+.kpi:hover{box-shadow:none;transform:none}
+.kpi[onclick]:hover{border-color:var(--border2)}
+.kpi::before,.kpi::after{display:none!important}
+.kpi .klbl{font-size:12.5px;font-weight:500;color:var(--text2);text-transform:none;letter-spacing:0;margin-bottom:3px}
+.kpi .kval{font-size:24px;font-weight:700;letter-spacing:-.5px}
+.kpi .ksub{font-size:12.5px;margin-top:2px}
+/* ─── Laadbalkje bovenaan in plaats van meldingen bij het opstarten ─── */
+#cklSyncBar{position:fixed;top:0;left:0;height:2px;width:0;background:var(--acc,var(--blue));z-index:100000;opacity:0;transition:width .5s ease,opacity .35s ease;pointer-events:none}
+#cklSyncBar.bezig{opacity:1;width:70%;transition:width 6s cubic-bezier(.1,.6,.3,1),opacity .2s}
+#cklSyncBar.klaar{opacity:0;width:100%;transition:width .25s ease,opacity .5s ease .25s}
+@media(max-width:700px){
+  .uit-tbl tbody tr{grid-template-areas:"oms oms tot" "oms oms status" "dat bon act"!important}
+  .uit-tbl td.u-oms{display:block!important;-webkit-line-clamp:unset;max-width:none;width:auto;min-width:0}
+  .uit-tbl .u-t1{font-size:14px}
+  .uit-tbl .u-t2{font-size:12px;margin-top:2px}
+  .uit-tbl td.u-act{width:auto}
+  .kpi-grid{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 12px;gap:8px;margin:0 -12px 16px;padding:0 12px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .kpi-grid::-webkit-scrollbar{display:none}
+  .kpi-grid>.kpi{flex:0 0 auto;min-width:146px;max-width:78vw;scroll-snap-align:start;padding:11px 13px}
+  .kpi .kval{font-size:19px;white-space:nowrap}
+  .kpi .klbl{white-space:nowrap}
+  .kpi .ksub{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
+  .kpi-a-grid>.kpi-a:last-child:nth-child(odd){grid-column:1/-1}
+}
+
 </style>
 </head>
 <body>
@@ -1883,7 +1920,7 @@ window.addEventListener('keydown',function(e){var c=document.documentElement.cla
     </div>
     <div class="form-grid" style="margin-bottom:14px">
       <div class="field"><label>BIC</label><input id="sBic" placeholder="ABNANL2A" /></div>
-      <div class="field"><label>Adres</label><input id="sAdres" placeholder="Straat 1, 1234AB Plaats" /></div>
+      <div class="field"><label>Adres</label><textarea id="sAdres" rows="2" placeholder="Straat 1&#10;1234 AB Plaats" style="resize:vertical;min-height:58px"></textarea></div>
     </div>
     <label style="display:flex;gap:9px;align-items:flex-start;margin:-2px 0 16px;font-size:13px;color:var(--text);cursor:pointer;line-height:1.45">
       <input type="checkbox" id="sBetaalQr" style="margin-top:3px" />
@@ -2213,6 +2250,7 @@ create policy "Eigen data" on public.app_data
       </button>
     </div>
   </div>
+  <div id="cklVersieInst" style="text-align:center;font-size:11.5px;color:var(--text3);margin:26px 0 4px"></div>
 
 </div>
 
@@ -2700,10 +2738,17 @@ create policy "Eigen data" on public.app_data
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 // ── Diagnose: versielabel + zichtbare JS-fouten ──
-window.CKL_VERSIE='25-12f online · MT940 van ABN AMRO goed inlezen';
+window.CKL_VERSIE='25-12g online · rustiger uitgaven, tegels en opstarten';
 window._cklFouten=[];
 window.addEventListener('error',e=>{window._cklFouten.push((e.message||'')+' @'+(e.lineno||'?'));cklDiagToon();});
 window.addEventListener('unhandledrejection',e=>{window._cklFouten.push('Promise: '+((e.reason&&e.reason.message)||e.reason));cklDiagToon();});
+function cklSync(stand){
+  let b=document.getElementById('cklSyncBar');
+  if(!b){ if(!document.body) return; b=document.createElement('div'); b.id='cklSyncBar'; b.setAttribute('aria-hidden','true'); document.body.appendChild(b); }
+  clearTimeout(b._t); b.className='';
+  if(stand==='bezig'){ void b.offsetWidth; b.className='bezig'; b._t=setTimeout(()=>{ b.className='klaar'; },20000); }
+  else { b.className='bezig'; void b.offsetWidth; b.className='klaar'; }
+}
 function cklDiagToon(){
   let el=document.getElementById('cklDiag');
   if(!el){ if(!document.body) return; el=document.createElement('div'); el.id='cklDiag';
@@ -2711,9 +2756,10 @@ function cklDiagToon(){
     el.onclick=()=>{el.dataset.open=el.dataset.open?'':'1';cklDiagToon();};
     document.body.appendChild(el); }
   const n=window._cklFouten.length;
-  // Zonder fouten: label 4 seconden tonen en dan verbergen
-  if(!n){ el.style.display=''; clearTimeout(el._t); el._t=setTimeout(()=>{ if(!window._cklFouten.length) el.style.display='none'; },4000); }
+  // Zonder fouten geen label (de versie staat onderaan Instellingen); alleen tonen als er iets misgaat
+  if(!n){ el.style.display='none'; clearTimeout(el._t); }
   else { clearTimeout(el._t); el.style.display=''; }
+  const vi=document.getElementById('cklVersieInst'); if(vi) vi.textContent='Versie '+window.CKL_VERSIE;
   el.innerHTML='Versie '+window.CKL_VERSIE+(n?' · <b style="color:#ff8a80">'+n+' fout'+(n===1?'':'en')+'</b>':' · geen fouten')
     +(el.dataset.open&&n?'<div style="margin-top:4px;white-space:pre-wrap">'+window._cklFouten.slice(-6).map(x=>String(x).replace(/</g,'&lt;')).join('\n')+'</div>':'');
 }
@@ -5585,7 +5631,7 @@ function buildInvHTML(f) {
       <div>
         ${logoHTML}
         <div class="inv-company">${s.bedrijf||'Jouw Bedrijf'}</div>
-        <div style="font-size:12px;color:#6b6b67;margin-top:4px">${s.adres||''}</div>
+        <div style="font-size:12px;color:#6b6b67;margin-top:4px;white-space:pre-line">${s.adres||''}</div>
         <div style="font-size:12px;color:#6b6b67">${s.email||''} ${s.tel?'· '+s.tel:''}</div>
         ${s.kvk?`<div style="font-size:12px;color:#6b6b67">KVK: ${s.kvk}</div>`:''}
         ${s.btw?`<div style="font-size:12px;color:#6b6b67">BTW: ${s.btw}</div>`:''}
@@ -6308,10 +6354,10 @@ function renderUitgaven() {
         const dupBadge = isDup
           ? `<span style="font-size:10px;font-weight:700;padding:1px 7px;border-radius:10px;background:var(--red-l);color:var(--red-t);border:1px solid rgba(196,64,32,.2);margin-left:4px">Dubbel?</span>`
           : '';
+        const w = uitWeergave(u);
         return `<tr style="${rowStyle}">
           <td class="u-dat nowrap">${fmtDatumNL(u.datum)}</td>
-          <td class="u-oms" style="font-weight:600">${uitEsc(u.omschrijving)}${dupBadge}</td>
-          <td class="u-lev">${uitEsc(u.leverancier)||'—'}</td>
+          <td class="u-oms" title="${uitEsc(u.omschrijving)}${u.leverancier?' — '+uitEsc(u.leverancier):''}" onclick="editUitgave('${u.id}')"><div class="u-t1">${uitEsc(w.titel)}${dupBadge}</div>${w.sub?`<div class="u-t2">${uitEsc(w.sub)}</div>`:''}</td>
           <td class="u-cat"><span class="badge ${catColors[u.categorie]||'badge draft'}" style="font-size:10px">${u.categorie||'—'}</span>${uitgBelastingSoort(u)?`<div style="font-size:10.5px;color:var(--text3);margin-top:2px">${uitgBelastingSoort(u)}</div>`:''}</td>
           <td class="u-excl num">€${fmt(u.excl)}</td>
           <td class="u-btw num" style="${vbAan(u)?'':'color:var(--text3);text-decoration:line-through'}">€${fmt(u.btwBedrag)}</td>
@@ -6319,25 +6365,84 @@ function renderUitgaven() {
           <td class="u-tot num" style="font-weight:600">€${fmt(u.totaal)}</td>
           <td class="u-status"><span class="badge ${u.status==='betaald'?'paid':'overdue'}">${u.status==='betaald'?'Betaald':'Onbetaald'}</span></td>
           <td class="u-bon" style="text-align:center">${uBonCel(u)}</td>
-          <td class="u-act"><div class="tbl-actions">
-            <button class="act-btn" onclick="editUitgave('${u.id}')">Bewerken</button>
-            <button class="act-btn danger" onclick="deleteUitgave('${u.id}')">Verwijder</button>
-          </div></td>
+          <td class="u-act"><button type="button" class="act-btn u-menu-knop" onclick="uitMenu(event,'${u.id}')" aria-label="Acties" title="Bewerken, bon, verwijderen">⋯</button></td>
         </tr>`;
       }).join('') + (meer > 0
-        ? `<tr class="u-meer"><td colspan="11" style="text-align:center;padding:16px"><button class="btn secondary" style="font-size:13px;padding:9px 18px" onclick="window._uitToon+=100;renderUitgaven()">Toon meer (${sorted.length} van ${sortedAlle.length})</button> <button class="btn secondary" style="font-size:13px;padding:9px 18px;margin-left:6px" onclick="window._uitToon=1e9;renderUitgaven()">Toon alles</button></td></tr>`
+        ? `<tr class="u-meer"><td colspan="10" style="text-align:center;padding:16px"><button class="btn secondary" style="font-size:13px;padding:9px 18px" onclick="window._uitToon+=100;renderUitgaven()">Toon meer (${sorted.length} van ${sortedAlle.length})</button> <button class="btn secondary" style="font-size:13px;padding:9px 18px;margin-left:6px" onclick="window._uitToon=1e9;renderUitgaven()">Toon alles</button></td></tr>`
         : '')
     : (u.length
-        ? '<tr><td colspan="11" style="text-align:center;color:var(--text3);padding:24px">Geen uitgaven voor deze filters. <a href="#" onclick="uitFilterWisAlles();return false" style="color:var(--blue)">Filters wissen</a></td></tr>'
-        : '<tr><td colspan="11" style="text-align:center;color:var(--text3);padding:24px">Nog geen uitgaven. Klik op "+ Nieuwe uitgave".</td></tr>');
+        ? '<tr><td colspan="10" style="text-align:center;color:var(--text3);padding:24px">Geen uitgaven voor deze filters. <a href="#" onclick="uitFilterWisAlles();return false" style="color:var(--blue)">Filters wissen</a></td></tr>'
+        : '<tr><td colspan="10" style="text-align:center;color:var(--text3);padding:24px">Nog geen uitgaven. Klik op "+ Nieuwe uitgave".</td></tr>');
+}
+
+// ── Weergave van een uitgave: nette naam + detailregel (ruwe bankteksten opgeschoond, alleen weergave) ──
+const _uwCache = new Map();
+function uitWeergave(u){
+  const o = String(u.omschrijving||''), lev = String(u.leverancier||'').trim();
+  const sleutel = o + '\u0001' + lev + '\u0001' + (u.datum||'');
+  const c = _uwCache.get(sleutel); if (c) return c;
+  const s = o.replace(/\s+/g,' ').trim(), MND = ['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
+  const nm = x => (typeof mt940Naam === 'function' ? mt940Naam(x) : x);
+  let r = null;
+  const k = s.match(/^(BEA|GEA|ECOM)\s*,\s*(APPLE PAY|GOOGLE PAY|BETAALPAS|CONTACTLOOS|GARMIN PAY|FITBIT PAY)?\s*(.*)$/i);
+  if (k) {
+    const soort = k[1].toUpperCase(), rest = k[3];
+    const winkel = rest.split(/\s*,\s*PAS\s*\d+|\s*,?\s*NR:/i)[0]
+      .replace(/^(CCV|BCK|C&M|SUMUP|ZETTLE|IZ|SQ|PAY\.NL|MSP|MS|SP|PAYPRO|WL)\s*[*_]\s*/i, '').replace(/\s+(LOC\s+)?\d{2,5}$/i, '').trim();
+    const na = (rest.match(/NR:\s*[^\s,]+\s*,?\s*(.*)$/i)||[])[1] || '';
+    const dm = na.match(/^(\d{2})\.(\d{2})(?:\.(\d{2}))?(?:\s*\/\s*(\d{2}[:.]\d{2}))?\s*(.*)$/);
+    let wanneer = '', plaats = '';
+    if (dm) {
+      const zelfde = u.datum && +u.datum.slice(8,10) === +dm[1] && +u.datum.slice(5,7) === +dm[2];
+      wanneer = ((zelfde || !MND[(+dm[2])-1]) ? '' : (+dm[1]) + ' ' + MND[(+dm[2])-1] + ' ') + (dm[4] ? dm[4].replace('.', ':') : '');
+      if (dm[4]) plaats = nm(dm[5]||'').replace(/\s*Kaartnummer.*$/i, '');
+    }
+    const wijze = soort === 'GEA' ? 'Geldopname' : (k[2] ? nm(k[2]).replace('Betaalpas', 'Pinpas') : 'Pin');
+    r = { titel: soort === 'GEA' ? 'Geldopname' : (lev ? nm(lev) : (nm(winkel) || 'Pinbetaling')),
+          sub: [(soort === 'ECOM' ? 'Online · ' : '') + wijze, wanneer.trim(), plaats].filter(Boolean).join(' · ') };
+  }
+  if (!r && /(^|\s)(NAAM|IBAN|OMSCHRIJVING|INCASSANT|KENMERK)\s*:/.test(s) && typeof mt940AbnVrij === 'function') {
+    const p = mt940AbnVrij(s);
+    const soort = /^SEPA INCASSO/i.test(s) ? 'Incasso' : /^SEPA IDEAL/i.test(s) ? 'iDEAL' : /^SEPA PERIODIEKE/i.test(s) ? 'Periodieke overboeking' : /^SEPA OVERBOEKING/i.test(s) ? 'Overboeking' : '';
+    const naam = lev ? nm(lev) : p.naam;
+    r = { titel: naam || soort || s.slice(0, 60), sub: [naam ? soort : '', p.remi].filter(Boolean).join(' · ') };
+  }
+  if (!r && /^ABN AMRO BANK/i.test(s)) r = { titel: 'ABN AMRO Bank', sub: 'Bankkosten' };
+  if (!r && lev && s.toUpperCase().startsWith(lev.replace(/\s+/g,' ').toUpperCase() + ' — ')) r = { titel: nm(lev), sub: s.slice(lev.replace(/\s+/g,' ').length + 3).trim() };
+  if (!r) r = { titel: o.trim() || (lev ? nm(lev) : '—'), sub: lev && lev.toUpperCase() !== o.trim().toUpperCase() ? lev : '' };
+  r.sub = String(r.sub||'').replace(/\s+/g, ' ').trim();
+  if (_uwCache.size > 6000) _uwCache.clear();
+  _uwCache.set(sleutel, r);
+  return r;
+}
+// ⋯-menu per uitgave (zelfde menu-opmaak als bij Facturen)
+function uitMenu(ev, id){
+  ev.stopPropagation();
+  const open = document.getElementById('factMenuPop');
+  if (open && open.dataset.fid === 'u:' + id) { factMenuSluit(); return; }
+  factMenuSluit();
+  const u = (data.uitgaven||[]).find(x => x.id === id); if (!u) return;
+  const s = uBonStatus(u), eid = uitEsc(id);
+  const items = [['Bewerken', "editUitgave('" + eid + "')"]];
+  if (s === 'met') items.push(['📎 Bon bekijken', "viewBijlage('" + eid + "')"]);
+  else items.push(['📎 Bon toevoegen', "uitBonToevoegen('" + eid + "')"]);
+  items.push([vbAan(u) ? 'Voorbelasting niet aftrekbaar maken' : 'Voorbelasting aftrekbaar maken', "toggleVoorbelasting('" + eid + "')"]);
+  items.push(['Verwijderen', "deleteUitgave('" + eid + "')", 'danger']);
+  const m = document.createElement('div'); m.id = 'factMenuPop'; m.className = 'fact-menu'; m.dataset.fid = 'u:' + id;
+  m.innerHTML = items.map(a => '<button type="button" class="' + (a[2]||'') + '" onclick="factMenuSluit();' + a[1] + '">' + a[0] + '</button>').join('');
+  document.body.appendChild(m);
+  const r = ev.currentTarget.getBoundingClientRect(), mw = m.offsetWidth, mh = m.offsetHeight;
+  let left = Math.min(r.right - mw, window.innerWidth - mw - 8); left = Math.max(8, left);
+  let top = r.bottom + 4; if (top + mh > window.innerHeight - 8) top = Math.max(8, r.top - mh - 4);
+  m.style.left = left + 'px'; m.style.top = top + 'px';
 }
 
 // ─── UITGAVEN: KOLOM-DROPDOWNS (sorteren + filteren) ─────────────────
 const UIT_MAANDEN=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
 const UIT_COLS={
   datum:       {label:'Datum',       type:'list',  get:u=>(u.datum||'').slice(0,7), fmt:v=>v?UIT_MAANDEN[parseInt(v.slice(5,7))-1]+' '+v.slice(0,4):'—', sort:u=>u.datum||'', ordDesc:true},
-  omschrijving:{label:'Omschrijving',type:'text',  get:u=>u.omschrijving||'', sort:u=>(u.omschrijving||'').toLowerCase()},
-  leverancier: {label:'Leverancier', type:'list',  get:u=>u.leverancier||'', fmt:v=>v||'(leeg)', sort:u=>(u.leverancier||'').toLowerCase()},
+  omschrijving:{label:'Omschrijving',type:'text',  get:u=>{ const w=uitWeergave(u); return [w.titel,w.sub,u.omschrijving,u.leverancier].join(' '); }, sort:u=>uitWeergave(u).titel.toLowerCase()},
+  leverancier: {label:'Leverancier', type:'list',  get:u=>u.leverancier||'', fmt:v=>v||'(leeg)', sort:u=>(u.leverancier||'').toLowerCase(), verborgen:true},
   categorie:   {label:'Categorie',   type:'list',  get:u=>u.categorie||'',   fmt:v=>v||'(leeg)', sort:u=>(u.categorie||'').toLowerCase()},
   excl:        {label:'Excl. BTW',   type:'range', get:u=>+u.excl||0,      sort:u=>+u.excl||0,      right:true},
   btwBedrag:   {label:'BTW',         type:'range', get:u=>+u.btwBedrag||0, sort:u=>+u.btwBedrag||0, right:true},
@@ -6397,7 +6502,7 @@ function uitGefilterd(lijst){
 
 function renderUitHead(){
   const head=document.getElementById('uitgavenHead'); if(!head) return;
-  head.innerHTML='<tr>'+Object.entries(UIT_COLS).map(([k,c])=>{
+  head.innerHTML='<tr>'+Object.entries(UIT_COLS).filter(([k,c])=>!c.verborgen).map(([k,c])=>{
     const act=uitFilterActief(k), srt=uitSort.col===k;
     const ic=(srt?(uitSort.dir==='asc'?'↑':'↓'):'')+(act?'●':'▾');
     return '<th style="'+(c.right?'text-align:right;':c.center?'text-align:center;':'')+'white-space:nowrap">'
@@ -8391,11 +8496,11 @@ function parseMT940Tx(f61,f86){
 }
 
 // Hoofdletters uit de bank netjes maken: "ALBERT HEIJN" → "Albert Heijn", "K.H. CHEUNG" → "K.H. Cheung"
-const MT940_HOUD = new Set(['BV','B.V.','NV','N.V.','VOF','V.O.F.','ABN','AMRO','ING','KPN','BP','NS','OV','ICS','UK','LTD','AH','HEMA','IKEA','ANWB','CZ','VGZ','KLM','DHL','UPS','PVV','IB','BTW','ZVW','NL','AFC','KSV','WTC','VWPFS','MSP','DL','HC','PC']);
+const MT940_HOUD = new Set(['VVE','BV','B.V.','NV','N.V.','VOF','V.O.F.','ABN','AMRO','ING','KPN','BP','NS','OV','ICS','UK','LTD','AH','HEMA','IKEA','ANWB','CZ','VGZ','KLM','DHL','UPS','PVV','IB','BTW','ZVW','NL','AFC','KSV','WTC','VWPFS','MSP','DL','HC','PC']);
 function mt940Naam(x){
   x = String(x||'').replace(/\s+/g,' ').trim();
   if (!x || /[a-z]/.test(x)) return x;
-  return x.split(' ').map(w => (MT940_HOUD.has(w) || /^[^AEIOUY0-9]{2,4}$/.test(w)) ? w : w.toLowerCase().replace(/(^|[-'’(&.\/*])([a-zà-ÿ])/g, (m,a,b) => a + b.toUpperCase())).join(' ');
+  return x.split(' ').map(w => (MT940_HOUD.has(w) || /^[^AEIOUY0-9]{2,4}$/.test(w)) ? w : w.toLowerCase().replace(/(^|[-'’(&.\/*])([a-zà-ÿ])/g, (m,a,b) => a + b.toUpperCase()).replace(/\.(Nl|Com|De|Eu|Be|Org|Net|Io|Uk)$/, m => m.toLowerCase())).join(' ');
 }
 // ABN AMRO zet de omschrijving als "SEPA OVERBOEKING IBAN: … BIC: … NAAM: … OMSCHRIJVING: …" of "BEA, APPLE PAY <winkel> NR:…, dd.mm.jj/uu:mm <plaats>"
 function mt940AbnVrij(s){
@@ -14709,7 +14814,7 @@ async function _sbInit() {
     if (_sbUser) {
       _sbUpdateUI();
       const _toast = typeof showToast === 'function' ? showToast : (m) => console.log(m);
-      _toast('⏳ Data laden vanuit Supabase...', 'success');
+      cklSync('bezig');
       try {
         const cloudData = await _sbLaadBedrijf(currentCompany);
         if (cloudData && ((cloudData.facturen||[]).length || (cloudData.uitgaven||[]).length || (cloudData.contacten||[]).length)) {
@@ -14717,14 +14822,15 @@ async function _sbInit() {
           if (typeof save === 'function') save();
           if (typeof renderAll === 'function') renderAll();
           if (typeof populateContactSelect === 'function') populateContactSelect();
-          _toast('✓ ' + cloudData.facturen.length + ' facturen geladen!', 'success');
+          cklSync('klaar');
           _sbStartPoll();
           setTimeout(() => { try { bijlagenNaarCloud(true); } catch(e) {} }, 4000);
         } else {
-          _toast('⚠ Geen facturen gevonden in cloud', 'warning');
+          cklSync('klaar'); console.info('Cloud: nog geen gegevens voor ' + currentCompany);
         }
       } catch(loadErr) {
-        _toast('⚠ Laad fout: ' + loadErr.message, 'warning');
+        cklSync('klaar');
+        _toast('⚠ Gegevens laden uit de cloud lukte niet: ' + loadErr.message, 'warning');
       }
       return true;
     }
@@ -14913,13 +15019,14 @@ async function sbDoLogin() {
   if (errEl) errEl.style.display='none';
   _sbUpdateUI();
   // Laad clouddata voor actief bedrijf
-  showToast('⏳ Data laden vanuit cloud...', 'success');
+  cklSync('bezig');
   const cloudData = await _sbLaadBedrijf(currentCompany);
+  cklSync('klaar');
   if (cloudData) {
     data = cloudData;
     save();
     renderAll();
-    showToast('✓ Data gesynchroniseerd vanuit Supabase', 'success');
+    showToast('✓ Ingelogd — gegevens bijgewerkt', 'success');
   } else {
     showToast('✓ Ingelogd — nog geen clouddata gevonden', 'success');
   }
